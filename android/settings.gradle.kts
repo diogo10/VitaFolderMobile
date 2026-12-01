@@ -11,6 +11,11 @@ pluginManagement {
     includeBuild("$flutterSdkPath/packages/flutter_tools/gradle")
 
     repositories {
+        // Google's Maven Central mirror goes first: the origin answers
+        // `429 Too Many Requests` to shared CI runner IPs, which failed PR
+        // builds while resolving the Kotlin plugins below. Diagnostics:
+        // tool/gradle/flutter-tools-repositories.init.gradle.kts.
+        maven("https://maven-central.storage-download.googleapis.com/maven2/")
         google()
         mavenCentral()
         gradlePluginPortal()

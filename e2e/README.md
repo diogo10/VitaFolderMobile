@@ -12,6 +12,7 @@ Framework docs: [e2e.com/docs/mobile](https://e2e.com/docs/mobile).
 ```
 e2e.config.ts        targets (bundle id com.housemira.app), workers: 2
 ci-android.sh        two-device CI run: pre-checks, install, doctor, run
+                     (optional test-file args narrow the run)
 seed-workers.mjs     provisions worker-indexed accounts + families (CI, idempotent)
 tests/*.e2e.ts       one file per feature; locators only, no agent/AI steps
 ```
@@ -60,6 +61,8 @@ cd e2e
 npm install
 npx e2e doctor
 npx e2e run --target android
+# Or narrow to the read-only flows used by the production-mode CI job:
+npx e2e run --target android tests/onboarding.e2e.ts tests/login.e2e.ts
 ```
 
 With one booted emulator the mobile engine caps the target at one worker even
@@ -131,7 +134,13 @@ Test Files  1 passed (1)
 
 An `E2E_MODE` build is not required to pass — without it the suite still runs,
 but the heroes animate forever and the page transitions are 400 ms, which is
-slower and flakier on a cold emulator.
+slower and flakier on a cold emulator. The weekly
+[`e2e-production-mode.yml`](../.github/workflows/e2e-production-mode.yml) job
+proves that: it builds the release APK **without** the define and runs only
+onboarding + login, so a behavior fork hidden behind `E2E_MODE` fails there
+instead of passing the nightly. The static
+[`tool/check_e2e_mode_usage.sh`](../tool/check_e2e_mode_usage.sh) check runs on
+every pull request and keeps the flag limited to animation/transition timing.
 
 ## Login suite
 
@@ -335,6 +344,16 @@ has one device per worker slot. It stops the second emulator on exit. Every
 `adb` command names a serial: once two devices are up, a bare `adb shell` fails
 with "more than one device/emulator".
 
+`.github/workflows/e2e-production-mode.yml` is the weekly functional backstop
+for the `E2E_MODE` fork. Every Sunday at 05:00 UTC (02:00 BRT), and on demand,
+it builds the same release APK **without** `--dart-define=E2E_MODE=true` and
+runs only `tests/onboarding.e2e.ts` and `tests/login.e2e.ts`. If a flow needs
+the flag to pass, the flag is hiding a real behavior difference rather than
+only dropping animations, and this job goes red. It is weekly because a second
+emulator job is ~20 minutes of runner time; the static
+`tool/check_e2e_mode_usage.sh` check catches the common case on every pull
+request. Its report is the `e2e-android-production-mode` artifact.
+
 The device work itself is `e2e/ci-android.sh`, called as one line
 (`script: bash e2e/ci-android.sh`). That is not style: the emulator action runs
 **every line** of its `script:` input in its own `/usr/bin/sh -c`, so a `cd e2e`
@@ -342,8 +361,9 @@ on one line does not apply to the next. Every nightly from 2026-11-12 to 11-15
 failed exactly that way — the suite ran at the repo root, found no
 `e2e.config.ts` and exited `CONFIG_NOT_FOUND` two seconds after boot. The script
 resolves its own directory, so the caller's cwd cannot break it, and it fails
-fast (with a `::error::` annotation) when the CLI, config, APK or device pool
-is missing.
+fast (with a `::error::` annotation) when the CLI, config, APK or booted device
+is missing. It accepts optional test-file arguments, so the production-mode
+job runs `E2E_WORKERS=1 bash e2e/ci-android.sh tests/onboarding.e2e.ts tests/login.e2e.ts`.
 
 Two more guards keep a red run honest:
 
@@ -438,3 +458,7 @@ backend the release APK talks to.
 - **Assert ids, not copy.** Copy lives in `app_en.arb`/`app_pt.arb`; the only
   text assertions allowed are navigation anchors (`Home`) and test-created data
   (a note's unique title).
+- **`E2E_MODE` only changes animation timing.** Never gate persistence,
+  routing, validation or auth on it. `tool/check_e2e_mode_usage.sh` fails CI
+  when a reference appears outside its animation/transition allowlist, and the
+  weekly production-mode job is the functional backstop.

@@ -59,6 +59,8 @@ After a change, run in order and expect:
    under each package's domain/ and application/ layers.
 4. `python3 tool/check_feature_boundaries.py` → `Package boundaries hold`
    (no cross-package data/ imports, core never imports features).
+5. `bash tool/check_e2e_mode_usage.sh` → `E2E_MODE references are limited to
+   animation/transition timing.`
 
 CI (`.github/workflows/ci.yml`) runs the same steps with bare flutter/dart
 because the runner pre-installs Flutter — locally always use the fvm
@@ -71,6 +73,8 @@ flutter test --coverage
 python3 tool/check_layer_boundaries.py
 python3 tool/check_feature_boundaries.py
 python3 tool/check_business_logic_coverage.py
+bash tool/check_e2e_mode_usage.sh
+python3 -m unittest tool.test_check_e2e_mode_usage -v
 ```
 
 The lint set is very_good_analysis with public_member_api_docs off —
@@ -161,10 +165,16 @@ never share rows. Locators are `Semantics(identifier:)`
 values pinned by `test/features/onboarding/onboarding_semantics_test.dart`
 (onboarding), `packages/house_mira_account/test/presentation/views/account_login_semantics_test.dart`
 (login) and `packages/house_mira_notes/test/presentation/notes_semantics_test.dart`
-(notes), and builds must carry `--dart-define=E2E_MODE=true` (no infinite
-animations). The notes suite writes, so it runs only with `E2E_ALLOW_WRITES=1`
-(CI sets it when a dedicated e2e Supabase project and its admin key are
-configured, after `e2e/seed-workers.mjs` provisions the worker accounts).
+(notes). The nightly build carries `--dart-define=E2E_MODE=true` (no infinite
+animations); a second weekly workflow,
+`.github/workflows/e2e-production-mode.yml`, runs onboarding and login against
+a release build WITHOUT the flag to catch any behavior divergence. The flag is
+restricted to animation/transition timing by
+`tool/check_e2e_mode_usage.sh` (CI-enforced), so it must never gate
+persistence, routing, validation or auth. The notes suite writes, so it runs
+only with `E2E_ALLOW_WRITES=1` (CI sets it when a dedicated e2e Supabase project
+and its admin key are configured, after `e2e/seed-workers.mjs` provisions the
+worker accounts).
 Plan and rationale: [e2e onboarding](.agents/plans/e2e-onboarding.md).
 
 ## Supabase & git

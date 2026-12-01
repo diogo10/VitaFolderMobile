@@ -23,8 +23,8 @@
 #   E2E_WORKERS=1 bash e2e/ci-android.sh   # one worker on the booted device
 #
 # Set E2E_CHANGED_SINCE=origin/main to run the PR filter, E2E_WORKERS=1 to keep
-# a single device (the local loop), and E2E_SECONDARY_* to override the second
-# emulator's defaults.
+# a single device, and E2E_SECONDARY_* to override the second emulator's defaults.
+# Optional test-file arguments narrow the run to those paths.
 set -euo pipefail
 
 # Locate the repo from this file, so the script does not depend on the caller's
@@ -136,7 +136,7 @@ boot_secondary_emulator() {
 # --- Pre-conditions -----------------------------------------------------------
 [ -x "$cli" ] || die "e2e CLI missing at $cli - run 'npm ci' in e2e/ first."
 [ -f "$config" ] || die "e2e.config.ts missing from $script_dir."
-[ -f "$apk" ] || die "APK missing at $apk - build it with 'flutter build apk --release --dart-define=E2E_MODE=true ...' first."
+[ -f "$apk" ] || die "APK missing at $apk - build it with 'flutter build apk --release ...' first (add --dart-define=E2E_MODE=true only for the animation-free nightly)."
 command -v adb >/dev/null 2>&1 || die "adb is not on PATH."
 
 # The action boots the primary emulator; resolve it explicitly because every
@@ -173,7 +173,8 @@ cd "$script_dir"
 # --- Discovery ---------------------------------------------------------------
 # Loading the suite proves the config resolves from this directory, the
 # TypeScript compiles and the tests are discovered - all before the run spends
-# the device's time on them.
+# the device's time on them. The whole suite is listed even when the caller
+# narrows the run: discovery is a config/typecheck guard, not the selection.
 echo "== e2e test discovery"
 discovery="$("$cli" list --target android)"
 printf '%s\n' "$discovery"
@@ -229,6 +230,10 @@ if [ -n "${E2E_CHANGED_SINCE:-}" ]; then
   run_args+=(--changed-since "$E2E_CHANGED_SINCE")
 else
   echo "== e2e run (full suite)"
+fi
+if [ "$#" -gt 0 ]; then
+  echo "selected tests: $*"
+  run_args+=("$@")
 fi
 "$cli" "${run_args[@]}"
 

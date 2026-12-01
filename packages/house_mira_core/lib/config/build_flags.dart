@@ -13,5 +13,9 @@ abstract final class BuildFlags {
   /// Only presentation timing changes: persistence, routing and validation
   /// stay identical to a shipped build. Defaults to `false`, so `flutter test`
   /// and every store build are unaffected.
+  ///
+  /// References are restricted to the animation/transition allowlist in
+  /// `tool/check_e2e_mode_usage.sh`; never gate persistence, routing,
+  /// validation or auth on this flag.
   static const e2eMode = bool.fromEnvironment('E2E_MODE');
 }

@@ -1,5 +1,9 @@
 allprojects {
     repositories {
+        // Google's Maven Central mirror first; the origin throttles shared CI
+        // runner IPs with `429 Too Many Requests` (see
+        // tool/gradle/flutter-tools-repositories.init.gradle.kts).
+        maven("https://maven-central.storage-download.googleapis.com/maven2/")
         google()
         mavenCentral()
     }
