@@ -1,5 +1,12 @@
 import type { E2EConfig } from 'e2e';
 import { mobile } from '@e2e-dev/mobile';
+import { selectiveTests } from './selective-tests.ts';
+import {
+  availableWorkers,
+  workerEmail,
+  workerPassword,
+} from './worker-accounts.ts';
+import { withWorkerIndex } from './worker-engine.ts';
 
 // The installed build: `applicationId` in android/app/build.gradle.kts and
 // `PRODUCT_BUNDLE_IDENTIFIER` in ios/Runner.xcodeproj. The suite never builds
@@ -20,36 +27,50 @@ const app = {
   permissions: { notifications: 'grant' as const },
 };
 
-// The valid-login account. CI supplies it as E2E_LOGIN_EMAIL /
-// E2E_LOGIN_PASSWORD (GitHub Actions repository secrets; see e2e/README.md).
-//
-// Declared through the framework's `credentials` block instead of reading the
-// environment in the test: a credential password is an opaque handle, so the
-// runner fills it, masks the field, and redacts it from reports and traces.
-//
-// The entry is omitted when the variables are unset so onboarding-only runs
-// (local, or a fork without secrets) still load; login.e2e.ts skips the
-// credential tests with a reason in that case, and CI fails a preflight step
-// before the emulator boots.
-const loginEmail = process.env.E2E_LOGIN_EMAIL?.trim() ?? '';
-const loginPassword = process.env.E2E_LOGIN_PASSWORD ?? '';
-const hasLoginCredentials = loginEmail !== '' && loginPassword !== '';
+// CI boots two emulators and exports their serials, so the engine's pool has
+// one device per worker slot. Locally the variable can stay unset: the engine
+// then uses whatever booted device it finds (and with one device the pool caps
+// the target at one worker, whatever `workers` says).
+const devices = (process.env.E2E_DEVICES ?? '')
+  .split(',')
+  .map((device) => device.trim())
+  .filter((device) => device !== '');
+
+const androidEngine = withWorkerIndex(
+  mobile({
+    platform: 'android',
+    ...(devices.length > 0 ? { device: devices } : {}),
+  }),
+);
+
+// One credential per seeded worker account. e2e/seed-workers.mjs creates
+// `worker-1` and `worker-2` in the dedicated project, each in its own family,
+// so parallel browser/device workers never share note rows. The `credentials`
+// block is omitted entirely when no login is configured (onboarding-only
+// local/fork runs), and login.e2e.ts skips its credential tests with a reason.
+const credentials = Object.fromEntries(
+  availableWorkers().map((worker) => [
+    `worker-${worker}`,
+    { username: workerEmail(worker), password: workerPassword(worker) },
+  ]),
+);
 
 export default {
   targets: [
-    { name: 'android', engine: mobile({ platform: 'android' }), app },
+    { name: 'android', engine: androidEngine, app },
     // Enabled by phase 3 of the plan; harmless until then because a run only
     // touches the targets it is asked for with --target.
-    { name: 'ios', engine: mobile({ platform: 'ios' }), app },
+    {
+      name: 'ios',
+      engine: withWorkerIndex(mobile({ platform: 'ios' })),
+      app,
+    },
   ],
-  // One emulator/simulator per run: the suite is short and the onboarding flag
-  // is device-global state, so parallel workers would fight over it.
-  workers: 1,
-  ...(hasLoginCredentials
-    ? {
-        credentials: {
-          login: { username: loginEmail, password: loginPassword },
-        },
-      }
-    : {}),
+  // Two emulators, two workers, one account/family per worker. A run with a
+  // single booted device is capped to one worker by the mobile engine.
+  workers: 2,
+  // Applied only when the run passes `--changed-since` (pull requests). The
+  // nightly and manual runs pass no flag and execute the full suite.
+  filters: [selectiveTests],
+  ...(Object.keys(credentials).length > 0 ? { credentials } : {}),
 } satisfies E2EConfig;

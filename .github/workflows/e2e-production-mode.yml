@@ -135,6 +135,8 @@ jobs:
         # off the Android system animator scales; Flutter's own hero and page
         # animations still run, which is exactly what this job needs to cover.
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          E2E_WORKERS: '1'
         with:
           api-level: 35
           target: google_apis

@@ -5,6 +5,8 @@
   "description": "Device end-to-end suite for HouseMira (e2e.com), driven against an installed build.",
   "scripts": {
     "typecheck": "tsc",
+    "test:unit": "node --test \"unit/**/*.test.ts\"",
+    "seed:workers": "node seed-workers.mjs",
     "test:e2e:android": "e2e run --target android",
     "test:e2e:ios": "e2e run --target ios"
   },
