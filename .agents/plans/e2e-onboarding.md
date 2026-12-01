@@ -335,7 +335,10 @@ inert in a release build anyway — `AppFlavor` is read only by two `kDebugMode`
    summary.
 5. **`E2E_MODE` is a behavior fork in prod code.** It is compile-time only, defaults off, and
    only skips animation — keep it that way; never gate real logic (persistence, navigation,
-   routing) behind it, or the suite stops testing the shipped path.
+   routing) behind it, or the suite stops testing the shipped path. `tool/check_e2e_mode_usage.sh`
+   enforces an animation/transition allowlist on every PR, and the weekly
+   `e2e-production-mode.yml` job runs onboarding + login against a build without the flag as the
+   functional backstop.
 6. **Onboarding copy is owned by `app_en.arb`.** Adding ids now avoids a churn bill when the
    copy changes; text-based locators would have made every copy edit a red nightly.
 7. **Confirmed later:** the swipe-between-slides test needs the supported gesture API. Not a
@@ -364,8 +367,10 @@ inert in a release build anyway — `AppFlavor` is read only by two `kDebugMode`
 | `…/onboarding_view.dart` | passes `onboarding-slide-N`; `jumpToPage` under `E2E_MODE` |
 | `…/onboarding_hero_widget.dart` | float/pulse tickers skipped under `E2E_MODE` |
 | `test/features/onboarding/onboarding_semantics_test.dart` | new: pins every identifier the suite uses |
+| `tool/check_e2e_mode_usage.sh` | new: allowlist check for `BuildFlags.e2eMode` (animation/transition timing only) |
 | `e2e/` | `package.json`, `package-lock.json`, `tsconfig.json`, `e2e.config.ts`, `ci-android.sh`, `tests/onboarding.e2e.ts`, `README.md`, `.gitignore` |
 | `.github/workflows/e2e-daily.yml` | Android job: release APK + KVM emulator + `e2e/ci-android.sh` + artifact |
+| `.github/workflows/e2e-production-mode.yml` | weekly: release APK **without** `E2E_MODE`, onboarding + login only |
 
 Verification run locally:
 

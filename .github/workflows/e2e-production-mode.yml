@@ -1,0 +1,199 @@
+name: E2E (production mode)
+
+# Weekly canary for the E2E_MODE fork.
+#
+# The nightly suite builds with `--dart-define=E2E_MODE=true`, which drops the
+# forever-repeating onboarding hero animations and the 400 ms page transition.
+# That is only safe while the flag changes animation timing and nothing else.
+# This workflow builds the same release APK WITHOUT the define and runs the two
+# read-only flows (onboarding + login), so a behavior fork gated behind
+# E2E_MODE fails here instead of hiding from the nightly.
+#
+# Weekly, not nightly: a second emulator job costs ~20 minutes of runner time,
+# and a divergence introduced on Monday is still caught on Sunday. The static
+# `tool/check_e2e_mode_usage.sh` check catches the common case on every pull
+# request; this job is the functional backstop.
+#
+# On demand it runs the same two suites, which is the way to check a suspected
+# divergence without waiting for the cron.
+
+on:
+  schedule:
+    - cron: '0 5 * * 0' # Sunday 05:00 UTC = 02:00 America/Sao_Paulo
+  workflow_dispatch:
+
+concurrency:
+  group: e2e-production-mode
+  cancel-in-progress: false
+
+env:
+  # No telemetry from CI (e2e.com/docs/telemetry#in-ci).
+  E2E_TELEMETRY_DISABLED: '1'
+  # Same read-only credentials as the nightly: a dedicated e2e project first,
+  # prod aliased as a fallback. Onboarding and login only read.
+  SUPABASE_URL_E2E: ${{ secrets.SUPABASE_URL_E2E || secrets.SUPABASE_URL_PROD }}
+  SUPABASE_PUBLISHABLE_KEY_E2E: ${{ secrets.SUPABASE_PUBLISHABLE_KEY_E2E || secrets.SUPABASE_PUBLISHABLE_KEY_PROD }}
+  E2E_LOGIN_EMAIL: ${{ secrets.E2E_LOGIN_EMAIL }}
+  E2E_LOGIN_PASSWORD: ${{ secrets.E2E_LOGIN_PASSWORD }}
+
+jobs:
+  android-production-mode:
+    name: Android — onboarding + login (no E2E_MODE)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Enforce E2E_MODE usage allowlist
+        # Cheap guard before a 20-minute emulator job: the functional run only
+        # means something if the flag is still limited to animation timing.
+        run: bash tool/check_e2e_mode_usage.sh
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: temurin
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: .fvmrc
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+
+      - name: Verify e2e configuration is complete
+        # Fail here instead of at launch: an empty Supabase URL makes AppConfig
+        # throw at startup, which surfaces as APP_UNREACHABLE on every test and
+        # looks like a device problem. The login pair is checked too: without
+        # it the valid-login test would skip, turning "green weekly" into a run
+        # that never exercised the flow this job exists for.
+        run: |
+          missing=""
+          [ -n "$SUPABASE_URL_E2E" ] || missing="$missing SUPABASE_URL_E2E"
+          [ -n "$SUPABASE_PUBLISHABLE_KEY_E2E" ] || missing="$missing SUPABASE_PUBLISHABLE_KEY_E2E"
+          [ -n "$E2E_LOGIN_EMAIL" ] || missing="$missing E2E_LOGIN_EMAIL"
+          [ -n "$E2E_LOGIN_PASSWORD" ] || missing="$missing E2E_LOGIN_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing e2e configuration:$missing (see e2e/README.md)."
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Configure Gradle plugin repositories
+        # See tool/gradle/flutter-tools-repositories.init.gradle.kts.
+        run: bash tool/install_gradle_init_script.sh
+
+      - name: Build release APK without E2E_MODE
+        # Intentionally no --dart-define=E2E_MODE: this build must exercise the
+        # shipped animation and transition path. Do not add it here. Release is
+        # used for the same reason as the nightly: it is the only build type in
+        # this repo with R8 + resource shrinking enabled.
+        run: >
+          flutter build apk --release
+          --dart-define=APP_FLAVOR=dev
+          --dart-define=SUPABASE_URL=$SUPABASE_URL_E2E
+          --dart-define=SUPABASE_PUBLISHABLE_KEY=$SUPABASE_PUBLISHABLE_KEY_E2E
+
+      - name: Install e2e dependencies
+        working-directory: e2e
+        run: npm ci
+
+      - name: Typecheck the e2e suite
+        # Seconds, versus discovering a typo after the emulator boots.
+        working-directory: e2e
+        run: npm run typecheck
+
+      - name: Verify e2e config resolves and tests are discovered
+        working-directory: e2e
+        run: |
+          test -x node_modules/.bin/e2e || {
+            echo "::error::e2e CLI missing from e2e/node_modules - did 'npm ci' run?"
+            exit 1
+          }
+          node_modules/.bin/e2e list --target android
+
+      - name: Check the e2e runner script parses
+        run: bash -n e2e/ci-android.sh
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run onboarding and login without E2E_MODE
+        # Same emulator settings as the nightly. `disable-animations` only turns
+        # off the Android system animator scales; Flutter's own hero and page
+        # animations still run, which is exactly what this job needs to cover.
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: >-
+            -no-window -no-audio -no-boot-anim -no-snapshot
+            -gpu swiftshader_indirect
+          # Only the read-only flows: the notes suite needs E2E_ALLOW_WRITES
+          # and a dedicated project, and is not part of the divergence check.
+          script: bash e2e/ci-android.sh tests/onboarding.e2e.ts tests/login.e2e.ts
+
+      - name: Summarize the e2e report
+        if: always()
+        continue-on-error: true
+        run: |
+          report=e2e/.e2e/junit.xml
+          if [ ! -s "$report" ]; then
+            echo "No e2e report was produced." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          node -e '
+            const fs = require("fs");
+            const xml = fs.readFileSync("e2e/.e2e/junit.xml", "utf8");
+            const tags = [...xml.matchAll(/<testsuite\b[^>]*>/g)].map((m) => m[0]);
+            const total = (name) => tags.reduce((sum, tag) => {
+              const match = tag.match(new RegExp(name + "=\"(\\d+)\""));
+              return sum + (match ? Number(match[1]) : 0);
+            }, 0);
+            const rows = [
+              ["Tests", total("tests")],
+              ["Failures", total("failures")],
+              ["Errors", total("errors")],
+              ["Skipped", total("skipped")],
+            ];
+            const summary = [
+              "### E2E report (production build, no E2E_MODE)",
+              "",
+              "| Metric | Value |",
+              "| --- | --- |",
+              ...rows.map(([key, value]) => "| " + key + " | " + value + " |"),
+              "",
+              "Full report: the `e2e-android-production-mode` artifact.",
+              "",
+            ].join("\n");
+            const out = process.env.GITHUB_STEP_SUMMARY;
+            if (out) fs.appendFileSync(out, summary);
+            else console.log(summary);
+          '
+
+      - name: Upload e2e report
+        # Kept even on failure: the trace/screenshot bundle is what makes a red
+        # weekly run actionable. `include-hidden-files` is required because the
+        # bundle lives in `.e2e/` and upload-artifact v4 skips hidden paths.
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-android-production-mode
+          path: e2e/.e2e/
+          retention-days: 14
+          include-hidden-files: true
+          if-no-files-found: warn

@@ -14,7 +14,11 @@
 # `::error::` annotation instead of an opaque exit code deep inside a run.
 #
 # Usage (from the repo root, with the emulator booted and the APK built):
-#   bash e2e/ci-android.sh
+#   bash e2e/ci-android.sh [test-file ...]
+#
+# With no arguments the whole suite runs. Passing test files narrows the run to
+# those paths; the scheduled production-mode job uses that to run only the
+# onboarding and login flows.
 set -euo pipefail
 
 # Locate the repo from this file, so the script does not depend on the caller's
@@ -36,7 +40,7 @@ die() {
 # --- Pre-conditions -----------------------------------------------------------
 [ -x "$cli" ] || die "e2e CLI missing at $cli - run 'npm ci' in e2e/ first."
 [ -f "$config" ] || die "e2e.config.ts missing from $script_dir."
-[ -f "$apk" ] || die "APK missing at $apk - build it with 'flutter build apk --release --dart-define=E2E_MODE=true ...' first."
+[ -f "$apk" ] || die "APK missing at $apk - build it with 'flutter build apk --release ...' first (add --dart-define=E2E_MODE=true only for the animation-free nightly)."
 command -v adb >/dev/null 2>&1 || die "adb is not on PATH."
 adb wait-for-device
 boot_completed="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"
@@ -47,7 +51,8 @@ cd "$script_dir"
 # --- Discovery ---------------------------------------------------------------
 # Loading the suite proves the config resolves from this directory, the
 # TypeScript compiles and the tests are discovered - all before the run spends
-# the device's time on them.
+# the device's time on them. The whole suite is listed even when the caller
+# narrows the run: discovery is a config/typecheck guard, not the selection.
 echo "== e2e test discovery"
 discovery="$("$cli" list --target android)"
 printf '%s\n' "$discovery"
@@ -73,7 +78,12 @@ echo "== e2e doctor"
 # --- Run ---------------------------------------------------------------------
 # junit.xml + report.json + results/ land in .e2e/ for the workflow artifact.
 echo "== e2e run"
-"$cli" run --target android --reporter list,junit --max-failures 3
+if [[ $# -gt 0 ]]; then
+  echo "selected tests: $*"
+  "$cli" run --target android --reporter list,junit --max-failures 3 "$@"
+else
+  "$cli" run --target android --reporter list,junit --max-failures 3
+fi
 
 # --- Report ------------------------------------------------------------------
 # The artifact upload is best effort (a missing bundle must not fail a run whose

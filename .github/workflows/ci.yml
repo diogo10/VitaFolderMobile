@@ -13,6 +13,15 @@ jobs:
       - name: Check for hardcoded secrets
         run: bash tool/check_no_hardcoded_secrets.sh
 
+      - name: Enforce E2E_MODE usage allowlist
+        # The e2e flag may only change animation/transition timing. Keeping the
+        # shipped behavior out of it is what lets the scheduled production-mode
+        # run trust the nightly results. See tool/check_e2e_mode_usage.sh.
+        run: bash tool/check_e2e_mode_usage.sh
+
+      - name: Test the E2E_MODE usage check
+        run: python3 -m unittest tool.test_check_e2e_mode_usage -v
+
   analyze-and-test:
     needs: [check-no-hardcoded-secrets]
     runs-on: ubuntu-latest
