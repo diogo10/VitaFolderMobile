@@ -318,15 +318,17 @@ npx e2e run --target ios
 ## CI
 
 `.github/workflows/e2e-daily.yml` runs the Android target nightly at 04:00 UTC
-(01:00 BRT), on demand, and on pull requests. It builds the release APK with the
-e2e switch, boots two emulators, and uploads `.e2e/` even when a test fails.
+(01:00 BRT) and on manual `workflow_dispatch`; pull requests do not run it, so
+device minutes are reserved for the nightly signal. It builds the release APK
+with the e2e switch, boots two emulators, and uploads `.e2e/` even when a test
+fails.
 
-Pull requests run the filtered subset: the workflow exports
-`E2E_CHANGED_SINCE=origin/<base>`, `ci-android.sh` passes
+Every workflow run executes the complete suite because neither trigger exports
+`E2E_CHANGED_SINCE`. The filter is still available for a local or one-off run:
+export `E2E_CHANGED_SINCE=origin/<base>`, `ci-android.sh` passes
 `--changed-since`, and `selective-tests.ts` keeps only the tests tagged for the
-feature areas the diff reaches. The nightly and manual runs pass no flag, so
-they always execute the complete suite. The checkout uses `fetch-depth: 0`
-because the filter needs the merge base.
+feature areas the diff reaches (the checkout then needs `fetch-depth: 0` for the
+merge base).
 
 Every test carries its feature-area tag (`onboarding`, `login`, `notes`).
 `selective-tests.ts` maps changed paths to the tags they can affect — a
@@ -453,8 +455,8 @@ backend the release APK talks to.
 - **One account per worker.** `workers: 2` means two devices and two families.
   Never point both workers at one account while the notes suite writes: its
   `E2E note` sweep would delete a sibling's rows. Tag every e2e test with its
-  feature area (`onboarding`, `login`, `notes`) so `--changed-since` can keep
-  pull request runs relevant.
+  feature area (`onboarding`, `login`, `notes`) so a `--changed-since` run
+  stays relevant to a smaller diff.
 - **Assert ids, not copy.** Copy lives in `app_en.arb`/`app_pt.arb`; the only
   text assertions allowed are navigation anchors (`Home`) and test-created data
   (a note's unique title).
