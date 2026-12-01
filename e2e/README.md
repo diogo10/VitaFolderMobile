@@ -209,6 +209,13 @@ in `E2E_DEVICES` (or per booted device when it is unset), and `worker-engine.ts`
 publishes the 1-based slot as `E2E_WORKER_INDEX`; `worker-accounts.ts` turns that
 into the `worker-<n>` credential.
 
+`worker-engine.ts` copies the frozen engine handle and replaces `init` rather
+than wrapping it in a `Proxy`: a `get` trap must return a frozen member
+(`observe`, `perform`, …) unchanged, and binding it throws the invariant error
+`'get' on proxy: property 'observe' is a read-only and non-configurable data
+property`. `npm run test:unit` (a pre-emulator CI step) pins both the member
+copy and the 1-based slot, so that regression cannot reach the emulator again.
+
 Seed (or refresh) both accounts and families in the dedicated project:
 
 ```bash

@@ -9,5 +9,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["tests", "*.ts"]
+  "include": ["tests", "unit", "*.ts"]
 }

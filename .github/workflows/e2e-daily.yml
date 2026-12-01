@@ -153,6 +153,13 @@ jobs:
         working-directory: e2e
         run: npm run typecheck
 
+      - name: Unit-test the e2e worker plumbing
+        # Seconds. The preflight below proves the config resolves; this proves
+        # the worker wrapper keeps every engine member and publishes the 1-based
+        # worker slot, so a broken wrapper fails here instead of in the run.
+        working-directory: e2e
+        run: npm run test:unit
+
       - name: Verify e2e config resolves and tests are discovered
         # Same CLI the emulator step runs, from the same directory: catches a
         # config the suite cannot find, a broken install, or an empty test
