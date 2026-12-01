@@ -10,8 +10,9 @@ Framework docs: [e2e.com/docs/mobile](https://e2e.com/docs/mobile).
 ## Layout
 
 ```
-e2e.config.ts        targets (bundle id com.housemira.app), workers: 1
-ci-android.sh        device run for CI: pre-checks, install, doctor, run
+e2e.config.ts        targets (bundle id com.housemira.app), workers: 2
+ci-android.sh        two-device CI run: pre-checks, install, doctor, run
+seed-workers.mjs     provisions worker-indexed accounts + families (CI, idempotent)
 tests/*.e2e.ts       one file per feature; locators only, no agent/AI steps
 ```
 
@@ -60,6 +61,18 @@ npm install
 npx e2e doctor
 npx e2e run --target android
 ```
+
+With one booted emulator the mobile engine caps the target at one worker even
+though the config asks for two. For the full two-worker local loop, boot a
+second emulator and name both:
+
+```bash
+E2E_DEVICES=emulator-5554,emulator-5556 E2E_WORKER_COUNT=2 \
+  npx e2e run --target android
+```
+
+`E2E_WORKER_COUNT=2` is only valid after the two worker accounts and families
+exist in the dedicated project; see [Worker isolation](#worker-isolation).
 
 `--dart-define-from-file` and explicit `--dart-define` flags can be mixed only
 when they do not repeat a key; here `env/dev.json` supplies the Supabase and
@@ -131,7 +144,7 @@ test completes onboarding, taps the `Account` tab and waits for
 | --- | --- | --- |
 | Invalid email | `not-an-email` | `account-login-error` appears, form stays, `account-loaded` absent |
 | Invalid password | valid email + wrong password | same error and form assertions |
-| Valid login | `E2E_LOGIN_EMAIL` + `E2E_LOGIN_PASSWORD` | `account-loaded` appears, sign-in form gone |
+| Valid login | `worker-<n>` account | `account-loaded` appears, sign-in form gone |
 
 The signed-out account tab opens on the marketing header, which fills the
 emulator's 320x640 viewport, so the email/password form starts below the fold
@@ -143,13 +156,14 @@ into view after dismissing the keyboard. This is why the login tests need the
 full cold-start budget: the first scroll waits for `AccountCubit` to finish
 resolving the profile and render the signed-out form.
 
-The valid account is declared in `e2e.config.ts` as the framework's
-`credentials.login` entry. The test fills `credentials.user('login').password`,
-an opaque handle: the runner types it, masks the field, and redacts it from
-reports and traces. The `process.env` read is only used to decide whether the
-credential tests can run; if either variable is unset they skip with a reason,
-so onboarding-only local runs still work. CI does not rely on that skip: a
-preflight step fails when either variable is missing.
+The valid accounts are declared in `e2e.config.ts` as `credentials.worker-1`,
+`credentials.worker-2`, … (one per seeded worker). The test fills
+`credentials.user(activeWorkerCredential()).password`, an opaque handle: the
+runner types it, masks the field, and redacts it from reports and traces. The
+`process.env` read is only used to decide whether the credential tests can run;
+if no account is configured they skip with a reason, so onboarding-only local
+runs still work. CI does not rely on that skip: a preflight step fails when the
+login pair is missing.
 
 ### Credentials in CI
 
@@ -157,19 +171,60 @@ This repository's scheduled pipeline is GitHub Actions, not GitLab. The GitLab
 CI/CD variables from the task map to repository secrets:
 
 1. Settings → Secrets and variables → Actions → New repository secret.
-2. Add `E2E_LOGIN_EMAIL` (the dedicated test account's email).
-3. Add `E2E_LOGIN_PASSWORD` (its password).
-4. Keep the account dedicated to e2e: the login suite reads the profile and
-   never writes family data, but a shared human account would make runs
-   nondeterministic.
+2. Add `E2E_LOGIN_EMAIL` (the dedicated test account's email) and
+   `E2E_LOGIN_PASSWORD` (its password).
+3. Add `SUPABASE_SERVICE_ROLE_KEY_E2E` for the dedicated project. It is used
+   only by `e2e/seed-workers.mjs` to provision accounts and families, never by
+   the APK.
+4. Keep the accounts dedicated to e2e: a shared human account would make runs
+   nondeterministic, and two workers sharing one family would corrupt each
+   other's note rows.
 
-They are passed to the runner as job-level env in `.github/workflows/e2e-daily.yml`.
+The workflow derives two worker accounts from that pair. With
+`E2E_WORKER_COUNT=2`:
+
+| Worker | Email | Family |
+| --- | --- | --- |
+| 1 | `E2E_LOGIN_EMAIL` local part + `+worker-1` | `E2E worker 1 family` |
+| 2 | `E2E_LOGIN_EMAIL` local part + `+worker-2` | `E2E worker 2 family` |
+
+Override either with `E2E_WORKER_1_LOGIN_EMAIL` / `E2E_WORKER_2_LOGIN_EMAIL`
+and a shared `E2E_WORKER_LOGIN_PASSWORD` (or per-worker
+`E2E_WORKER_<n>_LOGIN_PASSWORD`). With `E2E_WORKER_COUNT=1` only one account is
+declared, so a run is capped to one worker's worth of isolated data; CI enables
+the notes writes only after `e2e/seed-workers.mjs` provisioned two accounts, one
+family each.
+
 The same names work locally:
 
 ```bash
 E2E_LOGIN_EMAIL='e2e@example.test' E2E_LOGIN_PASSWORD='…' \
   npx e2e run --target android tests/login.e2e.ts
 ```
+
+### Worker isolation
+
+`e2e.config.ts` sets `workers: 2`. The mobile engine runs one worker per device
+in `E2E_DEVICES` (or per booted device when it is unset), and `worker-engine.ts`
+publishes the 1-based slot as `E2E_WORKER_INDEX`; `worker-accounts.ts` turns that
+into the `worker-<n>` credential.
+
+Seed (or refresh) both accounts and families in the dedicated project:
+
+```bash
+SUPABASE_URL_E2E='https://<project>.supabase.co' \
+SUPABASE_SERVICE_ROLE_KEY_E2E='…' \
+E2E_LOGIN_EMAIL='e2e@example.test' E2E_LOGIN_PASSWORD='…' \
+E2E_WORKER_COUNT=2 \
+  node e2e/seed-workers.mjs
+```
+
+The script is idempotent: it creates the auth users if missing, refreshes their
+passwords, upserts the profile, and reuses (or creates) one family plus an
+owner membership per worker. It refuses to run without `SUPABASE_URL_E2E`, so a
+prod-aliased invocation cannot seed prod. CI runs it on every dedicated-project
+job, before the emulator boots.
+
 
 ## Notes suite
 
@@ -192,15 +247,14 @@ free-tier cap of 3 notes is not consumed by abandoned rows.
 
 This is the only suite that writes to the backend, so it is opt-in twice:
 
-- `E2E_LOGIN_EMAIL` / `E2E_LOGIN_PASSWORD` must be set (same account as the
-  login suite), and
+- a `worker-<n>` login account must be configured, and
 - `E2E_ALLOW_WRITES=1` must be set.
 
 Without either, the tests skip at collection with a reason in the report — the
 skip is a test option, not a body-level `test.skip()`, because `beforeEach`
 signs in and would otherwise fail first. CI enables writes by itself only when
-the dedicated e2e project's secrets exist (see below), so a job aliased to prod
-never writes to prod.
+the dedicated e2e project's secrets and admin key exist (see below), so a job
+aliased to prod never writes to prod and never runs two workers in one family.
 
 Prerequisites for the account:
 
@@ -216,6 +270,11 @@ Run it locally against a dedicated project (never prod):
 E2E_LOGIN_EMAIL='e2e@example.test' E2E_LOGIN_PASSWORD='…' E2E_ALLOW_WRITES=1 \
   npx e2e run --target android tests/notes.e2e.ts
 ```
+
+For two workers, seed both accounts and families with `e2e/seed-workers.mjs`,
+set `E2E_WORKER_COUNT=2`, and pass both device serials in `E2E_DEVICES`. Each
+worker then works in its own family; the `E2E note` sweep in `beforeEach`
+cannot delete a sibling's row.
 
 The cards are one merged semantics node each (`MergeSemantics` in
 `NoteCardWidget`), so a card's accessible name is its whole text — timestamp,
@@ -243,8 +302,31 @@ npx e2e run --target ios
 ## CI
 
 `.github/workflows/e2e-daily.yml` runs the Android target nightly at 04:00 UTC
-(01:00 BRT) and on demand. It builds the release APK with the e2e switch, boots
-an emulator in its own step, and uploads `.e2e/` even when a test fails.
+(01:00 BRT), on demand, and on pull requests. It builds the release APK with the
+e2e switch, boots two emulators, and uploads `.e2e/` even when a test fails.
+
+Pull requests run the filtered subset: the workflow exports
+`E2E_CHANGED_SINCE=origin/<base>`, `ci-android.sh` passes
+`--changed-since`, and `selective-tests.ts` keeps only the tests tagged for the
+feature areas the diff reaches. The nightly and manual runs pass no flag, so
+they always execute the complete suite. The checkout uses `fetch-depth: 0`
+because the filter needs the merge base.
+
+Every test carries its feature-area tag (`onboarding`, `login`, `notes`).
+`selective-tests.ts` maps changed paths to the tags they can affect — a
+`packages/house_mira_notes/` change runs `notes`, `packages/house_mira_account/`
+runs `login` and `notes` (both sign in through the account tab), onboarding runs
+all three (every test completes onboarding first), and so on. Any changed path
+outside those areas (app shell, `house_mira_core`, Android/iOS project, lockfile)
+runs every test, and an untagged test always runs, so a new suite cannot be
+silently filtered out.
+
+Two workers need two devices. The emulator action boots the first AVD;
+`ci-android.sh` creates and boots a second on port 5556, installs the APK on
+both, and exports `E2E_DEVICES=emulator-5554,emulator-5556` so the mobile engine
+has one device per worker slot. It stops the second emulator on exit. Every
+`adb` command names a serial: once two devices are up, a bare `adb shell` fails
+with "more than one device/emulator".
 
 The device work itself is `e2e/ci-android.sh`, called as one line
 (`script: bash e2e/ci-android.sh`). That is not style: the emulator action runs
@@ -253,7 +335,7 @@ on one line does not apply to the next. Every nightly from 2026-11-12 to 11-15
 failed exactly that way — the suite ran at the repo root, found no
 `e2e.config.ts` and exited `CONFIG_NOT_FOUND` two seconds after boot. The script
 resolves its own directory, so the caller's cwd cannot break it, and it fails
-fast (with a `::error::` annotation) when the CLI, config, APK or booted device
+fast (with a `::error::` annotation) when the CLI, config, APK or device pool
 is missing.
 
 Two more guards keep a red run honest:
@@ -285,11 +367,15 @@ downloading the artifact. The artifact stays the source of truth: `report.json`,
 `junit.xml` and `results/` (trace page + screenshots per test), retained 14
 days.
 
-Run the same script locally with the emulator booted and the APK built:
+Run the same script locally with the emulator booted and the APK built. CI runs
+two workers on two devices; a local loop usually has one emulator:
 
 ```bash
-bash e2e/ci-android.sh
+E2E_WORKERS=1 bash e2e/ci-android.sh
 ```
+
+With `E2E_WORKERS` at its default of 2 the script boots the second emulator
+itself (port 5556) and stops it on exit.
 
 **Read-only suites need no new secrets.** The job prefers a dedicated project
 and falls back to the existing prod credentials, so the nightly keeps working
@@ -303,22 +389,26 @@ SUPABASE_PUBLISHABLE_KEY_E2E: ${{ secrets.SUPABASE_PUBLISHABLE_KEY_E2E || secret
 The credentials exist to satisfy the fail-fast startup chain (`AppConfig` →
 `Supabase.initialize` → Remote Config → RevenueCat). The login suite adds two
 required repository secrets, `E2E_LOGIN_EMAIL` and `E2E_LOGIN_PASSWORD`; the
-workflow's preflight step fails, before the emulator boots, if any of the four
-is empty.
+workflow's preflight step fails, before the emulator boots, if any required
+value is empty.
 
 Onboarding and login only read. The notes suite writes, so the job derives the
-write gate from the dedicated secrets instead of hardcoding it:
+write gate from the dedicated project **and** its admin key instead of
+hardcoding it:
 
 ```yaml
-E2E_ALLOW_WRITES: ${{ secrets.SUPABASE_URL_E2E != '' && secrets.SUPABASE_PUBLISHABLE_KEY_E2E != '' && '1' || '0' }}
+E2E_ALLOW_WRITES: ${{ secrets.SUPABASE_URL_E2E != '' && secrets.SUPABASE_PUBLISHABLE_KEY_E2E != '' && secrets.SUPABASE_SERVICE_ROLE_KEY_E2E != '' && '1' || '0' }}
+E2E_WORKER_COUNT: ${{ secrets.SUPABASE_URL_E2E != '' && secrets.SUPABASE_PUBLISHABLE_KEY_E2E != '' && secrets.SUPABASE_SERVICE_ROLE_KEY_E2E != '' && '2' || '1' }}
 ```
 
 A prod-aliased job therefore skips the note tests (the preflight prints a
 `::notice::`) and never writes to prod. To run them, create a dedicated
-Supabase project and add `SUPABASE_URL_E2E` + `SUPABASE_PUBLISHABLE_KEY_E2E` as
-repository secrets; the next nightly switches the build over and enables the
-note tests, with no workflow edit. Seed the test account (and its family) in
-that project first.
+Supabase project and add `SUPABASE_URL_E2E`,
+`SUPABASE_PUBLISHABLE_KEY_E2E` and `SUPABASE_SERVICE_ROLE_KEY_E2E` as
+repository secrets. The next run switches the build over, seeds the two
+worker-indexed accounts and families with `e2e/seed-workers.mjs`, and enables
+the note tests, with no workflow edit. Without the admin key the job keeps
+working read-only with a single account shared by both workers.
 
 RevenueCat keys are optional in `AppConfig` and are not needed in e2e builds:
 billing init is skipped when they are empty. `APP_FLAVOR=dev` with prod
@@ -333,6 +423,11 @@ backend the release APK talks to.
   wanted (`AI_GATEWAY_API_KEY`, replay cache committed).
 - **Never seed via UI shortcuts.** Tests always start from `app.clearState()`;
   a test that depends on another test's state is a bug.
+- **One account per worker.** `workers: 2` means two devices and two families.
+  Never point both workers at one account while the notes suite writes: its
+  `E2E note` sweep would delete a sibling's rows. Tag every e2e test with its
+  feature area (`onboarding`, `login`, `notes`) so `--changed-since` can keep
+  pull request runs relevant.
 - **Assert ids, not copy.** Copy lives in `app_en.arb`/`app_pt.arb`; the only
   text assertions allowed are navigation anchors (`Home`) and test-created data
   (a note's unique title).

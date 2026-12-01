@@ -1,20 +1,28 @@
-name: E2E (daily)
+name: E2E (daily + pull requests)
 
-# Device end-to-end suite (e2e.com) for onboarding and email/password login.
-# See .agents/plans/e2e-onboarding.md and e2e/README.md.
+# Device end-to-end suite (e2e.com) for onboarding, email/password login and
+# notes. See .agents/plans/e2e-onboarding.md and e2e/README.md.
 #
-# Nightly + on demand. Not wired to pull_request on purpose: a cold emulator
-# job costs ~20 minutes, and the Flutter suites already gate PRs.
+# Two workers run against two emulators. Each worker signs in as its own
+# worker-indexed account, in its own family, so the notes suite never races its
+# sibling (e2e/seed-workers.mjs provisions those accounts).
+#
+# Pull requests run the filtered subset (`--changed-since origin/<base>`) so a
+# notes-only PR does not pay for the onboarding suite. The nightly and manual
+# runs pass no filter and execute every test.
 
 on:
   schedule:
     - cron: '0 4 * * *' # 04:00 UTC = 01:00 America/Sao_Paulo
   workflow_dispatch:
-  pull_request: # TEMP: verify this PR on a device; reverted before merge.
+  pull_request:
+    branches: [main]
 
 concurrency:
-  group: e2e-daily
-  cancel-in-progress: false
+  # A PR's newer run supersedes its older one; nightly and manual runs never
+  # cancel each other.
+  group: e2e-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   # No telemetry from CI (e2e.com/docs/telemetry#in-ci).
@@ -22,30 +30,45 @@ env:
 
 jobs:
   android-onboarding:
-    name: Android — onboarding + login
+    name: Android — onboarding + login + notes
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
+    # A fork PR receives no repository secrets, so the app could not even start
+    # (empty Supabase URL) and the preflight below would fail every fork. Same
+    # repository PRs do get the secrets, and they are the normal case here.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     env:
-      # Dedicated e2e project first, prod aliased as a fallback: onboarding and
-      # login are read-only, so the nightly keeps working before a dedicated
-      # project exists. Add SUPABASE_URL_E2E + SUPABASE_PUBLISHABLE_KEY_E2E as
-      # repository secrets to switch the whole job over — no code change.
+      # Dedicated e2e project first, prod aliased as a read-only fallback: before
+      # a dedicated project exists the nightly still exercises onboarding and
+      # login. Add SUPABASE_URL_E2E + SUPABASE_PUBLISHABLE_KEY_E2E as repository
+      # secrets to switch the whole job over — no code change.
       SUPABASE_URL_E2E: ${{ secrets.SUPABASE_URL_E2E || secrets.SUPABASE_URL_PROD }}
       SUPABASE_PUBLISHABLE_KEY_E2E: ${{ secrets.SUPABASE_PUBLISHABLE_KEY_E2E || secrets.SUPABASE_PUBLISHABLE_KEY_PROD }}
-      # The notes suite creates, edits and deletes rows, so it is gated: it runs
-      # only when the two dedicated-project secrets above are configured. A
-      # prod-aliased job therefore never writes to prod, and the moment the
-      # dedicated project is provisioned the notes tests start running.
-      E2E_ALLOW_WRITES: ${{ secrets.SUPABASE_URL_E2E != '' && secrets.SUPABASE_PUBLISHABLE_KEY_E2E != '' && '1' || '0' }}
-      # Valid-login account for e2e/tests/login.e2e.ts and the notes suite.
-      # Store both as repository secrets (Settings -> Secrets and variables ->
-      # Actions). They are handed to the runner only; e2e.config.ts exposes the
-      # password as an opaque credential handle so it is redacted from
-      # reports/traces.
+      # The notes suite creates, edits and deletes rows, so it is gated on the
+      # dedicated project *and* the admin key that provisions isolated
+      # worker accounts. A prod-aliased job therefore never writes to prod.
+      # The admin key itself is scoped to the seed step below, never this job's
+      # whole environment.
+      E2E_ALLOW_WRITES: ${{ secrets.SUPABASE_URL_E2E != '' && secrets.SUPABASE_PUBLISHABLE_KEY_E2E != '' && secrets.SUPABASE_SERVICE_ROLE_KEY_E2E != '' && '1' || '0' }}
+      # Worker-indexed accounts. Two only after the dedicated project and admin
+      # key exist; otherwise both workers fall back to the one shared account,
+      # which is safe because writes stay disabled.
+      E2E_WORKER_COUNT: ${{ secrets.SUPABASE_URL_E2E != '' && secrets.SUPABASE_PUBLISHABLE_KEY_E2E != '' && secrets.SUPABASE_SERVICE_ROLE_KEY_E2E != '' && '2' || '1' }}
+      E2E_WORKERS: '2'
+      # Worker 1/2 use the base email's +worker-<n> plus-address; explicit
+      # E2E_WORKER_<n>_LOGIN_* overrides remain available.
       E2E_LOGIN_EMAIL: ${{ secrets.E2E_LOGIN_EMAIL }}
       E2E_LOGIN_PASSWORD: ${{ secrets.E2E_LOGIN_PASSWORD }}
+      E2E_WORKER_LOGIN_PASSWORD: ${{ secrets.E2E_WORKER_LOGIN_PASSWORD || secrets.E2E_LOGIN_PASSWORD }}
+      E2E_WORKER_2_LOGIN_EMAIL: ${{ secrets.E2E_WORKER_2_LOGIN_EMAIL }}
+      # Pull requests only. `fetch-depth: 0` below puts the base branch and the
+      # merge base in the checkout; without it the run fails INVALID_CHANGED_SINCE.
+      E2E_CHANGED_SINCE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          # --changed-since needs the merge base of the PR and its base branch.
+          fetch-depth: 0
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -82,10 +105,24 @@ jobs:
             exit 1
           fi
           if [ "$E2E_ALLOW_WRITES" = "1" ]; then
-            echo "e2e writes enabled: the note CRUD tests will run."
+            echo "e2e writes enabled: ${E2E_WORKER_COUNT} worker-indexed account(s), note CRUD tests will run."
           else
-            echo "::notice::E2E_ALLOW_WRITES is off (no dedicated e2e project): the note CRUD tests will skip."
+            echo "::notice::E2E_ALLOW_WRITES is off (no dedicated e2e project + admin key): the note CRUD tests will skip."
           fi
+          if [ -n "$E2E_CHANGED_SINCE" ]; then
+            echo "pull request run: filtering tests changed since $E2E_CHANGED_SINCE"
+          else
+            echo "full suite run: no --changed-since (nightly, manual, or push)"
+          fi
+
+      - name: Seed worker-indexed E2E accounts and families
+        # Idempotent. Worker n gets its own account and family in the dedicated
+        # project, so two simultaneous workers never touch the same note rows.
+        # The admin key is scoped to this step: the test runner never sees it.
+        if: env.E2E_WORKER_COUNT == '2'
+        env:
+          SUPABASE_SERVICE_ROLE_KEY_E2E: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY_E2E }}
+        run: node e2e/seed-workers.mjs
 
       - name: Install dependencies
         run: flutter pub get
@@ -140,9 +177,11 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Run e2e on the emulator
-        # The action boots (and retries booting) the emulator, so a boot failure
-        # is its own step failure instead of an opaque APP_UNREACHABLE.
+      - name: Run e2e on two emulators
+        # The action boots (and retries booting) the first emulator, so a boot
+        # failure is its own step failure instead of an opaque APP_UNREACHABLE.
+        # ci-android.sh boots the second AVD, installs the APK on both, and
+        # exports E2E_DEVICES for the two worker slots.
         # api-level is pinned: the accessibility tree differs between Android
         # releases, and an image bump must be a deliberate change.
         #

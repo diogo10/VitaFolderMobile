@@ -2,6 +2,10 @@ import { credentials, expect } from 'e2e';
 import type { App, Screen, Secret } from 'e2e';
 import type { Device } from '@e2e-dev/mobile';
 import { test } from '@e2e-dev/mobile';
+import {
+  activeWorkerCredential,
+  hasWorkerCredentials,
+} from '../worker-accounts.ts';
 
 /**
  * Note lifecycle: create, edit and delete from the Notes tab.
@@ -38,9 +42,7 @@ const TEST_MARKER = 'E2E note';
 /** Per-run suffix: two runs against the same family never collide. */
 const RUN = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
-const hasLoginCredentials =
-  (process.env.E2E_LOGIN_EMAIL ?? '').trim() !== '' &&
-  (process.env.E2E_LOGIN_PASSWORD ?? '') !== '';
+const hasLoginCredentials = hasWorkerCredentials();
 const writesAllowed = process.env.E2E_ALLOW_WRITES === '1';
 
 /**
@@ -49,7 +51,7 @@ const writesAllowed = process.env.E2E_ALLOW_WRITES === '1';
  * have run the whole login flow (and failed without credentials).
  */
 const skipReason = !hasLoginCredentials
-  ? 'E2E_LOGIN_EMAIL / E2E_LOGIN_PASSWORD are not set'
+  ? 'no worker login account is configured'
   : !writesAllowed
     ? 'E2E_ALLOW_WRITES is not 1: note writes need a dedicated e2e project'
     : false;
@@ -122,7 +124,7 @@ async function signIn(
     screen.getByTestId('account-sign-in-button'),
     { timeout: COLD_START },
   );
-  const login = credentials.user('login');
+  const login = credentials.user(activeWorkerCredential());
   await fillLogin(device, screen, login.username, login.password);
   await expect(screen.getByTestId('account-loaded')).toBeVisible({
     timeout: COLD_START,
@@ -210,7 +212,7 @@ test.beforeEach(async ({ app, device, screen }) => {
 
 test(
   'creating a note shows it in the list',
-  { skip: skipReason, timeout: 180_000 },
+  { skip: skipReason, timeout: 180_000, tags: ['notes'] },
   async ({ device, screen }) => {
     const title = noteTitle('create');
     const content = `Created by the e2e suite ${RUN}`;
@@ -226,7 +228,7 @@ test(
 
 test(
   'editing a note saves the new title',
-  { skip: skipReason, timeout: 240_000 },
+  { skip: skipReason, timeout: 240_000, tags: ['notes'] },
   async ({ device, screen }) => {
     const original = noteTitle('update-before');
     const updated = noteTitle('update-after');
@@ -256,7 +258,7 @@ test(
 
 test(
   'deleting a note removes it from the list',
-  { skip: skipReason, timeout: 180_000 },
+  { skip: skipReason, timeout: 180_000, tags: ['notes'] },
   async ({ device, screen }) => {
     const title = noteTitle('delete');
 
