@@ -3,10 +3,11 @@
     "target": "ES2023",
     "module": "ESNext",
     "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["tests", "e2e.config.ts"]
+  "include": ["tests", "unit", "*.ts"]
 }

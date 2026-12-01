@@ -27,7 +27,7 @@ const COLD_START = 20_000;
  */
 const HOME_TAB = /^Home/;
 
-test('first launch shows slide 1 with skip and a next CTA', async ({ screen }) => {
+test('first launch shows slide 1 with skip and a next CTA', { tags: ['onboarding'] }, async ({ screen }) => {
   await expect(screen.getByTestId('onboarding-slide-1')).toBeVisible({ timeout: COLD_START });
   await expect(screen.getByTestId('onboarding-skip')).toBeVisible();
   await expect(screen.getByTestId('onboarding-cta-next')).toBeVisible();
@@ -35,7 +35,7 @@ test('first launch shows slide 1 with skip and a next CTA', async ({ screen }) =
   await expect(screen.getByTestId('onboarding-cta-finish')).toHaveCount(0);
 });
 
-test('next walks all three slides and the CTA becomes Get Started', async ({ screen }) => {
+test('next walks all three slides and the CTA becomes Get Started', { tags: ['onboarding'] }, async ({ screen }) => {
   await expect(screen.getByTestId('onboarding-slide-1')).toBeVisible({ timeout: COLD_START });
 
   await screen.getByTestId('onboarding-cta-next').tap();
@@ -48,7 +48,7 @@ test('next walks all three slides and the CTA becomes Get Started', async ({ scr
   await expect(screen.getByTestId('onboarding-cta-next')).toHaveCount(0);
 });
 
-test('skip jumps to the last slide', async ({ screen }) => {
+test('skip jumps to the last slide', { tags: ['onboarding'] }, async ({ screen }) => {
   await expect(screen.getByTestId('onboarding-slide-1')).toBeVisible({ timeout: COLD_START });
 
   await screen.getByTestId('onboarding-skip').tap();
@@ -57,7 +57,7 @@ test('skip jumps to the last slide', async ({ screen }) => {
   await expect(screen.getByTestId('onboarding-cta-finish')).toBeVisible();
 });
 
-test('get started completes onboarding and lands on home', async ({ screen }) => {
+test('get started completes onboarding and lands on home', { tags: ['onboarding'] }, async ({ screen }) => {
   await expect(screen.getByTestId('onboarding-slide-1')).toBeVisible({ timeout: COLD_START });
 
   await screen.getByTestId('onboarding-skip').tap();
@@ -70,7 +70,7 @@ test('get started completes onboarding and lands on home', async ({ screen }) =>
   await expect(screen.getByTestId('onboarding-slide-3')).toHaveCount(0);
 });
 
-test('completion survives a cold restart', async ({ app, screen }) => {
+test('completion survives a cold restart', { tags: ['onboarding'] }, async ({ app, screen }) => {
   await expect(screen.getByTestId('onboarding-slide-1')).toBeVisible({ timeout: COLD_START });
 
   await screen.getByTestId('onboarding-skip').tap();
@@ -83,7 +83,7 @@ test('completion survives a cold restart', async ({ app, screen }) => {
   await expect(screen.getByTestId('onboarding-slide-1')).toHaveCount(0);
 });
 
-test('skip does not persist completion', async ({ app, screen }) => {
+test('skip does not persist completion', { tags: ['onboarding'] }, async ({ app, screen }) => {
   await expect(screen.getByTestId('onboarding-slide-1')).toBeVisible({ timeout: COLD_START });
 
   await screen.getByTestId('onboarding-skip').tap();

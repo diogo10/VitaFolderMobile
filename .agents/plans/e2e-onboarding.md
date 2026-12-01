@@ -129,7 +129,8 @@ export default {
     { name: 'android', engine: mobile({ platform: 'android' }), app },
     { name: 'ios', engine: mobile({ platform: 'ios' }), app }, // phase 3
   ],
-  workers: 1,
+  // Two devices in CI, one worker-indexed account/family per worker.
+  workers: 2,
 } satisfies E2EConfig;
 ```
 
@@ -145,16 +146,20 @@ Notes
 
 ## 4. GitHub Actions workflow
 
-New file `.github/workflows/e2e-daily.yml`. Daily + manual, never on PRs in v1 (a 20-minute
-emulator job on every PR is a bad trade; PR gating is a later decision).
+New file `.github/workflows/e2e-daily.yml`. Daily + manual, and (phase 5) on pull requests with a
+filtered subset: a 20-minute emulator job on every PR is a bad trade, so a PR run passes
+`--changed-since origin/<base>` and keeps only the tests its diff reaches, while the nightly stays
+full-suite.
 
 ```yaml
-name: E2E (daily)
+name: E2E (daily + pull requests)
 
 on:
   schedule:
     - cron: '0 4 * * *'   # 04:00 UTC = 01:00 BRT
   workflow_dispatch:
+  pull_request:           # phase 5: filtered with --changed-since, see e2e/README.md
+    branches: [main]
 
 concurrency:
   group: e2e-daily
@@ -255,8 +260,10 @@ Key details, all from the docs' mobile-CI contract:
 - **`--reporter list,junit`** writes `.e2e/junit.xml`; the artifact bundle also holds
   `report.json` and per-test trace pages + screenshots, which is what makes a red nightly
   actionable without a rerun.
-- CI defaults: `workers: 1`, `retries: 1` (a test that only passes on retry is reported as
-  flaky — that's the signal we want from a nightly).
+- CI defaults: `workers: 2` on two emulators, `retries: 1` (a test that only passes on retry is reported as
+  flaky — that's the signal we want from a nightly). Each worker signs in with
+  its own seeded account/family; pull requests add `--changed-since`, nightly
+  runs stay unfiltered.
 - Optional later: `--video` on the nightly run for an MP4 per test; leave it off initially
   (artifact size).
 
