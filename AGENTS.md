@@ -157,8 +157,8 @@ Test runner and coverage gate details live in
 Details: [testing](.agents/references/testing.md).
 
 Device e2e (e2e.com) lives in `e2e/` and is not part of `flutter test`: it
-drives an installed build on an emulator/simulator and runs nightly (full
-suite) and on pull requests (filtered with `--changed-since`) in
+drives an installed build on an emulator/simulator and runs nightly and on
+manual `workflow_dispatch` (always the full suite) in
 `.github/workflows/e2e-daily.yml`. Two emulators run `workers: 2`; each worker
 signs in with its own seeded `worker-<n>` account and family so parallel suites
 never share rows. Locators are `Semantics(identifier:)`

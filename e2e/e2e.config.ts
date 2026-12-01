@@ -69,7 +69,7 @@ export default {
   // Two emulators, two workers, one account/family per worker. A run with a
   // single booted device is capped to one worker by the mobile engine.
   workers: 2,
-  // Applied only when the run passes `--changed-since` (pull requests). The
+  // Applied only when the run passes `--changed-since` (filtered runs). The
   // nightly and manual runs pass no flag and execute the full suite.
   filters: [selectiveTests],
   ...(Object.keys(credentials).length > 0 ? { credentials } : {}),
