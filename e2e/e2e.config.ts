@@ -1,5 +1,6 @@
 import type { E2EConfig } from 'e2e';
 import { mobile } from '@e2e-dev/mobile';
+import { performanceReporter } from './performance-reporter.ts';
 import { selectiveTests } from './selective-tests.ts';
 import {
   availableWorkers,
@@ -69,6 +70,11 @@ export default {
   // Two emulators, two workers, one account/family per worker. A run with a
   // single booted device is capped to one worker by the mobile engine.
   workers: 2,
+  // `list` for the terminal; the performance reporter turns the benchmark's
+  // metrics file into `.e2e/performance.md` and summary rows. CI passes
+  // `--reporter list,junit`, which replaces the built-in ids only, so the
+  // reporter object survives and the numbers land in the uploaded artifact.
+  reporters: ['list', performanceReporter],
   // Applied only when the run passes `--changed-since` (filtered runs). The
   // nightly and manual runs pass no flag and execute the full suite.
   filters: [selectiveTests],

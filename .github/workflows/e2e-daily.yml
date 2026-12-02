@@ -1,7 +1,8 @@
 name: E2E (daily + manual)
 
-# Device end-to-end suite (e2e.com) for onboarding, email/password login and
-# notes. See .agents/plans/e2e-onboarding.md and e2e/README.md.
+# Device end-to-end suite (e2e.com) for onboarding, email/password login,
+# notes and the cold-start/tab-switch performance benchmark. See
+# .agents/plans/e2e-onboarding.md and e2e/README.md.
 #
 # Two workers run against two emulators. Each worker signs in as its own
 # worker-indexed account, in its own family, so the notes suite never races its
@@ -27,7 +28,7 @@ env:
 
 jobs:
   android-onboarding:
-    name: Android — onboarding + login + notes
+    name: Android — onboarding + login + notes + performance
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -224,13 +225,19 @@ jobs:
               "| --- | --- |",
               ...rows.map(([key, value]) => "| " + key + " | " + value + " |"),
               "",
-              "Full report: the `e2e-android` artifact (`report.json`, `junit.xml`, `results/`).",
+              "Full report: the `e2e-android` artifact (`report.json`, `junit.xml`, `performance-metrics.json`, `performance.md`, `results/`).",
               "",
             ].join("\n");
             const out = process.env.GITHUB_STEP_SUMMARY;
             if (out) fs.appendFileSync(out, summary);
             else console.log(summary);
           '
+          # performance.md is rendered by performance-reporter.ts from the
+          # benchmark's own document, so the run page and the artifact show the
+          # same numbers without a second formatter in YAML.
+          if [ -n "${GITHUB_STEP_SUMMARY:-}" ] && [ -s e2e/.e2e/performance.md ]; then
+            cat e2e/.e2e/performance.md >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Upload e2e report
         # report.json, junit.xml and results/ (trace page + screenshots per

@@ -13,8 +13,11 @@ Framework docs: [e2e.com/docs/mobile](https://e2e.com/docs/mobile).
 e2e.config.ts        targets (bundle id com.housemira.app), workers: 2
 ci-android.sh        two-device CI run: pre-checks, install, doctor, run
                      (optional test-file args narrow the run)
+performance.ts       budget parsing, medians, evaluation, report rendering
+performance-reporter.ts  publishes .e2e/performance.md + summary rows
 seed-workers.mjs     provisions worker-indexed accounts + families (CI, idempotent)
 tests/*.e2e.ts       one file per feature; locators only, no agent/AI steps
+unit/*.test.ts       Node tests for the non-device plumbing (run pre-emulator)
 ```
 
 Locators come from `Semantics(identifier:)` in the app, not from visible copy:
@@ -40,8 +43,11 @@ The onboarding ids and the three login-form ids are pinned by
 `test/features/onboarding/onboarding_semantics_test.dart` and
 `packages/house_mira_account/test/presentation/views/account_login_semantics_test.dart`;
 the note ids are pinned by
-`packages/house_mira_notes/test/presentation/notes_semantics_test.dart`. Moving
-one fails fast in `flutter test` instead of on a device.
+`packages/house_mira_notes/test/presentation/notes_semantics_test.dart`. The
+bottom-bar ids (`nav-home`, `nav-people`, `nav-notes`, `nav-reminders`,
+`nav-account`) and their `selected` state are pinned by `test/widget_test.dart`,
+which is the contract the performance benchmark times. Moving one fails fast in
+`flutter test` instead of on a device.
 
 ## Run locally (Android)
 
@@ -81,8 +87,9 @@ exist in the dedicated project; see [Worker isolation](#worker-isolation).
 when they do not repeat a key; here `env/dev.json` supplies the Supabase and
 RevenueCat keys, the two defines above add flavor and the e2e switch.
 
-Reports land in `e2e/.e2e/` (gitignored): `report.json`, `junit.xml` and
-`results/` with the trace page and screenshots per test.
+Reports land in `e2e/.e2e/` (gitignored): `report.json`, `junit.xml`,
+`performance-metrics.json`, `performance.md` and `results/` with the trace page
+and screenshots per test.
 
 ## Build mode: release, profile, or debug
 
@@ -298,6 +305,59 @@ title, body and author. The suite therefore locates a card with
 `getByRole('button', { name: /<unique title>/ })` rather than an exact-text
 match, which also keeps it independent of the localized timestamp copy.
 
+## Performance benchmark
+
+`tests/performance.e2e.ts` is the device performance gate. It measures two
+latencies on the installed build and fails the run when a median is over
+budget:
+
+| Metric | Measured as | Budget key |
+| --- | --- | --- |
+| Cold start | `app.restart()` to `nav-home` visible, onboarding already done and no stored session | `device_cold_start_ms_max` |
+| Tab switch | tap a bottom-bar tab to its `selected` flag, per destination | `device_tab_switch_ms_max` |
+
+Both are medians of `device_performance_samples` samples in one run, read from
+[`tool/performance_budgets.json`](../tool/performance_budgets.json) — the same
+file that holds the host startup and APK-size budgets. The median absorbs the
+emulator's first-launch jitter and background CPU contention; one slow sample
+does not fail the gate. The benchmark clears the install and completes
+onboarding once in `beforeEach`, so the measured launches are the
+returning-user path, not onboarding. It never signs in, so the numbers do not
+depend on e2e credentials; the launch includes the same session-recovery path a
+signed-out install takes.
+
+The tab-switch measurement stops when the tab's `selected` semantics flag
+flips, so it times the navigation commit and not the backend content the
+destination loads. The ids and the selected state are pinned by
+`test/widget_test.dart` ("exposes the navigation semantics the device e2e suite
+taps").
+
+`E2E_MODE` only shortens onboarding transitions, which the benchmark does not
+measure, so the nightly (built with the flag) and a production-mode build
+report the same launch and tab numbers. That is also why the weekly
+production-mode job keeps onboarding + login: a second timing run would not add
+signal.
+
+The test writes `.e2e/performance-metrics.json` **before** it asserts, and
+`performance-reporter.ts` turns that document into `.e2e/performance.md` plus
+two rows in the terminal summary. Both files are in the nightly artifact, and
+the daily workflow appends `performance.md` to the run page, so a red run keeps
+the numbers that failed.
+
+Run it locally with the emulator booted and the APK installed:
+
+```bash
+cd e2e
+npx e2e run --target android tests/performance.e2e.ts
+```
+
+More samples cost one onboarding plus that many restarts and tab cycles; bump
+`device_performance_samples` when a number looks noisy. Bump a budget only with
+a justification in the PR, because it weakens the gate. The test declares
+`platforms: ['android']`: the budget is calibrated against the nightly's
+Android emulator, so an iOS run skips it instead of comparing a simulator
+against an Android threshold.
+
 ## iOS
 
 The iOS simulator is **debug-only** in Flutter 3.47: `flutter build ios
@@ -320,8 +380,8 @@ npx e2e run --target ios
 `.github/workflows/e2e-daily.yml` runs the Android target nightly at 04:00 UTC
 (01:00 BRT) and on manual `workflow_dispatch`; pull requests do not run it, so
 device minutes are reserved for the nightly signal. It builds the release APK
-with the e2e switch, boots two emulators, and uploads `.e2e/` even when a test
-fails.
+with the e2e switch, boots two emulators, runs the full suite including the
+performance benchmark, and uploads `.e2e/` even when a test fails.
 
 Every workflow run executes the complete suite because neither trigger exports
 `E2E_CHANGED_SINCE`. The filter is still available for a local or one-off run:
@@ -330,14 +390,17 @@ export `E2E_CHANGED_SINCE=origin/<base>`, `ci-android.sh` passes
 feature areas the diff reaches (the checkout then needs `fetch-depth: 0` for the
 merge base).
 
-Every test carries its feature-area tag (`onboarding`, `login`, `notes`).
+Every functional test carries its feature-area tag (`onboarding`, `login`,
+`notes`).
 `selective-tests.ts` maps changed paths to the tags they can affect — a
 `packages/house_mira_notes/` change runs `notes`, `packages/house_mira_account/`
 runs `login` and `notes` (both sign in through the account tab), onboarding runs
 all three (every test completes onboarding first), and so on. Any changed path
 outside those areas (app shell, `house_mira_core`, Android/iOS project, lockfile)
 runs every test, and an untagged test always runs, so a new suite cannot be
-silently filtered out.
+silently filtered out. The performance benchmark carries `performance` and no
+area reaches it, so a filtered run skips the timing gate; a full run, or any
+change to the shell it measures, still executes it.
 
 Two workers need two devices. The emulator action boots the first AVD;
 `ci-android.sh` creates and boots a second on port 5556, installs the APK on
@@ -351,7 +414,10 @@ for the `E2E_MODE` fork. Every Sunday at 05:00 UTC (02:00 BRT), and on demand,
 it builds the same release APK **without** `--dart-define=E2E_MODE=true` and
 runs only `tests/onboarding.e2e.ts` and `tests/login.e2e.ts`. If a flow needs
 the flag to pass, the flag is hiding a real behavior difference rather than
-only dropping animations, and this job goes red. It is weekly because a second
+only dropping animations, and this job goes red. It deliberately does not run
+the performance benchmark: that benchmark measures the post-onboarding launch
+and the tab commit, neither of which depends on `E2E_MODE`, so a second weekly
+measurement would add runner time without signal. It is weekly because a second
 emulator job is ~20 minutes of runner time; the static
 `tool/check_e2e_mode_usage.sh` check catches the common case on every pull
 request. Its report is the `e2e-android-production-mode` artifact.
@@ -391,10 +457,11 @@ honest and useful:
   that produces no report fails while naming the missing file.
 
 A "Summarize the e2e report" step (also `if: always()`, `continue-on-error`)
-adds the junit totals to the run page, so a red nightly can be triaged without
-downloading the artifact. The artifact stays the source of truth: `report.json`,
-`junit.xml` and `results/` (trace page + screenshots per test), retained 14
-days.
+adds the junit totals to the run page and appends `.e2e/performance.md`, so a
+red nightly can be triaged without downloading the artifact. The artifact stays
+the source of truth: `report.json`, `junit.xml`, `performance-metrics.json`,
+`performance.md` and `results/` (trace page + screenshots per test), retained
+14 days.
 
 Run the same script locally with the emulator booted and the APK built. CI runs
 two workers on two devices; a local loop usually has one emulator:

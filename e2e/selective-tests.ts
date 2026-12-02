@@ -36,9 +36,14 @@ const AREAS: readonly {
   { prefix: 'packages/house_mira_people/', tags: ['login', 'notes'] },
 ];
 
-const KNOWN_TAGS: ReadonlySet<string> = new Set(
-  AREAS.flatMap((area) => area.tags),
-);
+const KNOWN_TAGS: ReadonlySet<string> = new Set([
+  ...AREAS.flatMap((area) => area.tags),
+  // The performance benchmark is not a functional area: a notes-only change
+  // does not need a device timing run, and a laptop under load can miss a
+  // budget. Full runs (nightly, manual) and any change outside AREAS still
+  // execute it, because those paths reach the shell the benchmark measures.
+  'performance',
+]);
 
 export const selectiveTests: TestFilter = {
   name: 'feature-areas',
