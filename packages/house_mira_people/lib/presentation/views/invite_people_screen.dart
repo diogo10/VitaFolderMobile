@@ -27,8 +27,45 @@ class _InvitePeopleScreenState extends State<InvitePeopleScreen> {
 
   static final _emailPattern = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
 
+  /// True once the user has typed in the email field, so the inline error
+  /// only appears after an interaction instead of on first paint.
+  var _emailEdited = false;
+
+  /// Inline message for a failed invite send, cleared on the next edit.
+  String? _sendError;
+
+  bool get _isEmailValid =>
+      _emailPattern.hasMatch(_emailController.text.trim());
+
+  /// Inline validation message for the email field.
+  ///
+  /// Only shown after the user has edited the field, so the screen does not
+  /// greet the user with a red error on first paint.
+  String? _emailError(AppLocalizations l) {
+    if (!_emailEdited) return null;
+    final email = _emailController.text.trim();
+    if (email.isEmpty) return l.signUpEmailRequired;
+    if (!_isEmailValid) return l.signUpEmailInvalid;
+    return null;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _emailController.addListener(_onEmailChanged);
+  }
+
+  void _onEmailChanged() {
+    if (!mounted) return;
+    setState(() {
+      _emailEdited = true;
+      _sendError = null;
+    });
+  }
+
   @override
   void dispose() {
+    _emailController.removeListener(_onEmailChanged);
     _emailController.dispose();
     super.dispose();
   }
@@ -36,13 +73,12 @@ class _InvitePeopleScreenState extends State<InvitePeopleScreen> {
   Future<void> _handleSendInvite(AppLocalizations l) async {
     final authService = context.read<AuthService>();
     if (!authService.isLoggedIn()) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l.needToBeLoggedIn)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l.needToBeLoggedIn)));
       return;
     }
 
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!_isEmailValid) return;
     final email = _emailController.text.trim();
     final locale = Localizations.localeOf(context).languageCode;
     final cubit = context.read<InvitePeopleCubit>();
@@ -70,6 +106,7 @@ class _InvitePeopleScreenState extends State<InvitePeopleScreen> {
     final familyName = widget.familyName?.trim().isNotEmpty == true
         ? widget.familyName!.trim()
         : null;
+    final inlineError = _sendError ?? _emailError(l);
 
     return Scaffold(
       backgroundColor: SandPalette.sand50,
@@ -85,9 +122,7 @@ class _InvitePeopleScreenState extends State<InvitePeopleScreen> {
             final message = switch (state.code) {
               InvitePeopleErrorCode.sendFailed => l.invitePeopleError,
             };
-            ScaffoldMessenger.of(context)
-              ..hideCurrentSnackBar()
-              ..showSnackBar(SnackBar(content: Text(message)));
+            setState(() => _sendError = message);
           }
         },
         child: SafeArea(
@@ -191,14 +226,23 @@ class _InvitePeopleScreenState extends State<InvitePeopleScreen> {
                           prefixIcon: Icons.email_rounded,
                           keyboardType: TextInputType.emailAddress,
                           enabled: isLoggedIn,
-                          validator: (value) {
-                            final email = (value ?? '').trim();
-                            if (!_emailPattern.hasMatch(email)) {
-                              return l.signUpEmailInvalid;
-                            }
-                            return null;
-                          },
+                          identifier: 'invite-email-field',
                         ),
+                        if (inlineError != null) ...[
+                          const SizedBox(height: 8),
+                          Semantics(
+                            identifier: 'invite-error',
+                            container: true,
+                            liveRegion: true,
+                            child: Text(
+                              inlineError,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
+                                    color: Theme.of(context).colorScheme.error,
+                                  ),
+                            ),
+                          ),
+                        ],
                         const SizedBox(height: 40),
 
                         // Avatar cluster (decorative preview)
@@ -276,7 +320,8 @@ class _InvitePeopleScreenState extends State<InvitePeopleScreen> {
                         label: l.invitePeopleSend,
                         icon: Icons.send_rounded,
                         isLoading: isLoading,
-                        onPressed: isLoading || !isLoggedIn
+                        identifier: 'invite-send-button',
+                        onPressed: isLoading || !isLoggedIn || !_isEmailValid
                             ? null
                             : () => _handleSendInvite(l),
                       );

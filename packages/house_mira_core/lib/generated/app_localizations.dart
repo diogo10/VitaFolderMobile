@@ -1445,6 +1445,30 @@ abstract class AppLocalizations {
   /// **'Password must be at least 8 characters'**
   String get signUpPasswordTooShort;
 
+  /// No description provided for @signUpConfirmPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Password'**
+  String get signUpConfirmPasswordLabel;
+
+  /// No description provided for @signUpConfirmPasswordPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-enter your password'**
+  String get signUpConfirmPasswordPlaceholder;
+
+  /// No description provided for @signUpConfirmPasswordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please confirm your password'**
+  String get signUpConfirmPasswordRequired;
+
+  /// No description provided for @signUpPasswordMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match'**
+  String get signUpPasswordMismatch;
+
   /// No description provided for @signUpUnexpectedError.
   ///
   /// In en, this message translates to:

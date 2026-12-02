@@ -29,20 +29,60 @@ class SignUpView extends StatefulWidget {
 }
 
 class _SignUpViewState extends State<SignUpView> {
+  static final _emailPattern = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
+
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
 
   @override
+  void initState() {
+    super.initState();
+    for (final controller in _controllers) {
+      controller.addListener(_onFieldChanged);
+    }
+  }
+
+  List<TextEditingController> get _controllers => [
+    _nameController,
+    _emailController,
+    _passwordController,
+    _confirmPasswordController,
+  ];
+
+  /// Whether every field would pass its validator.
+  ///
+  /// The submit button stays disabled until the whole form is valid, so an
+  /// empty, malformed or mismatched submission can never reach Supabase.
+  bool get _isFormValid {
+    final name = _nameController.text.trim();
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+    return name.isNotEmpty &&
+        _emailPattern.hasMatch(email) &&
+        password.length >= 8 &&
+        _confirmPasswordController.text == password;
+  }
+
+  void _onFieldChanged() {
+    if (!mounted) return;
+    setState(() {});
+  }
+
+  @override
   void dispose() {
-    _nameController.dispose();
-    _emailController.dispose();
-    _passwordController.dispose();
+    for (final controller in _controllers) {
+      controller
+        ..removeListener(_onFieldChanged)
+        ..dispose();
+    }
     super.dispose();
   }
 
   Future<void> _onSignUp() async {
+    if (!_isFormValid) return;
     if (_formKey.currentState?.validate() ?? false) {
       await context.read<SignUpCubit>().signUp(
         name: _nameController.text.trim(),
@@ -74,24 +114,23 @@ class _SignUpViewState extends State<SignUpView> {
                 ).showSnackBar(SnackBar(content: Text(l.signUpSuccessMessage)));
                 context.go(AppRoutes.home);
               }
-              if (state is SignUpError) {
-                final message = switch (state.code) {
+            },
+            builder: (context, state) {
+              final isLoading = state is SignUpLoading;
+              final errorMessage = switch (state) {
+                SignUpError(:final code) => switch (code) {
                   SignUpErrorCode.unexpected => l.signUpUnexpectedError,
                   SignUpErrorCode.googleSignInFailed =>
                     l.signUpGoogleSignInFailed,
                   SignUpErrorCode.appleSignInFailed =>
                     l.signUpAppleSignInFailed,
-                };
-                ScaffoldMessenger.of(
-                  context,
-                ).showSnackBar(SnackBar(content: Text(message)));
-              }
-            },
-            builder: (context, state) {
-              final isLoading = state is SignUpLoading;
+                },
+                _ => null,
+              };
 
               return Form(
                 key: _formKey,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -124,10 +163,8 @@ class _SignUpViewState extends State<SignUpView> {
                     const SizedBox(height: 12),
                     Text(
                       l.signUpSubtitle,
-                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color: SandPalette.sand400,
-                        height: 1.625,
-                      ),
+                      style: Theme.of(context).textTheme.bodyLarge
+                          ?.copyWith(color: SandPalette.sand400, height: 1.625),
                     ),
                     const SizedBox(height: 24),
                     SandSocialButton(
@@ -209,11 +246,13 @@ class _SignUpViewState extends State<SignUpView> {
                       hint: l.signUpEmailPlaceholder,
                       prefixIcon: Icons.mail_outline_rounded,
                       keyboardType: TextInputType.emailAddress,
+                      identifier: 'sign-up-email',
                       validator: (value) {
-                        if (value == null || value.isEmpty) {
+                        final email = (value ?? '').trim();
+                        if (email.isEmpty) {
                           return l.signUpEmailRequired;
                         }
-                        if (!value.contains('@')) {
+                        if (!_emailPattern.hasMatch(email)) {
                           return l.signUpEmailInvalid;
                         }
                         return null;
@@ -227,6 +266,7 @@ class _SignUpViewState extends State<SignUpView> {
                       prefixIcon: Icons.lock_outline_rounded,
                       obscureText: true,
                       helperText: l.signUpPasswordHint,
+                      identifier: 'sign-up-password',
                       validator: (value) {
                         if (value == null || value.isEmpty) {
                           return l.signUpPasswordRequired;
@@ -237,12 +277,47 @@ class _SignUpViewState extends State<SignUpView> {
                         return null;
                       },
                     ),
+                    const SizedBox(height: 16),
+                    SandLabeledField(
+                      controller: _confirmPasswordController,
+                      label: l.signUpConfirmPasswordLabel,
+                      hint: l.signUpConfirmPasswordPlaceholder,
+                      prefixIcon: Icons.lock_outline_rounded,
+                      obscureText: true,
+                      identifier: 'sign-up-confirm-password',
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return l.signUpConfirmPasswordRequired;
+                        }
+                        if (value != _passwordController.text) {
+                          return l.signUpPasswordMismatch;
+                        }
+                        return null;
+                      },
+                    ),
+                    if (errorMessage != null) ...[
+                      const SizedBox(height: 16),
+                      Semantics(
+                        identifier: 'sign-up-error',
+                        container: true,
+                        liveRegion: true,
+                        child: Text(
+                          errorMessage,
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                color: Theme.of(context).colorScheme.error,
+                              ),
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 32),
                     SandPrimaryButton(
                       label: l.signUpCreateAccount,
                       icon: Icons.arrow_circle_right_rounded,
                       isLoading: isLoading,
-                      onPressed: isLoading ? null : _onSignUp,
+                      identifier: 'sign-up-submit',
+                      onPressed: isLoading || !_isFormValid ? null : _onSignUp,
                     ),
                     const SizedBox(height: 24),
                     Center(
