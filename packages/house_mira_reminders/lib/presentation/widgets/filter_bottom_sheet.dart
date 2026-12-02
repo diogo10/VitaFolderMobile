@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:house_mira_reminders/domain/entities/reminder_type.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
 import 'package:house_mira_core/theme/sand_palette.dart';
+import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
+import 'package:house_mira_core/widgets/sand/sand_tappable.dart';
 
 class FilterBottomSheet extends StatefulWidget {
   const FilterBottomSheet({
@@ -172,22 +174,26 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: SizedBox(
                 width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () => widget.onApply(_selectedTypes),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: SandPalette.sand500,
-                    foregroundColor: SandPalette.sand50,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(24),
+                child: SandSemantics(
+                  identifier: 'reminders-filter-apply',
+                  button: true,
+                  child: ElevatedButton(
+                    onPressed: () => widget.onApply(_selectedTypes),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: SandPalette.sand500,
+                      foregroundColor: SandPalette.sand50,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      elevation: 0,
                     ),
-                    elevation: 0,
-                  ),
-                  child: Text(
-                    l.remindersFilterApply,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: SandPalette.sand50,
+                    child: Text(
+                      l.remindersFilterApply,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: SandPalette.sand50,
+                      ),
                     ),
                   ),
                 ),
@@ -234,69 +240,65 @@ class _FilterCheckboxTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: () => onChanged(!isSelected),
-        borderRadius: BorderRadius.circular(20),
-        child: Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: SandPalette.sand100,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: SandPalette.sand200),
-          ),
-          child: Row(
-            children: [
-              Checkbox(
-                value: isSelected,
-                onChanged: onChanged,
-                activeColor: option.iconColor,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    return SandTappable(
+      identifier: 'reminders-filter-option-${option.type.name}',
+      selected: isSelected,
+      onTap: () => onChanged(!isSelected),
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: SandPalette.sand100,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: SandPalette.sand200),
+        ),
+        child: Row(
+          children: [
+            Checkbox(
+              value: isSelected,
+              onChanged: onChanged,
+              activeColor: option.iconColor,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(4),
               ),
-              const SizedBox(width: 12),
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: option.iconBgColor,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Icon(option.icon, size: 20, color: option.iconColor),
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            const SizedBox(width: 12),
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: option.iconBgColor,
+                borderRadius: BorderRadius.circular(16),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  option.label,
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: SandPalette.sand700,
-                  ),
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: option.countBgColor,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Text(
-                  '${option.count}',
-                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: option.countColor,
-                    fontSize: 11,
-                  ),
+              child: Icon(option.icon, size: 20, color: option.iconColor),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                option.label,
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: SandPalette.sand700,
                 ),
               ),
-            ],
-          ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: option.countBgColor,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Text(
+                '${option.count}',
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: option.countColor,
+                  fontSize: 11,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

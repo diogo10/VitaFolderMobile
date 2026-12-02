@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
 import 'package:house_mira_core/theme/sand_palette.dart';
+import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
 
 class OnboardingFooterWidget extends StatelessWidget {
   const OnboardingFooterWidget({
@@ -61,17 +62,12 @@ class OnboardingFooterWidget extends StatelessWidget {
         ),
       ),
     );
-    // MergeSemantics puts the identifier and the button role on one node.
     // Two ids on purpose: advancing and finishing are different behaviors, so
     // the e2e suite asserts the state without matching localized copy.
-    return MergeSemantics(
-      child: Semantics(
-        identifier: isLastPage
-            ? 'onboarding-cta-finish'
-            : 'onboarding-cta-next',
-        button: true,
-        child: button,
-      ),
+    return SandSemantics(
+      identifier: isLastPage ? 'onboarding-cta-finish' : 'onboarding-cta-next',
+      button: true,
+      child: button,
     );
   }
 }
