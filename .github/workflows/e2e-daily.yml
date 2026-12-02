@@ -1,4 +1,4 @@
-name: E2E (daily + pull requests)
+name: E2E (daily + manual)
 
 # Device end-to-end suite (e2e.com) for onboarding, email/password login and
 # notes. See .agents/plans/e2e-onboarding.md and e2e/README.md.
@@ -7,22 +7,19 @@ name: E2E (daily + pull requests)
 # worker-indexed account, in its own family, so the notes suite never races its
 # sibling (e2e/seed-workers.mjs provisions those accounts).
 #
-# Pull requests run the filtered subset (`--changed-since origin/<base>`) so a
-# notes-only PR does not pay for the onboarding suite. The nightly and manual
-# runs pass no filter and execute every test.
+# Runs nightly and on manual dispatch only. Every run executes the full suite
+# so device end-to-end minutes are spent where they catch regressions, not on
+# every pull request.
 
 on:
   schedule:
     - cron: '0 4 * * *' # 04:00 UTC = 01:00 America/Sao_Paulo
   workflow_dispatch:
-  pull_request:
-    branches: [main]
 
 concurrency:
-  # A PR's newer run supersedes its older one; nightly and manual runs never
-  # cancel each other.
+  # Nightly and manual runs never cancel each other.
   group: e2e-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: false
 
 env:
   # No telemetry from CI (e2e.com/docs/telemetry#in-ci).
@@ -33,10 +30,6 @@ jobs:
     name: Android — onboarding + login + notes
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    # A fork PR receives no repository secrets, so the app could not even start
-    # (empty Supabase URL) and the preflight below would fail every fork. Same
-    # repository PRs do get the secrets, and they are the normal case here.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     env:
       # Dedicated e2e project first, prod aliased as a read-only fallback: before
       # a dedicated project exists the nightly still exercises onboarding and
@@ -61,14 +54,8 @@ jobs:
       E2E_LOGIN_PASSWORD: ${{ secrets.E2E_LOGIN_PASSWORD }}
       E2E_WORKER_LOGIN_PASSWORD: ${{ secrets.E2E_WORKER_LOGIN_PASSWORD || secrets.E2E_LOGIN_PASSWORD }}
       E2E_WORKER_2_LOGIN_EMAIL: ${{ secrets.E2E_WORKER_2_LOGIN_EMAIL }}
-      # Pull requests only. `fetch-depth: 0` below puts the base branch and the
-      # merge base in the checkout; without it the run fails INVALID_CHANGED_SINCE.
-      E2E_CHANGED_SINCE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          # --changed-since needs the merge base of the PR and its base branch.
-          fetch-depth: 0
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -108,11 +95,6 @@ jobs:
             echo "e2e writes enabled: ${E2E_WORKER_COUNT} worker-indexed account(s), note CRUD tests will run."
           else
             echo "::notice::E2E_ALLOW_WRITES is off (no dedicated e2e project + admin key): the note CRUD tests will skip."
-          fi
-          if [ -n "$E2E_CHANGED_SINCE" ]; then
-            echo "pull request run: filtering tests changed since $E2E_CHANGED_SINCE"
-          else
-            echo "full suite run: no --changed-since (nightly, manual, or push)"
           fi
 
       - name: Seed worker-indexed E2E accounts and families

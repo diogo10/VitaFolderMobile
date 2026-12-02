@@ -22,7 +22,7 @@
 #   bash e2e/ci-android.sh                 # two workers, boots a second emulator
 #   E2E_WORKERS=1 bash e2e/ci-android.sh   # one worker on the booted device
 #
-# Set E2E_CHANGED_SINCE=origin/main to run the PR filter, E2E_WORKERS=1 to keep
+# Set E2E_CHANGED_SINCE=origin/main to run the filtered subset, E2E_WORKERS=1 to keep
 # a single device, and E2E_SECONDARY_* to override the second emulator's defaults.
 # Optional test-file arguments narrow the run to those paths.
 set -euo pipefail
@@ -222,8 +222,8 @@ echo "== e2e doctor"
 
 # --- Run ---------------------------------------------------------------------
 # junit.xml + report.json + results/ land in .e2e/ for the workflow artifact.
-# Pull requests pass E2E_CHANGED_SINCE; the nightly and manual runs do not, so
-# the nightly always executes the complete suite.
+# E2E_CHANGED_SINCE is opt-in (local or one-off runs); the workflow's nightly
+# and manual runs do not set it, so they always execute the complete suite.
 run_args=(run --target android --workers "$E2E_WORKERS" --reporter list,junit --max-failures 3)
 if [ -n "${E2E_CHANGED_SINCE:-}" ]; then
   echo "== e2e run (filtered: --changed-since $E2E_CHANGED_SINCE)"

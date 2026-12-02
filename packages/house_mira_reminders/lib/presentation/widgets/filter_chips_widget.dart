@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:house_mira_reminders/domain/entities/reminder_type.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
 import 'package:house_mira_core/theme/sand_palette.dart';
+import 'package:house_mira_core/widgets/sand/sand_tappable.dart';
 
 class FilterChipsWidget extends StatelessWidget {
   const FilterChipsWidget({
@@ -150,46 +151,46 @@ class _FilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final identifier = 'reminders-filter-chip-${data.type?.name ?? 'all'}';
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       curve: Curves.easeInOut,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(18),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            curve: Curves.easeInOut,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            decoration: BoxDecoration(
-              color: isSelected ? data.activeBgColor : data.bgColor,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(
-                color: isSelected ? data.activeBgColor : data.borderColor,
-              ),
+      child: SandTappable(
+        identifier: identifier,
+        selected: isSelected,
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeInOut,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          decoration: BoxDecoration(
+            color: isSelected ? data.activeBgColor : data.bgColor,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: isSelected ? data.activeBgColor : data.borderColor,
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (data.icon != null) ...[
-                  Icon(
-                    data.icon,
-                    size: 12,
-                    color: isSelected ? data.activeTextColor : data.textColor,
-                  ),
-                  const SizedBox(width: 6),
-                ],
-                Text(
-                  data.label,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: isSelected ? data.activeTextColor : data.textColor,
-                  ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (data.icon != null) ...[
+                Icon(
+                  data.icon,
+                  size: 12,
+                  color: isSelected ? data.activeTextColor : data.textColor,
                 ),
+                const SizedBox(width: 6),
               ],
-            ),
+              Text(
+                data.label,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: isSelected ? data.activeTextColor : data.textColor,
+                ),
+              ),
+            ],
           ),
         ),
       ),

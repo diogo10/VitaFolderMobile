@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:house_mira_core/theme/sand_palette.dart';
+import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
 
 class SandPrimaryButton extends StatelessWidget {
   const SandPrimaryButton({
@@ -84,8 +85,6 @@ class SandPrimaryButton extends StatelessWidget {
 
     final identifier = this.identifier;
     if (identifier == null) return material;
-    return MergeSemantics(
-      child: Semantics(identifier: identifier, button: true, child: material),
-    );
+    return SandSemantics(identifier: identifier, button: true, child: material);
   }
 }

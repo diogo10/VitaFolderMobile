@@ -16,6 +16,8 @@ import 'package:house_mira_notes/presentation/widgets/notes_unauthenticated_widg
 import 'package:house_mira_people/presentation/widgets/family_header_widget.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
 import 'package:house_mira_core/theme/sand_palette.dart';
+import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
+import 'package:house_mira_core/widgets/sand/sand_tappable.dart';
 
 /// Notes list tab per `designs/html/01-FamilyAdmin - Notes.html`:
 /// page heading (`Notes` + `Shared with {family}` + add button),
@@ -121,24 +123,20 @@ class _NotesViewState extends State<NotesView> {
         title: Text(l.notesDeleteDialogTitle),
         content: Text(l.notesDeleteDialogMessage),
         actions: [
-          MergeSemantics(
-            child: Semantics(
-              identifier: 'note-delete-cancel',
-              button: true,
-              child: TextButton(
-                onPressed: () => Navigator.of(dialogContext).pop(false),
-                child: Text(l.notesDeleteDialogCancel),
-              ),
+          SandSemantics(
+            identifier: 'note-delete-cancel',
+            button: true,
+            child: TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(l.notesDeleteDialogCancel),
             ),
           ),
-          MergeSemantics(
-            child: Semantics(
-              identifier: 'note-delete-confirm',
-              button: true,
-              child: TextButton(
-                onPressed: () => Navigator.of(dialogContext).pop(true),
-                child: Text(l.notesDeleteDialogConfirm),
-              ),
+          SandSemantics(
+            identifier: 'note-delete-confirm',
+            button: true,
+            child: TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(l.notesDeleteDialogConfirm),
             ),
           ),
         ],
@@ -154,17 +152,15 @@ class _NotesViewState extends State<NotesView> {
     final cubit = context.read<NotesCubit>();
     return Scaffold(
       backgroundColor: SandPalette.sand50,
-      floatingActionButton: MergeSemantics(
-        child: Semantics(
-          identifier: 'notes-add-button',
-          button: true,
-          child: FloatingActionButton(
-            onPressed: _handleAdd,
-            backgroundColor: SandPalette.sand500,
-            foregroundColor: Colors.white,
-            shape: const CircleBorder(),
-            child: const Icon(Icons.add_rounded, size: 28),
-          ),
+      floatingActionButton: SandSemantics(
+        identifier: 'notes-add-button',
+        button: true,
+        child: FloatingActionButton(
+          onPressed: _handleAdd,
+          backgroundColor: SandPalette.sand500,
+          foregroundColor: Colors.white,
+          shape: const CircleBorder(),
+          child: const Icon(Icons.add_rounded, size: 28),
         ),
       ),
       body: SafeArea(
@@ -384,9 +380,8 @@ class _Heading extends StatelessWidget {
           familyName == null
               ? l.notesSharedWithYourFamily
               : l.notesSharedWith(familyName!),
-          style: Theme.of(
-            context,
-          ).textTheme.bodyMedium?.copyWith(color: SandPalette.sand400),
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: SandPalette.sand400),
         ),
       ],
     );
@@ -480,38 +475,30 @@ class _MenuItem extends StatelessWidget {
     final bgColor = isDestructive
         ? const Color(0xFFFCE4EC)
         : SandPalette.sand100;
-    return MergeSemantics(
-      child: Semantics(
-        identifier: identifier,
-        button: true,
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-              child: Row(
-                children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: bgColor,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Center(child: Icon(icon, size: 20, color: color)),
-                  ),
-                  const SizedBox(width: 16),
-                  Text(
-                    label,
-                    style: Theme.of(context).textTheme.bodyLarge
-                        ?.copyWith(fontWeight: FontWeight.w600, color: color),
-                  ),
-                ],
+    return SandTappable(
+      identifier: identifier,
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: bgColor,
+                borderRadius: BorderRadius.circular(12),
               ),
+              child: Center(child: Icon(icon, size: 20, color: color)),
             ),
-          ),
+            const SizedBox(width: 16),
+            Text(
+              label,
+              style: Theme.of(context).textTheme.bodyLarge
+                  ?.copyWith(fontWeight: FontWeight.w600, color: color),
+            ),
+          ],
         ),
       ),
     );

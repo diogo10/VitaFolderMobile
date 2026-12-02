@@ -9,6 +9,8 @@ import 'package:house_mira_reminders/domain/utils/reminder_date_utils.dart';
 import 'package:house_mira_reminders/presentation/cubit/reminders_cubit.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
 import 'package:house_mira_core/theme/sand_palette.dart';
+import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
+import 'package:house_mira_core/widgets/sand/sand_tappable.dart';
 
 class ReminderWidget extends StatefulWidget {
   const ReminderWidget({
@@ -46,92 +48,97 @@ class _ReminderWidgetState extends State<ReminderWidget> {
       shadowColor: SandPalette.sand500.withValues(alpha: 0.10),
       surfaceTintColor: Colors.transparent,
       margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 6),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(24),
-        onTap: () => _showMenu(context),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          curve: Curves.easeOut,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(24),
-            boxShadow: [
-              BoxShadow(
-                color: SandPalette.sand500.withValues(alpha: 0.10),
-                blurRadius: 18,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _IconContainer(
-                  icon: iconData,
-                  iconColor: typeColors.iconColor,
-                  bgColor: typeColors.bgColor,
-                  borderColor: typeColors.borderColor,
-                  badgeIcon: _typeBadgeIcon(reminder.type),
-                  badgeColor: typeColors.badgeColor,
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        reminder.title,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: SandPalette.sand700,
-                          height: 1.3,
-                        ),
-                      ),
-                      if (description.isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          description,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: SandPalette.sand400,
-                            height: 1.4,
-                          ),
-                        ),
-                      ],
-                      if (reminder.body.isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          reminder.body,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: SandPalette.sand400,
-                            height: 1.4,
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                      const SizedBox(height: 12),
-                      _AssigneeRow(
-                        assigneeName: reminder.createdBy,
-                        assigneeColor: _getAssigneeColor(reminder.type),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 12),
-                _TrailingSection(
-                  timeLabel: timeLabel,
-                  allDayLabel: l.remindersLoadedSectionAllDay,
-                  noDateLabel: l.remindersLoadedSectionNoDate,
-                  hasDueDate: hasDueDate,
-                  typeColors: typeColors,
-                  onMenuPressed: () => _showMenu(context),
+      child: SandSemantics(
+        identifier: 'reminder-card-${reminder.id}',
+        button: true,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(24),
+          onTap: () => _showMenu(context),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 150),
+            curve: Curves.easeOut,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: [
+                BoxShadow(
+                  color: SandPalette.sand500.withValues(alpha: 0.10),
+                  blurRadius: 18,
+                  offset: const Offset(0, 4),
                 ),
               ],
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _IconContainer(
+                    icon: iconData,
+                    iconColor: typeColors.iconColor,
+                    bgColor: typeColors.bgColor,
+                    borderColor: typeColors.borderColor,
+                    badgeIcon: _typeBadgeIcon(reminder.type),
+                    badgeColor: typeColors.badgeColor,
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          reminder.title,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: SandPalette.sand700,
+                            height: 1.3,
+                          ),
+                        ),
+                        if (description.isNotEmpty) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            description,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: SandPalette.sand400,
+                              height: 1.4,
+                            ),
+                          ),
+                        ],
+                        if (reminder.body.isNotEmpty) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            reminder.body,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: SandPalette.sand400,
+                              height: 1.4,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                        const SizedBox(height: 12),
+                        _AssigneeRow(
+                          assigneeName: reminder.createdBy,
+                          assigneeColor: _getAssigneeColor(reminder.type),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  _TrailingSection(
+                    timeLabel: timeLabel,
+                    allDayLabel: l.remindersLoadedSectionAllDay,
+                    noDateLabel: l.remindersLoadedSectionNoDate,
+                    hasDueDate: hasDueDate,
+                    typeColors: typeColors,
+                    menuIdentifier: 'reminder-menu-${reminder.id}',
+                    onMenuPressed: () => _showMenu(context),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -456,6 +463,7 @@ class _TrailingSection extends StatelessWidget {
     required this.noDateLabel,
     required this.hasDueDate,
     required this.typeColors,
+    required this.menuIdentifier,
     required this.onMenuPressed,
   });
   final String? timeLabel;
@@ -463,6 +471,7 @@ class _TrailingSection extends StatelessWidget {
   final String noDateLabel;
   final bool hasDueDate;
   final _TypeColors typeColors;
+  final String menuIdentifier;
   final VoidCallback onMenuPressed;
 
   @override
@@ -492,24 +501,22 @@ class _TrailingSection extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onMenuPressed,
-            borderRadius: BorderRadius.circular(12),
-            child: Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: SandPalette.sand100,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Center(
-                child: Icon(
-                  Icons.more_horiz_rounded,
-                  size: 18,
-                  color: SandPalette.sand400,
-                ),
+        SandTappable(
+          identifier: menuIdentifier,
+          onTap: onMenuPressed,
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: SandPalette.sand100,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Center(
+              child: Icon(
+                Icons.more_horiz_rounded,
+                size: 18,
+                color: SandPalette.sand400,
               ),
             ),
           ),
@@ -567,11 +574,13 @@ class _ReminderMenuSheet extends StatelessWidget {
             ),
             const SizedBox(height: 24),
             _MenuItem(
+              identifier: 'reminder-menu-edit',
               icon: Icons.edit_rounded,
               label: l.createReminderTitleEdit,
               onTap: onEdit,
             ),
             _MenuItem(
+              identifier: 'reminder-menu-remove',
               icon: Icons.delete_rounded,
               label: l.reminderDeleteDialogConfirm,
               isDestructive: true,
@@ -587,11 +596,13 @@ class _ReminderMenuSheet extends StatelessWidget {
 
 class _MenuItem extends StatelessWidget {
   const _MenuItem({
+    required this.identifier,
     required this.icon,
     required this.label,
     required this.onTap,
     this.isDestructive = false,
   });
+  final String identifier;
   final IconData icon;
   final String label;
   final bool isDestructive;
@@ -604,34 +615,30 @@ class _MenuItem extends StatelessWidget {
         ? const Color(0xFFFCE4EC)
         : SandPalette.sand100;
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-          child: Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: bgColor,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Center(child: Icon(icon, size: 20, color: color)),
+    return SandTappable(
+      identifier: identifier,
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: bgColor,
+                borderRadius: BorderRadius.circular(12),
               ),
-              const SizedBox(width: 16),
-              Text(
-                label,
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: color,
-                ),
-              ),
-            ],
-          ),
+              child: Center(child: Icon(icon, size: 20, color: color)),
+            ),
+            const SizedBox(width: 16),
+            Text(
+              label,
+              style: Theme.of(context).textTheme.bodyLarge
+                  ?.copyWith(fontWeight: FontWeight.w600, color: color),
+            ),
+          ],
         ),
       ),
     );
