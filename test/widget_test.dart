@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:ui' show Tristate;
 
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:get_it/get_it.dart';
@@ -494,6 +496,73 @@ void main() {
       // Tab taps switch shell branches; invite screens must never be
       // pushed over the shell by bottom-navigation.
       expect(find.byType(InvitePeopleScreen), findsNothing);
+    });
+
+    testWidgets('exposes the navigation semantics the device e2e suite taps', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      try {
+        await _pumpAndResolveAuthGate(tester, _pumpApp());
+        await tester.pump();
+
+        const identifiers = [
+          'nav-home',
+          'nav-people',
+          'nav-notes',
+          'nav-reminders',
+          'nav-account',
+        ];
+        for (final identifier in identifiers) {
+          expect(find.bySemanticsIdentifier(identifier), findsOneWidget);
+        }
+
+        // The device benchmark times a tab switch by waiting for this flag to
+        // flip, so the identifiers and the selected state are the contract.
+        SemanticsNode semanticsNode(String identifier) {
+          final boundary = tester.getSemantics(
+            find.bySemanticsIdentifier(identifier),
+          );
+          SemanticsNode? found;
+          void visit(SemanticsNode node) {
+            if (found != null) return;
+            if (node.identifier == identifier) {
+              found = node;
+              return;
+            }
+            node.visitChildren((child) {
+              visit(child);
+              return found == null;
+            });
+          }
+
+          visit(boundary);
+          final node = found;
+          if (node == null) {
+            throw StateError(
+              'No semantics node carries the identifier $identifier.',
+            );
+          }
+          return node;
+        }
+
+        bool isSelected(String identifier) =>
+            semanticsNode(identifier).flagsCollection.isSelected ==
+            Tristate.isTrue;
+
+        expect(isSelected('nav-home'), isTrue);
+        expect(isSelected('nav-reminders'), isFalse);
+
+        await tester.tap(find.bySemanticsIdentifier('nav-reminders'));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 2));
+        expect(isSelected('nav-reminders'), isTrue);
+        expect(isSelected('nav-home'), isFalse);
+
+        await tester.pump(const Duration(seconds: 1));
+      } finally {
+        semantics.dispose();
+      }
     });
   });
 

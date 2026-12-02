@@ -119,6 +119,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
@@ -132,6 +139,19 @@ jobs:
 
       - name: Install dependencies
         run: flutter pub get
+
+      - name: Install e2e dependencies
+        working-directory: e2e
+        run: npm ci
+
+      - name: Unit-test the device performance budgets
+        # The benchmark itself runs on an Android emulator in the nightly e2e
+        # job; these tests need no device. They pin the device budget keys in
+        # tool/performance_budgets.json plus the median, pass/fail evaluation
+        # and report rendering, so a drifted budget fails this PR job instead
+        # of waiting for the next nightly.
+        working-directory: e2e
+        run: npm run test:unit
 
       - name: Configure Gradle plugin repositories
         # Flutter's included Gradle build resolves Kotlin from the plugin

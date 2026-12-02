@@ -2,11 +2,18 @@
 # Enforces startup/APK performance budgets from tool/performance_budgets.json.
 #
 # Checks (all best-effort, hard-fail only when a measured artifact is over budget):
-#   1. The host-side startup constant in test/integration/critical_path_test.dart
+#   1. Every budget key the job reads exists and has the expected type, including
+#      the device_cold_start_ms_max / device_tab_switch_ms_max /
+#      device_performance_samples keys read by e2e/tests/performance.e2e.ts.
+#   2. The host-side startup constant in test/integration/critical_path_test.dart
 #      and integration_test/critical_path_test.dart matches test_host_startup_s.
-#   2. Every APK under build/app/outputs/flutter-apk/ is under the matching
+#   3. Every APK under build/app/outputs/flutter-apk/ is under the matching
 #      budget (debug -> apk_debug_mb_max, profile/release -> apk_profile_mb_max).
-#   3. Writes a markdown report to stdout (CI redirects it to $GITHUB_STEP_SUMMARY).
+#   4. Writes a markdown report to stdout (CI redirects it to $GITHUB_STEP_SUMMARY).
+#
+# The device budgets themselves are measured and asserted by
+# e2e/tests/performance.e2e.ts on an Android emulator during the nightly e2e run;
+# e2e/unit/performance.test.ts covers its parser/evaluation without a device.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -20,9 +27,48 @@ if [[ ! -f "$BUDGETS" ]]; then
   exit 1
 fi
 
+# Validate the file before reading any key: a renamed or non-numeric budget must
+# fail here with a clear message, not as a Python traceback from a lookup below.
+python3 - "$BUDGETS" <<'PY'
+import json
+import sys
+
+path = sys.argv[1]
+try:
+    with open(path, encoding="utf-8") as handle:
+        budgets = json.load(handle)
+except (OSError, json.JSONDecodeError) as error:
+    sys.exit(f"::error::{path} is not valid JSON: {error}")
+
+if not isinstance(budgets, dict):
+    sys.exit(f"::error::{path} must contain a JSON object")
+
+def positive_number(key):
+    value = budgets.get(key)
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or value <= 0:
+        sys.exit(f"::error::{key} must be a positive number in {path}")
+    return value
+
+for key in (
+    "test_host_startup_s",
+    "apk_debug_mb_max",
+    "apk_profile_mb_max",
+    "device_cold_start_ms_max",
+    "device_tab_switch_ms_max",
+):
+    positive_number(key)
+
+samples = budgets.get("device_performance_samples")
+if isinstance(samples, bool) or not isinstance(samples, int) or samples <= 0:
+    sys.exit(f"::error::device_performance_samples must be a positive integer in {path}")
+PY
+
 host_budget=$(python3 -c "import json;print(json.load(open('$BUDGETS'))['test_host_startup_s'])")
 debug_max=$(python3 -c "import json;print(json.load(open('$BUDGETS'))['apk_debug_mb_max'])")
 profile_max=$(python3 -c "import json;print(json.load(open('$BUDGETS'))['apk_profile_mb_max'])")
+device_cold_max=$(python3 -c "import json;print(json.load(open('$BUDGETS'))['device_cold_start_ms_max'])")
+device_tab_max=$(python3 -c "import json;print(json.load(open('$BUDGETS'))['device_tab_switch_ms_max'])")
+device_samples=$(python3 -c "import json;print(json.load(open('$BUDGETS'))['device_performance_samples'])")
 
 say "## Performance budgets"
 say ""
@@ -31,6 +77,9 @@ say "| --- | --- |"
 say "| Host startup (integration asserts) | ${host_budget}s |"
 say "| APK debug max | ${debug_max} MB |"
 say "| APK profile/release max | ${profile_max} MB |"
+say "| Device cold start, median (\`e2e/tests/performance.e2e.ts\`) | ${device_cold_max} ms |"
+say "| Device tab switch, median (\`e2e/tests/performance.e2e.ts\`) | ${device_tab_max} ms |"
+say "| Device benchmark samples per metric | ${device_samples} |"
 say ""
 
 # 1. Startup constant sync.
