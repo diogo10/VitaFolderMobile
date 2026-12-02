@@ -18,7 +18,8 @@ class MockFirebasePlatform extends FirebasePlatform {
 }
 
 class MockFirebaseAppPlatform extends FirebaseAppPlatform {
-  MockFirebaseAppPlatform() : super('mock-app', const MockFirebaseOptions());
+  MockFirebaseAppPlatform()
+    : super(defaultFirebaseAppName, const MockFirebaseOptions());
 
   @override
   Future<void> delete() async {}
@@ -27,7 +28,7 @@ class MockFirebaseAppPlatform extends FirebaseAppPlatform {
   FirebaseOptions get options => const MockFirebaseOptions();
 
   @override
-  String get name => 'mock-app';
+  String get name => defaultFirebaseAppName;
 
   @override
   bool get isAutomaticDataCollectionEnabled => true;
