@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
+import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
 
 class MainShell extends StatelessWidget {
   const MainShell({required this.navigationShell, super.key});
@@ -12,6 +13,14 @@ class MainShell extends StatelessWidget {
     Icons.note_rounded,
     Icons.notifications_rounded,
     Icons.account_circle_rounded,
+  ];
+
+  static const List<String> _tabIdentifiers = [
+    'nav-home',
+    'nav-people',
+    'nav-notes',
+    'nav-reminders',
+    'nav-account',
   ];
 
   List<String> _tabLabels(BuildContext context) {
@@ -34,7 +43,14 @@ class MainShell extends StatelessWidget {
           )
         : icon;
 
-    if (!isSelected) return iconWithBadge;
+    final semantics = SandSemantics(
+      identifier: _tabIdentifiers[index],
+      button: true,
+      selected: isSelected,
+      child: iconWithBadge,
+    );
+
+    if (!isSelected) return semantics;
 
     return Container(
       width: 52,
@@ -44,7 +60,7 @@ class MainShell extends StatelessWidget {
         color: Color(0xFF9A8262),
         shape: BoxShape.circle,
       ),
-      child: iconWithBadge,
+      child: semantics,
     );
   }
 

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:house_mira_core/router/app_routes.dart';
 import 'package:house_mira_core/subscriptions/usage_limits.dart';
 import 'package:house_mira_core/widgets/sand/sand_primary_button.dart';
+import 'package:house_mira_core/widgets/sand/sand_tappable.dart';
 import 'package:house_mira_reminders/application/reminder_notification_service.dart';
 import 'package:house_mira_reminders/domain/entities/reminder_entity.dart';
 import 'package:house_mira_reminders/domain/entities/reminder_lead_time.dart';
@@ -590,9 +591,8 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
           controller: _bodyController,
           maxLines: 3,
           textCapitalization: TextCapitalization.sentences,
-          style: Theme.of(
-            context,
-          ).textTheme.bodyMedium?.copyWith(color: _sand600, fontSize: 16),
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: _sand600, fontSize: 16),
           decoration: InputDecoration(
             hintText: l.createReminderBodyHint,
             hintStyle: const TextStyle(color: _sand300),
@@ -640,7 +640,9 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
           children: ReminderType.values.map((type) {
             final isSelected = _selectedType == type;
             final color = _typeColors[type] ?? _sand400;
-            return InkWell(
+            return SandTappable(
+              identifier: 'reminder-type-${type.name}',
+              selected: isSelected,
               onTap: () => setState(() => _selectedType = type),
               borderRadius: BorderRadius.circular(20),
               child: AnimatedContainer(
