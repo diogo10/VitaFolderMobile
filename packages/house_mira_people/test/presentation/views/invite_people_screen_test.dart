@@ -171,6 +171,33 @@ void main() {
         await tester.pump();
 
         expect(edgetFunctions.sendEmailCalls, 0);
+        expect(find.bySemanticsIdentifier('invite-error'), findsNothing);
+      } finally {
+        handle.dispose();
+      }
+    });
+
+    testWidgets('surfaces a required error after the email is cleared', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      try {
+        final l = await pumpValidationScreen(tester);
+        final field = find.byType(TextFormField);
+
+        await tester.enterText(field, 'family@example.com');
+        await tester.pump();
+        await tester.enterText(field, '');
+        await tester.pump();
+
+        expect(find.bySemanticsIdentifier('invite-error'), findsOneWidget);
+        expect(find.text(l.signUpEmailRequired), findsOneWidget);
+        expect(sendButton(tester).onPressed, isNull);
+
+        await tester.tap(find.byType(SandPrimaryButton));
+        await tester.pump();
+
+        expect(edgetFunctions.sendEmailCalls, 0);
       } finally {
         handle.dispose();
       }

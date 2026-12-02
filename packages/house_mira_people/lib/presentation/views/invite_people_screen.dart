@@ -37,6 +37,18 @@ class _InvitePeopleScreenState extends State<InvitePeopleScreen> {
   bool get _isEmailValid =>
       _emailPattern.hasMatch(_emailController.text.trim());
 
+  /// Inline validation message for the email field.
+  ///
+  /// Only shown after the user has edited the field, so the screen does not
+  /// greet the user with a red error on first paint.
+  String? _emailError(AppLocalizations l) {
+    if (!_emailEdited) return null;
+    final email = _emailController.text.trim();
+    if (email.isEmpty) return l.signUpEmailRequired;
+    if (!_isEmailValid) return l.signUpEmailInvalid;
+    return null;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -94,13 +106,7 @@ class _InvitePeopleScreenState extends State<InvitePeopleScreen> {
     final familyName = widget.familyName?.trim().isNotEmpty == true
         ? widget.familyName!.trim()
         : null;
-    final emailError =
-        _emailEdited &&
-            _emailController.text.trim().isNotEmpty &&
-            !_isEmailValid
-        ? l.signUpEmailInvalid
-        : null;
-    final inlineError = _sendError ?? emailError;
+    final inlineError = _sendError ?? _emailError(l);
 
     return Scaffold(
       backgroundColor: SandPalette.sand50,

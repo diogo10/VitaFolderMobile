@@ -225,6 +225,36 @@ void main() {
       expect(find.text('home-shell'), findsNothing);
     });
 
+    testWidgets(
+      'surfaces required errors for cleared fields and never signs up',
+      (
+        tester,
+      ) async {
+        await pumpSignUp(tester);
+        final l = AppLocalizations.of(tester.element(find.byType(SignUpView)))!;
+        final fields = find.byType(TextFormField);
+
+        for (var i = 0; i < 4; i++) {
+          await tester.enterText(fields.at(i), 'x');
+          await tester.pump();
+          await tester.enterText(fields.at(i), '');
+          await tester.pump();
+        }
+
+        expect(find.text(l.signUpNameRequired), findsOneWidget);
+        expect(find.text(l.signUpEmailRequired), findsOneWidget);
+        expect(find.text(l.signUpPasswordRequired), findsOneWidget);
+        expect(find.text(l.signUpConfirmPasswordRequired), findsOneWidget);
+        expect(signUpButton(tester).onPressed, isNull);
+
+        await tester.ensureVisible(find.byType(SandPrimaryButton));
+        await tester.tap(find.byType(SandPrimaryButton));
+        await tester.pump();
+
+        expect(authService.lastSignUpEmail, isNull);
+      },
+    );
+
     testWidgets('shows the required error after a field is cleared', (
       tester,
     ) async {
