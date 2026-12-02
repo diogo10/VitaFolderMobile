@@ -383,6 +383,13 @@ device minutes are reserved for the nightly signal. It builds the release APK
 with the e2e switch, boots two emulators, runs the full suite including the
 performance benchmark, and uploads `.e2e/` even when a test fails.
 
+The budget job in `.github/workflows/ci.yml` (`build-budgets`) runs
+`npm run test:unit` on every pull request. Those tests need no device: they pin
+the device budget keys in `tool/performance_budgets.json` plus the median,
+pass/fail evaluation and report rendering, so a drifted budget fails the PR
+instead of waiting for the next nightly. Only the measured device run itself is
+left to the nightly.
+
 Every workflow run executes the complete suite because neither trigger exports
 `E2E_CHANGED_SINCE`. The filter is still available for a local or one-off run:
 export `E2E_CHANGED_SINCE=origin/<base>`, `ci-android.sh` passes

@@ -1,5 +1,5 @@
 {
-  "comment": "Performance budgets enforced in CI. Host-side startup is asserted in test/integration/critical_path_test.dart (startupBudget) and integration_test/critical_path_test.dart; APK sizes are checked after builds. Device budgets are measured by e2e/tests/performance.e2e.ts on an Android emulator (median of device_performance_samples samples) and enforced by that test plus tool/check_performance_budgets.sh. Bump only with justification in the PR.",
+  "comment": "Performance budgets enforced in CI. Host-side startup is asserted in test/integration/critical_path_test.dart (startupBudget) and integration_test/critical_path_test.dart; APK sizes are checked after builds. Device budgets are measured by e2e/tests/performance.e2e.ts on an Android emulator (median of device_performance_samples samples) during the nightly e2e run, and their parsing/evaluation is unit-tested in the build-budgets CI job. Bump only with justification in the PR.",
   "test_host_startup_s": 15,
   "apk_debug_mb_max": 150,
   "apk_profile_mb_max": 80,
