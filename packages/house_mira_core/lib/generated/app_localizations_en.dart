@@ -736,6 +736,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signUpPasswordTooShort => 'Password must be at least 8 characters';
 
   @override
+  String get signUpConfirmPasswordLabel => 'Confirm Password';
+
+  @override
+  String get signUpConfirmPasswordPlaceholder => 'Re-enter your password';
+
+  @override
+  String get signUpConfirmPasswordRequired => 'Please confirm your password';
+
+  @override
+  String get signUpPasswordMismatch => 'Passwords do not match';
+
+  @override
   String get signUpUnexpectedError => 'An unexpected error occurred.';
 
   @override

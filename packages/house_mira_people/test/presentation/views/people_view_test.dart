@@ -123,9 +123,8 @@ void main() {
     setUp(() {
       authService = _MockAuthService();
       when(() => authService.isLoggedIn()).thenReturn(true);
-      when(
-        () => cubit.joinFamily(familyCode: any(named: 'familyCode')),
-      ).thenAnswer((_) async {});
+      when(() => cubit.joinFamily(familyCode: any(named: 'familyCode')))
+          .thenAnswer((_) async {});
     });
 
     Widget pumpJoin({required VoidCallback onJoined}) {
@@ -158,11 +157,7 @@ void main() {
     ) async {
       final controller = StreamController<PeopleState>();
       addTearDown(controller.close);
-      whenListen(
-        cubit,
-        controller.stream,
-        initialState: PeopleEmpty(),
-      );
+      whenListen(cubit, controller.stream, initialState: PeopleEmpty());
       var joined = 0;
       await tester.pumpWidget(pumpJoin(onJoined: () => joined++));
       await tester.pump();
@@ -188,11 +183,7 @@ void main() {
     ) async {
       final controller = StreamController<PeopleState>();
       addTearDown(controller.close);
-      whenListen(
-        cubit,
-        controller.stream,
-        initialState: PeopleEmpty(),
-      );
+      whenListen(cubit, controller.stream, initialState: PeopleEmpty());
       var joined = 0;
       await tester.pumpWidget(pumpJoin(onJoined: () => joined++));
       await tester.pump();
@@ -208,6 +199,34 @@ void main() {
         findsOneWidget,
       );
       expect(joined, 0);
+    });
+  });
+
+  group('PeopleView semantics identifiers', () {
+    testWidgets('empty state exposes the e2e identifiers', (tester) async {
+      final handle = tester.ensureSemantics();
+      try {
+        await tester.pumpWidget(pumpApp(PeopleEmpty()));
+        await tester.pump();
+
+        expect(
+          find.bySemanticsIdentifier('people-empty-state'),
+          findsOneWidget,
+        );
+
+        final createFamily = find.bySemanticsIdentifier('people-create-family');
+        expect(createFamily, findsOneWidget);
+        expect(
+          tester
+              .getSemantics(createFamily)
+              .getSemanticsData()
+              .flagsCollection
+              .isButton,
+          isTrue,
+        );
+      } finally {
+        handle.dispose();
+      }
     });
   });
 }

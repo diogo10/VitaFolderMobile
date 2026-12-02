@@ -747,6 +747,18 @@ class AppLocalizationsPt extends AppLocalizations {
       'A senha deve ter pelo menos 8 caracteres';
 
   @override
+  String get signUpConfirmPasswordLabel => 'Confirmar Senha';
+
+  @override
+  String get signUpConfirmPasswordPlaceholder => 'Digite a senha novamente';
+
+  @override
+  String get signUpConfirmPasswordRequired => 'Por favor, confirme sua senha';
+
+  @override
+  String get signUpPasswordMismatch => 'As senhas não coincidem';
+
+  @override
   String get signUpUnexpectedError => 'Ocorreu um erro inesperado.';
 
   @override

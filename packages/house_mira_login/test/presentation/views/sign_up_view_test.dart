@@ -7,6 +7,7 @@ import 'package:house_mira_core/auth/apple_sign_in_handler.dart';
 import 'package:house_mira_core/auth/auth_service.dart';
 import 'package:house_mira_core/auth/google_sign_in_handler.dart';
 import 'package:house_mira_core/widgets/sand/google_g_icon.dart';
+import 'package:house_mira_core/widgets/sand/sand_primary_button.dart';
 import 'package:house_mira_login/presentation/cubit/sign_up_cubit.dart';
 import 'package:house_mira_login/presentation/views/sign_up_screen.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
@@ -128,6 +129,28 @@ void main() {
     await tester.pump();
   }
 
+  SandPrimaryButton signUpButton(WidgetTester tester) =>
+      tester.widget<SandPrimaryButton>(find.byType(SandPrimaryButton));
+
+  /// Fills every sign-up field. The confirm field defaults to [password];
+  /// pass [confirmation] to exercise a mismatch.
+  Future<void> fillSignUpForm(
+    WidgetTester tester, {
+    String name = 'John Doe',
+    String email = 'user@example.com',
+    String password = 'secret12',
+    String? confirmation,
+  }) async {
+    await tester.enterText(find.byType(TextFormField).at(0), name);
+    await tester.enterText(find.byType(TextFormField).at(1), email);
+    await tester.enterText(find.byType(TextFormField).at(2), password);
+    await tester.enterText(
+      find.byType(TextFormField).at(3),
+      confirmation ?? password,
+    );
+    await tester.pump();
+  }
+
   group('SignUpView', () {
     testWidgets('renders header, form and footer content', (tester) async {
       await pumpSignUp(tester);
@@ -186,20 +209,34 @@ void main() {
       );
     });
 
-    testWidgets('shows validation errors when submitting an empty form', (
+    testWidgets('keeps submit disabled for an empty form and never signs up', (
       tester,
     ) async {
       await pumpSignUp(tester);
 
-      await tester.ensureVisible(find.text('Create Account'));
+      expect(signUpButton(tester).onPressed, isNull);
+
+      await tester.ensureVisible(find.byType(SandPrimaryButton));
       await tester.pump();
-      await tester.tap(find.text('Create Account'));
+      await tester.tap(find.byType(SandPrimaryButton));
+      await tester.pump();
+
+      expect(authService.lastSignUpEmail, isNull);
+      expect(find.text('home-shell'), findsNothing);
+    });
+
+    testWidgets('shows the required error after a field is cleared', (
+      tester,
+    ) async {
+      await pumpSignUp(tester);
+      final nameField = find.byType(TextFormField).at(0);
+
+      await tester.enterText(nameField, 'John');
+      await tester.enterText(nameField, '');
       await tester.pump();
 
       expect(find.text('Please enter your name'), findsOneWidget);
-      expect(find.text('Please enter an email'), findsOneWidget);
-      expect(find.text('Please enter a password'), findsOneWidget);
-      expect(authService.lastSignUpEmail, isNull);
+      expect(signUpButton(tester).onPressed, isNull);
     });
 
     testWidgets('calls signUp with entered credentials and navigates home', (
@@ -207,15 +244,10 @@ void main() {
     ) async {
       await pumpSignUp(tester);
 
-      await tester.enterText(find.byType(TextFormField).at(0), 'John Doe');
-      await tester.enterText(
-        find.byType(TextFormField).at(1),
-        'user@example.com',
-      );
-      await tester.enterText(find.byType(TextFormField).at(2), 'secret12');
-      await tester.ensureVisible(find.text('Create Account'));
+      await fillSignUpForm(tester);
+      await tester.ensureVisible(find.byType(SandPrimaryButton));
       await tester.pump();
-      await tester.tap(find.text('Create Account'));
+      await tester.tap(find.byType(SandPrimaryButton));
       await tester.pumpAndSettle();
 
       expect(authService.lastSignUpName, 'John Doe');
@@ -224,20 +256,15 @@ void main() {
       expect(find.text('home-shell'), findsOneWidget);
     });
 
-    testWidgets('shows error snackbar when sign up fails', (tester) async {
+    testWidgets('shows an inline error when sign up fails', (tester) async {
       authService.shouldSucceed = false;
       await pumpSignUp(tester);
       final l = AppLocalizations.of(tester.element(find.byType(SignUpView)))!;
 
-      await tester.enterText(find.byType(TextFormField).at(0), 'John Doe');
-      await tester.enterText(
-        find.byType(TextFormField).at(1),
-        'user@example.com',
-      );
-      await tester.enterText(find.byType(TextFormField).at(2), 'secret12');
-      await tester.ensureVisible(find.text(l.signUpCreateAccount));
+      await fillSignUpForm(tester);
+      await tester.ensureVisible(find.byType(SandPrimaryButton));
       await tester.pump();
-      await tester.tap(find.text(l.signUpCreateAccount));
+      await tester.tap(find.byType(SandPrimaryButton));
       await tester.pumpAndSettle();
 
       expect(find.text(l.signUpUnexpectedError), findsOneWidget);
@@ -305,9 +332,7 @@ void main() {
       expect(find.text('home-shell'), findsNothing);
     });
 
-    testWidgets('renders the Apple button on Apple platforms', (
-      tester,
-    ) async {
+    testWidgets('renders the Apple button on Apple platforms', (tester) async {
       await onIosPlatform(() async {
         await pumpSignUp(tester, showAppleLogin: true);
 
@@ -395,6 +420,146 @@ void main() {
         expect(find.text(l.signUpAppleSignInFailed), findsOneWidget);
         expect(find.text('home-shell'), findsNothing);
       });
+    });
+  });
+
+  group('SignUpView client-side validation', () {
+    testWidgets('rejects a malformed email inline and never signs up', (
+      tester,
+    ) async {
+      await pumpSignUp(tester);
+      final l = AppLocalizations.of(tester.element(find.byType(SignUpView)))!;
+
+      await fillSignUpForm(tester, email: 'not-an-email');
+
+      expect(find.text(l.signUpEmailInvalid), findsOneWidget);
+      expect(signUpButton(tester).onPressed, isNull);
+
+      await tester.ensureVisible(find.byType(SandPrimaryButton));
+      await tester.tap(find.byType(SandPrimaryButton));
+      await tester.pump();
+
+      expect(authService.lastSignUpEmail, isNull);
+    });
+
+    testWidgets('rejects a weak password inline and never signs up', (
+      tester,
+    ) async {
+      await pumpSignUp(tester);
+      final l = AppLocalizations.of(tester.element(find.byType(SignUpView)))!;
+
+      await fillSignUpForm(tester, password: 'short', confirmation: 'short');
+
+      expect(find.text(l.signUpPasswordTooShort), findsOneWidget);
+      expect(signUpButton(tester).onPressed, isNull);
+
+      await tester.ensureVisible(find.byType(SandPrimaryButton));
+      await tester.tap(find.byType(SandPrimaryButton));
+      await tester.pump();
+
+      expect(authService.lastSignUpEmail, isNull);
+    });
+
+    testWidgets('rejects a confirmation mismatch inline and never signs up', (
+      tester,
+    ) async {
+      await pumpSignUp(tester);
+      final l = AppLocalizations.of(tester.element(find.byType(SignUpView)))!;
+
+      await fillSignUpForm(
+        tester,
+        password: 'secret12',
+        confirmation: 'secret34',
+      );
+
+      expect(find.text(l.signUpPasswordMismatch), findsOneWidget);
+      expect(signUpButton(tester).onPressed, isNull);
+
+      await tester.ensureVisible(find.byType(SandPrimaryButton));
+      await tester.tap(find.byType(SandPrimaryButton));
+      await tester.pump();
+
+      expect(authService.lastSignUpEmail, isNull);
+    });
+
+    testWidgets('enables submit once every field is valid', (tester) async {
+      await pumpSignUp(tester);
+
+      await fillSignUpForm(tester);
+
+      expect(signUpButton(tester).onPressed, isNotNull);
+    });
+  });
+
+  group('SignUpView semantics identifiers', () {
+    testWidgets('form fields and submit expose the e2e identifiers', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      try {
+        await pumpSignUp(tester);
+
+        final email = find.bySemanticsIdentifier('sign-up-email');
+        final password = find.bySemanticsIdentifier('sign-up-password');
+        final confirm = find.bySemanticsIdentifier('sign-up-confirm-password');
+        final submit = find.bySemanticsIdentifier('sign-up-submit');
+
+        expect(email, findsOneWidget);
+        expect(password, findsOneWidget);
+        expect(confirm, findsOneWidget);
+        expect(submit, findsOneWidget);
+
+        expect(
+          tester
+              .getSemantics(email)
+              .getSemanticsData()
+              .flagsCollection
+              .isTextField,
+          isTrue,
+        );
+        expect(
+          tester
+              .getSemantics(password)
+              .getSemanticsData()
+              .flagsCollection
+              .isTextField,
+          isTrue,
+        );
+        expect(
+          tester
+              .getSemantics(confirm)
+              .getSemanticsData()
+              .flagsCollection
+              .isTextField,
+          isTrue,
+        );
+        expect(
+          tester
+              .getSemantics(submit)
+              .getSemanticsData()
+              .flagsCollection
+              .isButton,
+          isTrue,
+        );
+      } finally {
+        handle.dispose();
+      }
+    });
+
+    testWidgets('inline error exposes the e2e identifier', (tester) async {
+      authService.shouldSucceed = false;
+      final handle = tester.ensureSemantics();
+      try {
+        await pumpSignUp(tester);
+        await fillSignUpForm(tester);
+        await tester.ensureVisible(find.byType(SandPrimaryButton));
+        await tester.tap(find.byType(SandPrimaryButton));
+        await tester.pumpAndSettle();
+
+        expect(find.bySemanticsIdentifier('sign-up-error'), findsOneWidget);
+      } finally {
+        handle.dispose();
+      }
     });
   });
 }
