@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:house_mira_core/local_storage/local_storage_datasource.dart';
 import 'package:house_mira_core/router/app_routes.dart';
+import 'package:house_mira_core/semantics/semantics_identifiers.dart';
 import 'package:house_mira_people/domain/entities/person_entity.dart';
 import 'package:house_mira_people/presentation/cubit/people_cubit.dart';
 import 'package:house_mira_people/presentation/widgets/add_family_member_card_widget.dart';
@@ -87,6 +88,7 @@ class _PeopleLoadedWidgetState extends State<PeopleLoadedWidget> {
       cards.add(
         FamilyMemberCardWidget(
           key: ValueKey(person.id ?? i),
+          identifier: PeopleSemanticsIds.member(person.id ?? 'index-$i'),
           name: person.name ?? '',
           relationship: _relationshipFromRole(person.role, l),
           detail: person.email ?? person.phone ?? '',
@@ -142,82 +144,85 @@ class _PeopleLoadedWidgetState extends State<PeopleLoadedWidget> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    return ColoredBox(
-      color: const Color(0xFFFFFCF8),
-      child: SafeArea(
-        child: RefreshIndicator(
-          onRefresh: () =>
-              context.read<PeopleCubit>().getPeople(isRefresh: true),
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-            children: [
-              const FamilyHeaderWidget(),
-              const SizedBox(height: 26),
-              Text(
-                l.peopleLoadedTheCircle,
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  color: const Color(0xFF604B38),
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.5,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                l.peopleLoadedMembersCount(
-                  widget.people.length,
-                  widget.familyName,
-                ),
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: const Color(0xFFB0906C),
-                ),
-              ),
-              if (_showInviteCodeCard)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: InviteCodeCardWidget(
-                    code: widget.inviteCode,
-                    expiresInDays: 6,
-                    onCopyPressed: () => _copyToClipboard(
-                      widget.inviteCode,
-                      l.peopleLoadedInviteCodeCopied,
-                    ),
-                    onSharePressed: () => _copyToClipboard(
-                      AppRoutes.inviteLink(widget.inviteCode) ??
-                          widget.inviteCode,
-                      l.peopleLoadedInviteLinkCopied,
-                    ),
-                    onClose: _closeInviteCodeCardClicked,
+    return Semantics(
+      identifier: PeopleSemanticsIds.loaded,
+      container: true,
+      child: ColoredBox(
+        color: const Color(0xFFFFFCF8),
+        child: SafeArea(
+          child: RefreshIndicator(
+            onRefresh: () =>
+                context.read<PeopleCubit>().getPeople(isRefresh: true),
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+              children: [
+                const FamilyHeaderWidget(),
+                const SizedBox(height: 26),
+                Text(
+                  l.peopleLoadedTheCircle,
+                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                    color: const Color(0xFF604B38),
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.5,
                   ),
                 ),
-              SizedBox(height: _showInviteCodeCard ? 26 : 8),
-              Padding(
-                padding: const EdgeInsets.only(top: 8, bottom: 8),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        l.peopleLoadedMembersTitle,
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(
-                              color: const Color(0xFF604B38),
-                              fontWeight: FontWeight.w800,
-                            ),
-                      ),
-                    ),
-                  ],
+                const SizedBox(height: 2),
+                Text(
+                  l.peopleLoadedMembersCount(
+                    widget.people.length,
+                    widget.familyName,
+                  ),
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: const Color(0xFFB0906C)),
                 ),
-              ),
-              ..._buildMemberCards(l),
-              const SizedBox(height: 12),
-              AddFamilyMemberCardWidget(
-                onPressed: () => InvitePeopleRoute(
-                  familyName: widget.familyName,
-                  inviteCode: widget.inviteCode,
-                ).push(context),
-              ),
-              const SizedBox(height: 16),
-            ],
+                if (_showInviteCodeCard)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: InviteCodeCardWidget(
+                      code: widget.inviteCode,
+                      expiresInDays: 6,
+                      onCopyPressed: () => _copyToClipboard(
+                        widget.inviteCode,
+                        l.peopleLoadedInviteCodeCopied,
+                      ),
+                      onSharePressed: () => _copyToClipboard(
+                        AppRoutes.inviteLink(widget.inviteCode) ??
+                            widget.inviteCode,
+                        l.peopleLoadedInviteLinkCopied,
+                      ),
+                      onClose: _closeInviteCodeCardClicked,
+                    ),
+                  ),
+                SizedBox(height: _showInviteCodeCard ? 26 : 8),
+                Padding(
+                  padding: const EdgeInsets.only(top: 8, bottom: 8),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l.peopleLoadedMembersTitle,
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(
+                                color: const Color(0xFF604B38),
+                                fontWeight: FontWeight.w800,
+                              ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                ..._buildMemberCards(l),
+                const SizedBox(height: 12),
+                AddFamilyMemberCardWidget(
+                  onPressed: () => InvitePeopleRoute(
+                    familyName: widget.familyName,
+                    inviteCode: widget.inviteCode,
+                  ).push(context),
+                ),
+                const SizedBox(height: 16),
+              ],
+            ),
           ),
         ),
       ),

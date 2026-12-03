@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:house_mira_core/router/app_routes.dart';
+import 'package:house_mira_core/semantics/semantics_identifiers.dart';
 import 'package:house_mira_core/subscriptions/usage_limits.dart';
 import 'package:house_mira_core/widgets/sand/sand_primary_button.dart';
 import 'package:house_mira_notes/domain/entities/note_color.dart';
@@ -15,6 +16,7 @@ import 'package:house_mira_notes/presentation/utils/note_error_message.dart';
 import 'package:house_mira_notes/presentation/widgets/note_color_picker_widget.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
 import 'package:house_mira_core/theme/sand_palette.dart';
+import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
 
 /// Typed wrapper for the create/edit note screen.
 ///
@@ -244,7 +246,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
                   padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
                   children: [
                     Semantics(
-                      identifier: 'note-editor-title',
+                      identifier: NotesSemanticsIds.editorTitle,
                       label: l.notesTitleLabel,
                       textField: true,
                       child: TextFormField(
@@ -275,7 +277,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
                     ),
                     const SizedBox(height: 12),
                     Semantics(
-                      identifier: 'note-editor-content',
+                      identifier: NotesSemanticsIds.editorContent,
                       label: l.notesContentLabel,
                       textField: true,
                       child: TextFormField(
@@ -359,21 +361,25 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
         children: [
           Material(
             color: Colors.transparent,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(16),
-              onTap: () => context.pop(),
-              child: Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: SandPalette.sand200),
-                ),
-                child: const Icon(
-                  Icons.chevron_left_rounded,
-                  color: SandPalette.sand600,
-                  size: 24,
+            child: SandSemantics(
+              identifier: NotesSemanticsIds.editorBack,
+              button: true,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(16),
+                onTap: () => context.pop(),
+                child: Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: SandPalette.sand200),
+                  ),
+                  child: const Icon(
+                    Icons.chevron_left_rounded,
+                    color: SandPalette.sand600,
+                    size: 24,
+                  ),
                 ),
               ),
             ),
@@ -403,11 +409,13 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           _ToolButton(
+            identifier: NotesSemanticsIds.editorBold,
             tooltip: l.notesToolbarBold,
             icon: Icons.format_bold_rounded,
             onPressed: () => _insertMarker('**'),
           ),
           _ToolButton(
+            identifier: NotesSemanticsIds.editorList,
             tooltip: l.notesToolbarList,
             icon: Icons.format_list_bulleted_rounded,
             onPressed: () => _insertMarker('- ', linePrefix: true),
@@ -432,7 +440,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
       child: SafeArea(
         top: false,
         child: SandPrimaryButton(
-          identifier: 'note-editor-save',
+          identifier: NotesSemanticsIds.editorSave,
           label: l.notesSave,
           icon: Icons.check_rounded,
           isLoading: _saving,
@@ -445,10 +453,12 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
 
 class _ToolButton extends StatelessWidget {
   const _ToolButton({
+    required this.identifier,
     required this.tooltip,
     required this.icon,
     required this.onPressed,
   });
+  final String identifier;
   final String tooltip;
   final IconData icon;
   final VoidCallback onPressed;
@@ -457,17 +467,21 @@ class _ToolButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: Colors.transparent,
-      child: InkWell(
-        onTap: onPressed,
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(16)),
-          child: Center(
-            child: Tooltip(
-              message: tooltip,
-              child: Icon(icon, size: 24, color: SandPalette.sand400),
+      child: SandSemantics(
+        identifier: identifier,
+        button: true,
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: BorderRadius.circular(16),
+          child: Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(16)),
+            child: Center(
+              child: Tooltip(
+                message: tooltip,
+                child: Icon(icon, size: 24, color: SandPalette.sand400),
+              ),
             ),
           ),
         ),

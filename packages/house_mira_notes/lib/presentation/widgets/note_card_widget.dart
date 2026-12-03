@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:house_mira_notes/domain/entities/note_entity.dart';
 import 'package:house_mira_notes/presentation/utils/note_color_palette.dart';
 import 'package:house_mira_notes/presentation/utils/note_time_ago.dart';
+import 'package:house_mira_core/semantics/semantics_identifiers.dart';
 import 'package:house_mira_core/theme/sand_palette.dart';
 import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
 
@@ -83,7 +84,7 @@ class NoteCardWidget extends StatelessWidget {
     // One tappable node per card: a stable id for the device runner and a
     // merged accessible name (title, body, author) for screen readers.
     return SandSemantics(
-      identifier: 'note-card-${note.id}',
+      identifier: NotesSemanticsIds.card(note.id),
       button: true,
       child: Card(
         clipBehavior: Clip.antiAlias,

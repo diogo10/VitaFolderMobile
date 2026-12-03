@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:house_mira_core/auth/auth_service.dart';
+import 'package:house_mira_core/semantics/semantics_identifiers.dart';
 import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
 import 'package:house_mira_people/presentation/widgets/family_header_widget.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
@@ -73,7 +74,7 @@ class _PeopleEmptyWidgetState extends State<PeopleEmptyWidget> {
     const accent = Color(0xFFB0906C);
 
     return Semantics(
-      identifier: 'people-empty-state',
+      identifier: PeopleSemanticsIds.emptyState,
       container: true,
       child: SafeArea(
         child: RefreshIndicator(
@@ -130,7 +131,7 @@ class _PeopleEmptyWidgetState extends State<PeopleEmptyWidget> {
                       children: [
                         const SizedBox(width: 12),
                         SandSemantics(
-                          identifier: 'people-create-family',
+                          identifier: PeopleSemanticsIds.createFamily,
                           button: true,
                           child: OutlinedButton(
                             onPressed: _handleCreateFamilyPressed,
@@ -184,39 +185,49 @@ class _PeopleEmptyWidgetState extends State<PeopleEmptyWidget> {
                                     color: Colors.grey.shade100,
                                     borderRadius: BorderRadius.circular(10),
                                   ),
-                                  child: TextField(
-                                    controller: _inviteCodeController,
-                                    textAlign: TextAlign.center,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleMedium
-                                        ?.copyWith(
-                                          letterSpacing: 4,
-                                          fontSize: 18,
-                                        ),
-                                    decoration: const InputDecoration(
-                                      border: InputBorder.none,
-                                      hintText: 'ABC123',
+                                  child: Semantics(
+                                    identifier:
+                                        PeopleSemanticsIds.joinCodeField,
+                                    textField: true,
+                                    child: TextField(
+                                      controller: _inviteCodeController,
+                                      textAlign: TextAlign.center,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleMedium
+                                          ?.copyWith(
+                                            letterSpacing: 4,
+                                            fontSize: 18,
+                                          ),
+                                      decoration: const InputDecoration(
+                                        border: InputBorder.none,
+                                        hintText: 'ABC123',
+                                      ),
                                     ),
                                   ),
                                 ),
                                 const SizedBox(height: 12),
-                                ElevatedButton(
-                                  onPressed: () => _handleJoinFamilyPressed(
-                                    _inviteCodeController.text.trim(),
-                                  ),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: primary,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10),
+                                SandSemantics(
+                                  identifier:
+                                      PeopleSemanticsIds.joinFamilyButton,
+                                  button: true,
+                                  child: ElevatedButton(
+                                    onPressed: () => _handleJoinFamilyPressed(
+                                      _inviteCodeController.text.trim(),
                                     ),
-                                  ),
-                                  child: Text(
-                                    l.peopleEmptyJoinFamily,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .labelLarge
-                                        ?.copyWith(color: Colors.white),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: primary,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      l.peopleEmptyJoinFamily,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelLarge
+                                          ?.copyWith(color: Colors.white),
+                                    ),
                                   ),
                                 ),
                               ],

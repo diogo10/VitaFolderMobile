@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:house_mira_core/auth/auth_service.dart';
+import 'package:house_mira_core/semantics/semantics_identifiers.dart';
 import 'package:house_mira_core/widgets/sand/sand_header.dart';
 import 'package:house_mira_core/widgets/sand/sand_primary_button.dart';
 import 'package:house_mira_core/widgets/sand/sand_text_field.dart';
@@ -226,12 +227,12 @@ class _InvitePeopleScreenState extends State<InvitePeopleScreen> {
                           prefixIcon: Icons.email_rounded,
                           keyboardType: TextInputType.emailAddress,
                           enabled: isLoggedIn,
-                          identifier: 'invite-email-field',
+                          identifier: PeopleSemanticsIds.inviteEmailField,
                         ),
                         if (inlineError != null) ...[
                           const SizedBox(height: 8),
                           Semantics(
-                            identifier: 'invite-error',
+                            identifier: PeopleSemanticsIds.inviteError,
                             container: true,
                             liveRegion: true,
                             child: Text(
@@ -320,7 +321,7 @@ class _InvitePeopleScreenState extends State<InvitePeopleScreen> {
                         label: l.invitePeopleSend,
                         icon: Icons.send_rounded,
                         isLoading: isLoading,
-                        identifier: 'invite-send-button',
+                        identifier: PeopleSemanticsIds.inviteSendButton,
                         onPressed: isLoading || !isLoggedIn || !_isEmailValid
                             ? null
                             : () => _handleSendInvite(l),
