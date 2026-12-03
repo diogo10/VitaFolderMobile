@@ -69,16 +69,20 @@ class _RemindersCalendarWidgetState extends State<RemindersCalendarWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildCalendarCard(context),
-          if (_selectedDate != null) ...[
-            const SizedBox(height: 16),
-            _buildSelectedDaySection(context),
+    return Semantics(
+      identifier: 'reminders-calendar',
+      container: true,
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildCalendarCard(context),
+            if (_selectedDate != null) ...[
+              const SizedBox(height: 16),
+              _buildSelectedDaySection(context),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -153,9 +157,8 @@ class _RemindersCalendarWidgetState extends State<RemindersCalendarWidget> {
   }
 
   Widget _buildWeekdayHeader(BuildContext context) {
-    final firstDayOfWeek = MaterialLocalizations.of(
-      context,
-    ).firstDayOfWeekIndex;
+    final firstDayOfWeek = MaterialLocalizations.of(context)
+        .firstDayOfWeekIndex;
     // Jan 6, 2020 is a Monday. Use as base for Mon..Sun names.
     final baseNames = <String>[
       for (var i = 0; i < 7; i++)
@@ -196,9 +199,8 @@ class _RemindersCalendarWidgetState extends State<RemindersCalendarWidget> {
       _visibleMonth.month + 1,
       0,
     ).day;
-    final firstDayOfWeek = MaterialLocalizations.of(
-      context,
-    ).firstDayOfWeekIndex;
+    final firstDayOfWeek = MaterialLocalizations.of(context)
+        .firstDayOfWeekIndex;
     // Dart weekday: 1=Mon..7=Sun. Convert to 0=Mon..6=Sun,
     // then subtract firstDayOfWeekIndex (0=Mon..6=Sun)
     final offset = ((firstDay.weekday - 1 - firstDayOfWeek) % 7 + 7) % 7;
@@ -284,9 +286,8 @@ class _RemindersCalendarWidgetState extends State<RemindersCalendarWidget> {
               padding: const EdgeInsets.only(left: 18, right: 8),
               child: Text(
                 l.remindersCalendarEmptyDay,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyMedium?.copyWith(color: SandPalette.sand400),
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: SandPalette.sand400),
               ),
             ),
           )

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:house_mira_core/config/build_flags.dart';
 import 'package:house_mira_core/router/app_routes.dart';
 import 'package:house_mira_core/subscriptions/usage_limits.dart';
 import 'package:house_mira_core/widgets/sand/sand_primary_button.dart';
@@ -56,6 +57,13 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
   static const _sand400 = Color(0xFF8B7355);
   static const _sand600 = Color(0xFF7A6348);
   static const _sand700 = Color(0xFF634F39);
+
+  /// Deterministic input path for e2e builds: tapping the date/time fields
+  /// applies a time relative to the device clock instead of opening the
+  /// platform picker. A relative offset keeps the test independent of the
+  /// device timezone and of the month boundary.
+  static const _e2eDueDateOffset = Duration(days: 2);
+  static const _e2eDueTime = TimeOfDay(hour: 9, minute: 0);
 
   final Map<ReminderType, IconData> _typeIcons = {
     ReminderType.renewal: Icons.refresh_rounded,
@@ -247,6 +255,15 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
   }
 
   Future<void> _pickDueDate() async {
+    if (BuildFlags.e2eMode) {
+      setState(
+        () => _dueDate = _mergeDateTime(
+          DateTime.now().add(_e2eDueDateOffset),
+          _dueTime,
+        ),
+      );
+      return;
+    }
     final now = DateTime.now();
     final picked = await showDatePicker(
       context: context,
@@ -260,6 +277,16 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
   }
 
   Future<void> _pickDueTime() async {
+    if (BuildFlags.e2eMode) {
+      setState(() {
+        _dueTime = _e2eDueTime;
+        _dueDate = _mergeDateTime(
+          _dueDate ?? DateTime.now().add(_e2eDueDateOffset),
+          _dueTime,
+        );
+      });
+      return;
+    }
     final picked = await showTimePicker(
       context: context,
       initialTime: _dueTime ?? const TimeOfDay(hour: 9, minute: 0),
@@ -521,53 +548,58 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
           ),
         ),
         const SizedBox(height: 8),
-        TextFormField(
-          controller: _titleController,
-          textCapitalization: TextCapitalization.sentences,
-          style: const TextStyle(
-            color: _sand700,
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
+        Semantics(
+          identifier: 'reminder-editor-title',
+          textField: true,
+          label: l.createReminderTitleLabel,
+          child: TextFormField(
+            controller: _titleController,
+            textCapitalization: TextCapitalization.sentences,
+            style: const TextStyle(
+              color: _sand700,
+              fontWeight: FontWeight.w600,
+              fontSize: 16,
+            ),
+            decoration: InputDecoration(
+              hintText: l.createReminderTitleHint,
+              hintStyle: const TextStyle(
+                color: _sand300,
+                fontWeight: FontWeight.normal,
+              ),
+              filled: true,
+              fillColor: _sand100,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 20,
+                vertical: 16,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(20),
+                borderSide: const BorderSide(color: _sand200),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(20),
+                borderSide: const BorderSide(color: _sand200),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(20),
+                borderSide: const BorderSide(color: _sand400, width: 2),
+              ),
+              errorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(20),
+                borderSide: const BorderSide(color: Colors.red, width: 2),
+              ),
+              focusedErrorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(20),
+                borderSide: const BorderSide(color: Colors.red, width: 2),
+              ),
+            ),
+            validator: (value) {
+              if (value == null || value.trim().isEmpty) {
+                return l.createReminderTitleRequired;
+              }
+              return null;
+            },
           ),
-          decoration: InputDecoration(
-            hintText: l.createReminderTitleHint,
-            hintStyle: const TextStyle(
-              color: _sand300,
-              fontWeight: FontWeight.normal,
-            ),
-            filled: true,
-            fillColor: _sand100,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 20,
-              vertical: 16,
-            ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(20),
-              borderSide: const BorderSide(color: _sand200),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(20),
-              borderSide: const BorderSide(color: _sand200),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(20),
-              borderSide: const BorderSide(color: _sand400, width: 2),
-            ),
-            errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(20),
-              borderSide: const BorderSide(color: Colors.red, width: 2),
-            ),
-            focusedErrorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(20),
-              borderSide: const BorderSide(color: Colors.red, width: 2),
-            ),
-          ),
-          validator: (value) {
-            if (value == null || value.trim().isEmpty) {
-              return l.createReminderTitleRequired;
-            }
-            return null;
-          },
         ),
       ],
     );
@@ -587,32 +619,37 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
           ),
         ),
         const SizedBox(height: 8),
-        TextFormField(
-          controller: _bodyController,
-          maxLines: 3,
-          textCapitalization: TextCapitalization.sentences,
-          style: Theme.of(context).textTheme.bodyMedium
-              ?.copyWith(color: _sand600, fontSize: 16),
-          decoration: InputDecoration(
-            hintText: l.createReminderBodyHint,
-            hintStyle: const TextStyle(color: _sand300),
-            filled: true,
-            fillColor: _sand100,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 20,
-              vertical: 16,
-            ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(20),
-              borderSide: const BorderSide(color: _sand200),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(20),
-              borderSide: const BorderSide(color: _sand200),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(20),
-              borderSide: const BorderSide(color: _sand400, width: 2),
+        Semantics(
+          identifier: 'reminder-editor-body',
+          textField: true,
+          label: l.createReminderBodyLabel,
+          child: TextFormField(
+            controller: _bodyController,
+            maxLines: 3,
+            textCapitalization: TextCapitalization.sentences,
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: _sand600, fontSize: 16),
+            decoration: InputDecoration(
+              hintText: l.createReminderBodyHint,
+              hintStyle: const TextStyle(color: _sand300),
+              filled: true,
+              fillColor: _sand100,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 20,
+                vertical: 16,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(20),
+                borderSide: const BorderSide(color: _sand200),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(20),
+                borderSide: const BorderSide(color: _sand200),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(20),
+                borderSide: const BorderSide(color: _sand400, width: 2),
+              ),
             ),
           ),
         ),
@@ -710,44 +747,42 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
           ),
         ),
         const SizedBox(height: 8),
-        Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: _pickDueDate,
-            borderRadius: BorderRadius.circular(20),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-              decoration: BoxDecoration(
-                color: _sand100,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: _sand200),
-              ),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.calendar_today_rounded,
-                    size: 20,
-                    color: _sand300,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      _dueDate == null
-                          ? l.createReminderDueDateLabel
-                          : '${_dueDate!.day}/${_dueDate!.month}/${_dueDate!.year}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: _dueDate == null ? _sand300 : _sand700,
-                        fontSize: 14,
-                        fontWeight: _dueDate == null
-                            ? FontWeight.normal
-                            : FontWeight.w500,
-                      ),
+        SandTappable(
+          identifier: 'reminder-editor-date',
+          onTap: _pickDueDate,
+          borderRadius: BorderRadius.circular(20),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+            decoration: BoxDecoration(
+              color: _sand100,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: _sand200),
+            ),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.calendar_today_rounded,
+                  size: 20,
+                  color: _sand300,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    _dueDate == null
+                        ? l.createReminderDueDateLabel
+                        : '${_dueDate!.day}/${_dueDate!.month}/${_dueDate!.year}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: _dueDate == null ? _sand300 : _sand700,
+                      fontSize: 14,
+                      fontWeight: _dueDate == null
+                          ? FontWeight.normal
+                          : FontWeight.w500,
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
@@ -769,44 +804,42 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
           ),
         ),
         const SizedBox(height: 8),
-        Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: _pickDueTime,
-            borderRadius: BorderRadius.circular(20),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-              decoration: BoxDecoration(
-                color: _sand100,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: _sand200),
-              ),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.access_time_rounded,
-                    size: 20,
-                    color: _sand300,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      _dueTime == null
-                          ? l.createReminderTimeLabel
-                          : _formatTime(_dueTime!),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: _dueTime == null ? _sand300 : _sand700,
-                        fontSize: 14,
-                        fontWeight: _dueTime == null
-                            ? FontWeight.normal
-                            : FontWeight.w500,
-                      ),
+        SandTappable(
+          identifier: 'reminder-editor-time',
+          onTap: _pickDueTime,
+          borderRadius: BorderRadius.circular(20),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+            decoration: BoxDecoration(
+              color: _sand100,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: _sand200),
+            ),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.access_time_rounded,
+                  size: 20,
+                  color: _sand300,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    _dueTime == null
+                        ? l.createReminderTimeLabel
+                        : _formatTime(_dueTime!),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: _dueTime == null ? _sand300 : _sand700,
+                      fontSize: 14,
+                      fontWeight: _dueTime == null
+                          ? FontWeight.normal
+                          : FontWeight.w500,
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
@@ -946,28 +979,27 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
             children: repeatOptions.map((option) {
               final isSelected = _repeatRule == option.$1;
               return Expanded(
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    onTap: () => setState(() => _repeatRule = option.$1),
-                    borderRadius: BorderRadius.circular(16),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      decoration: BoxDecoration(
-                        color: isSelected ? _sand400 : Colors.transparent,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Center(
-                        child: Text(
-                          option.$2,
-                          style: TextStyle(
-                            color: isSelected ? Colors.white : _sand400,
-                            fontSize: 13,
-                            fontWeight: isSelected
-                                ? FontWeight.w600
-                                : FontWeight.normal,
-                          ),
+                child: SandTappable(
+                  identifier: 'reminder-editor-repeat-${option.$1}',
+                  selected: isSelected,
+                  onTap: () => setState(() => _repeatRule = option.$1),
+                  borderRadius: BorderRadius.circular(16),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    decoration: BoxDecoration(
+                      color: isSelected ? _sand400 : Colors.transparent,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Center(
+                      child: Text(
+                        option.$2,
+                        style: TextStyle(
+                          color: isSelected ? Colors.white : _sand400,
+                          fontSize: 13,
+                          fontWeight: isSelected
+                              ? FontWeight.w600
+                              : FontWeight.normal,
                         ),
                       ),
                     ),
@@ -994,6 +1026,7 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
       child: SafeArea(
         top: false,
         child: SandPrimaryButton(
+          identifier: 'reminder-editor-save',
           label: _isEditing
               ? l.createReminderSaveButtonEdit
               : l.createReminderSaveButton,

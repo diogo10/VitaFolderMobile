@@ -38,13 +38,27 @@ Locators come from `Semantics(identifier:)` in the app, not from visible copy:
 | `note-editor-save` | `NoteEditorScreen` (`SandPrimaryButton(identifier:)`) |
 | `note-menu-edit` / `note-menu-remove` | `NotesView`, the card bottom sheet |
 | `note-delete-cancel` / `note-delete-confirm` | `NotesView`, the delete dialog |
+| `reminders-add-button` | `RemindersHeaderWidget`, the add action |
+| `reminders-view-toggle` | `RemindersHeaderWidget`, list/calendar toggle |
+| `reminders-filter-button` | `RemindersHeaderWidget`, opens the filter sheet |
+| `reminders-filter-chip-all` / `reminders-filter-chip-<type>` | `FilterChipsWidget` |
+| `reminders-calendar` | `RemindersCalendarWidget`, the calendar view anchor |
+| `reminder-card-<id>` | `ReminderWidget`, one merged tappable node per card |
+| `reminder-editor-title` / `reminder-editor-body` | `CreateReminderScreen`, the two fields |
+| `reminder-editor-date` / `reminder-editor-time` | `CreateReminderScreen`, the picker fields |
+| `reminder-editor-repeat-<rule>` | `CreateReminderScreen`, the repeat selector |
+| `reminder-editor-save` | `CreateReminderScreen` (`SandPrimaryButton(identifier:)`) |
+| `reminder-menu-edit` / `reminder-menu-remove` | `ReminderWidget`, the card bottom sheet |
+| `reminder-delete-cancel` / `reminder-delete-confirm` | `ReminderWidget`, the delete dialog |
 
 The onboarding ids and the three login-form ids are pinned by
 `test/features/onboarding/onboarding_semantics_test.dart` and
 `packages/house_mira_account/test/presentation/views/account_login_semantics_test.dart`;
 the note ids are pinned by
-`packages/house_mira_notes/test/presentation/notes_semantics_test.dart`. The
-bottom-bar ids (`nav-home`, `nav-people`, `nav-notes`, `nav-reminders`,
+`packages/house_mira_notes/test/presentation/notes_semantics_test.dart` and the
+reminder ids by
+`packages/house_mira_reminders/test/presentation/reminders_semantics_test.dart`.
+The bottom-bar ids (`nav-home`, `nav-people`, `nav-notes`, `nav-reminders`,
 `nav-account`) and their `selected` state are pinned by `test/widget_test.dart`,
 which is the contract the performance benchmark times. Moving one fails fast in
 `flutter test` instead of on a device.
@@ -147,7 +161,9 @@ proves that: it builds the release APK **without** the define and runs only
 onboarding + login, so a behavior fork hidden behind `E2E_MODE` fails there
 instead of passing the nightly. The static
 [`tool/check_e2e_mode_usage.sh`](../tool/check_e2e_mode_usage.sh) check runs on
-every pull request and keeps the flag limited to animation/transition timing.
+every pull request and keeps the flag limited to animation/transition timing
+plus the reminder editor's deterministic native-input path (date/time pickers
+and the notification permission prompt).
 
 ## Login suite
 
@@ -268,7 +284,7 @@ free-tier cap of 3 notes is not consumed by abandoned rows.
 
 ### Write gate
 
-This is the only suite that writes to the backend, so it is opt-in twice:
+The notes and reminders suites write to the backend, so each is opt-in twice:
 
 - a `worker-<n>` login account must be configured, and
 - `E2E_ALLOW_WRITES=1` must be set.
@@ -304,6 +320,40 @@ The cards are one merged semantics node each (`MergeSemantics` in
 title, body and author. The suite therefore locates a card with
 `getByRole('button', { name: /<unique title>/ })` rather than an exact-text
 match, which also keeps it independent of the localized timestamp copy.
+
+## Reminders suite
+
+`tests/reminders.e2e.ts` covers the reminder lifecycle and view controls from
+the Reminders tab. Each test signs in fresh, opens the tab and sweeps any
+`E2E reminder` leftovers before it starts:
+
+| Test | Flow | Assertion |
+| --- | --- | --- |
+| Create one-shot | add → title + type + date/time + Never → Save | the new card is visible |
+| Create recurring | add → title + type + Weekly → Save | the new card is visible |
+| Edit | card → Edit → change title + repeat → Save | the new title is visible, the old one gone |
+| Delete | card → Remove → confirm | the card is gone from the list |
+| View toggle | calendar button → calendar button | `reminders-calendar` appears; filter chips disappear; both reverse |
+| Filter chips | two types → Chores chip → All chip | only the Chores card remains, then both return |
+| Persistence | create → `app.restart()` → reopen the tab | the card is still there without re-creating it |
+
+Every reminder is titled `E2E reminder <run> <label>`, deleted at the end of
+its test, and any leftover from a failed attempt is removed in `beforeEach`, so
+the free cap of 10 reminders is not consumed by abandoned rows.
+
+The editor's date/time fields never open a platform picker in an `E2E_MODE`
+build: tapping them applies **today + 2 days** and **09:00** relative to the
+device clock, so the suite does not depend on the host or device timezone.
+Notification permission is pre-granted in `e2e.config.ts` and the startup
+prompt is skipped under the same flag, so no OS dialog can steal a tap.
+
+It uses the same write gate as the notes suite: a configured `worker-<n>`
+account and `E2E_ALLOW_WRITES=1`. Run it locally with:
+
+```bash
+E2E_LOGIN_EMAIL='e2e@example.test' E2E_LOGIN_PASSWORD='…' E2E_ALLOW_WRITES=1 \
+  npx e2e run --target android tests/reminders.e2e.ts
+```
 
 ## Performance benchmark
 
@@ -398,11 +448,13 @@ feature areas the diff reaches (the checkout then needs `fetch-depth: 0` for the
 merge base).
 
 Every functional test carries its feature-area tag (`onboarding`, `login`,
-`notes`).
+`notes`, `reminders`).
 `selective-tests.ts` maps changed paths to the tags they can affect — a
-`packages/house_mira_notes/` change runs `notes`, `packages/house_mira_account/`
-runs `login` and `notes` (both sign in through the account tab), onboarding runs
-all three (every test completes onboarding first), and so on. Any changed path
+`packages/house_mira_notes/` change runs `notes`, a
+`packages/house_mira_reminders/` change runs `reminders`,
+`packages/house_mira_account/` runs `login`, `notes` and `reminders` (all sign
+in through the account tab), onboarding runs all four (every test completes
+onboarding first), and so on. Any changed path
 outside those areas (app shell, `house_mira_core`, Android/iOS project, lockfile)
 runs every test, and an untagged test always runs, so a new suite cannot be
 silently filtered out. The performance benchmark carries `performance` and no
@@ -527,14 +579,14 @@ backend the release APK talks to.
 - **Never seed via UI shortcuts.** Tests always start from `app.clearState()`;
   a test that depends on another test's state is a bug.
 - **One account per worker.** `workers: 2` means two devices and two families.
-  Never point both workers at one account while the notes suite writes: its
-  `E2E note` sweep would delete a sibling's rows. Tag every e2e test with its
-  feature area (`onboarding`, `login`, `notes`) so a `--changed-since` run
-  stays relevant to a smaller diff.
+  Never point both workers at one account while a write suite runs: its
+  `E2E note` / `E2E reminder` sweep would delete a sibling's rows. Tag every
+  e2e test with its feature area (`onboarding`, `login`, `notes`, `reminders`)
+  so a `--changed-since` run stays relevant to a smaller diff.
 - **Assert ids, not copy.** Copy lives in `app_en.arb`/`app_pt.arb`; the only
   text assertions allowed are navigation anchors (`Home`) and test-created data
   (a note's unique title).
-- **`E2E_MODE` only changes animation timing.** Never gate persistence,
-  routing, validation or auth on it. `tool/check_e2e_mode_usage.sh` fails CI
-  when a reference appears outside its animation/transition allowlist, and the
-  weekly production-mode job is the functional backstop.
+- **`E2E_MODE` only changes animation timing and native input.** Never gate
+  persistence, routing, validation or auth on it. `tool/check_e2e_mode_usage.sh`
+  fails CI when a reference appears outside its allowlist, and the weekly
+  production-mode job is the functional backstop.

@@ -179,13 +179,21 @@ class _ReminderWidgetState extends State<ReminderWidget> {
         title: Text(l.reminderDeleteDialogTitle),
         content: Text(l.reminderDeleteDialogMessage(reminder.title)),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l.cancel),
+          SandSemantics(
+            identifier: 'reminder-delete-cancel',
+            button: true,
+            child: TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(l.cancel),
+            ),
           ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l.reminderDeleteDialogConfirm),
+          SandSemantics(
+            identifier: 'reminder-delete-confirm',
+            button: true,
+            child: TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(l.reminderDeleteDialogConfirm),
+            ),
           ),
         ],
       ),

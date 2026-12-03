@@ -1,12 +1,12 @@
 name: E2E (daily + manual)
 
 # Device end-to-end suite (e2e.com) for onboarding, email/password login,
-# notes and the cold-start/tab-switch performance benchmark. See
+# notes, reminders and the cold-start/tab-switch performance benchmark. See
 # .agents/plans/e2e-onboarding.md and e2e/README.md.
 #
 # Two workers run against two emulators. Each worker signs in as its own
-# worker-indexed account, in its own family, so the notes suite never races its
-# sibling (e2e/seed-workers.mjs provisions those accounts).
+# worker-indexed account, in its own family, so the write suites never race
+# their sibling (e2e/seed-workers.mjs provisions those accounts).
 #
 # Runs nightly and on manual dispatch only. Every run executes the full suite
 # so device end-to-end minutes are spent where they catch regressions, not on
@@ -28,7 +28,7 @@ env:
 
 jobs:
   android-onboarding:
-    name: Android — onboarding + login + notes + performance
+    name: Android — onboarding + login + notes + reminders + performance
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -38,11 +38,11 @@ jobs:
       # secrets to switch the whole job over — no code change.
       SUPABASE_URL_E2E: ${{ secrets.SUPABASE_URL_E2E || secrets.SUPABASE_URL_PROD }}
       SUPABASE_PUBLISHABLE_KEY_E2E: ${{ secrets.SUPABASE_PUBLISHABLE_KEY_E2E || secrets.SUPABASE_PUBLISHABLE_KEY_PROD }}
-      # The notes suite creates, edits and deletes rows, so it is gated on the
-      # dedicated project *and* the admin key that provisions isolated
-      # worker accounts. A prod-aliased job therefore never writes to prod.
-      # The admin key itself is scoped to the seed step below, never this job's
-      # whole environment.
+      # The notes and reminders suites create, edit and delete rows, so they are
+      # gated on the dedicated project *and* the admin key that provisions
+      # isolated worker accounts. A prod-aliased job therefore never writes to
+      # prod. The admin key itself is scoped to the seed step below, never this
+      # job's whole environment.
       E2E_ALLOW_WRITES: ${{ secrets.SUPABASE_URL_E2E != '' && secrets.SUPABASE_PUBLISHABLE_KEY_E2E != '' && secrets.SUPABASE_SERVICE_ROLE_KEY_E2E != '' && '1' || '0' }}
       # Worker-indexed accounts. Two only after the dedicated project and admin
       # key exist; otherwise both workers fall back to the one shared account,
@@ -93,15 +93,16 @@ jobs:
             exit 1
           fi
           if [ "$E2E_ALLOW_WRITES" = "1" ]; then
-            echo "e2e writes enabled: ${E2E_WORKER_COUNT} worker-indexed account(s), note CRUD tests will run."
+            echo "e2e writes enabled: ${E2E_WORKER_COUNT} worker-indexed account(s), note and reminder CRUD tests will run."
           else
-            echo "::notice::E2E_ALLOW_WRITES is off (no dedicated e2e project + admin key): the note CRUD tests will skip."
+            echo "::notice::E2E_ALLOW_WRITES is off (no dedicated e2e project + admin key): the note and reminder CRUD tests will skip."
           fi
 
       - name: Seed worker-indexed E2E accounts and families
         # Idempotent. Worker n gets its own account and family in the dedicated
-        # project, so two simultaneous workers never touch the same note rows.
-        # The admin key is scoped to this step: the test runner never sees it.
+        # project, so two simultaneous workers never touch the same note or
+        # reminder rows. The admin key is scoped to this step: the test runner
+        # never sees it.
         if: env.E2E_WORKER_COUNT == '2'
         env:
           SUPABASE_SERVICE_ROLE_KEY_E2E: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY_E2E }}

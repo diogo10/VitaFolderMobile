@@ -23,6 +23,14 @@ ACCOUNT_HEADER = (
     "packages/house_mira_account/lib/presentation/views/"
     "account_no_account_header_widget.dart"
 )
+REMINDER_EDITOR = (
+    "packages/house_mira_reminders/lib/presentation/screens/"
+    "create_reminder_screen.dart"
+)
+NOTIFICATION_PERMISSION = (
+    "packages/house_mira_account/lib/application/"
+    "notification_permission_service.dart"
+)
 
 
 class CheckE2eModeUsageTest(unittest.TestCase):
@@ -77,6 +85,37 @@ class CheckE2eModeUsageTest(unittest.TestCase):
             "    if (!BuildFlags.e2eMode) {\n"
             "      _controller = AnimationController(vsync: this);\n"
             "    }\n"
+            "  }\n"
+            "}\n",
+        )
+        # Two deterministic native-input branches, like the reminder editor.
+        self.write(
+            REMINDER_EDITOR,
+            "class CreateReminderScreen {\n"
+            "  Future<void> _pickDueDate() async {\n"
+            "    if (BuildFlags.e2eMode) {\n"
+            "      setState(\n"
+            "        () => _dueDate = DateTime.now().add(Duration(days: 2)),\n"
+            "      );\n"
+            "      return;\n"
+            "    }\n"
+            "  }\n"
+            "  Future<void> _pickDueTime() async {\n"
+            "    if (BuildFlags.e2eMode) {\n"
+            "      setState(() => _dueTime = TimeOfDay(hour: 9, minute: 0));\n"
+            "      return;\n"
+            "    }\n"
+            "  }\n"
+            "}\n",
+        )
+        self.write(
+            NOTIFICATION_PERMISSION,
+            "class NotificationPermissionService {\n"
+            "  Future<NotificationPermissionResult> request() async {\n"
+            "    if (BuildFlags.e2eMode) {\n"
+            "      return NotificationPermissionResult.granted;\n"
+            "    }\n"
+            "    return NotificationPermissionResult.denied;\n"
             "  }\n"
             "}\n",
         )
@@ -152,7 +191,38 @@ class CheckE2eModeUsageTest(unittest.TestCase):
             "  }\n"
             "}\n",
         )
-        self.assert_fails("expected 1 e2eMode animation branch(es), found 0")
+        self.assert_fails("expected 1 e2eMode branch(es), found 0")
+
+    def test_native_input_branch_must_apply_state(self) -> None:
+        self.write(
+            REMINDER_EDITOR,
+            "class CreateReminderScreen {\n"
+            "  Future<void> _pickDueDate() async {\n"
+            "    if (BuildFlags.e2eMode) {\n"
+            "      skipWritingDueDate();\n"
+            "    }\n"
+            "  }\n"
+            "  Future<void> _pickDueTime() async {\n"
+            "    if (BuildFlags.e2eMode) {\n"
+            "      setState(() => _dueTime = TimeOfDay(hour: 9, minute: 0));\n"
+            "    }\n"
+            "  }\n"
+            "}\n",
+        )
+        self.assert_fails("must apply a deterministic value with setState")
+
+    def test_permission_branch_must_return_granted(self) -> None:
+        self.write(
+            NOTIFICATION_PERMISSION,
+            "class NotificationPermissionService {\n"
+            "  Future<NotificationPermissionResult> request() async {\n"
+            "    if (BuildFlags.e2eMode) {\n"
+            "      return NotificationPermissionResult.denied;\n"
+            "    }\n"
+            "  }\n"
+            "}\n",
+        )
+        self.assert_fails("must return granted")
 
     def test_comment_and_doc_comment_mentions_are_ignored(self) -> None:
         self.write(
