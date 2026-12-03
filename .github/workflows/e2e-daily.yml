@@ -41,8 +41,8 @@ jobs:
       # The notes and reminders suites create, edit and delete rows, so they are
       # gated on the dedicated project *and* the admin key that provisions
       # isolated worker accounts. A prod-aliased job therefore never writes to
-      # prod. The admin key itself is scoped to the seed step below, never this
-      # job's whole environment.
+      # prod. The admin key itself is scoped to the seed and emulator steps
+      # below, never this job's whole environment.
       E2E_ALLOW_WRITES: ${{ secrets.SUPABASE_URL_E2E != '' && secrets.SUPABASE_PUBLISHABLE_KEY_E2E != '' && secrets.SUPABASE_SERVICE_ROLE_KEY_E2E != '' && '1' || '0' }}
       # Worker-indexed accounts. Two only after the dedicated project and admin
       # key exist; otherwise both workers fall back to the one shared account,
@@ -101,8 +101,8 @@ jobs:
       - name: Seed worker-indexed E2E accounts and families
         # Idempotent. Worker n gets its own account and family in the dedicated
         # project, so two simultaneous workers never touch the same note or
-        # reminder rows. The admin key is scoped to this step: the test runner
-        # never sees it.
+        # reminder rows. The admin key is scoped to this step and the emulator
+        # step below; it is never compiled into the APK.
         if: env.E2E_WORKER_COUNT == '2'
         env:
           SUPABASE_SERVICE_ROLE_KEY_E2E: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY_E2E }}
@@ -181,6 +181,13 @@ jobs:
         # over to the next. That broke every nightly from 2026-11-12 to 11-15
         # (the suite ran at the repo root and exited CONFIG_NOT_FOUND). All the
         # steps now live in e2e/ci-android.sh, which resolves the repo itself.
+        #
+        # The admin key lets the test process sweep its run-prefixed notes,
+        # reminders and families through the admin API in `afterEach`
+        # (e2e/support/data.ts), so a failed test cannot leave rows behind. It
+        # is never compiled into the APK: only this Node process reads it.
+        env:
+          SUPABASE_SERVICE_ROLE_KEY_E2E: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY_E2E }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
