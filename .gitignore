@@ -105,6 +105,13 @@ unlinked_spec.ds
 # Coverage
 coverage/
 
+# Golden test failure artifacts. On a pixel mismatch Flutter writes
+# *_testImage.png, *_masterImage.png, *_isolatedDiff.png and *_maskedDiff.png
+# into a failures/ directory next to the test. They are diagnostic output,
+# never baselines: regenerate the reference image on the reference platform
+# instead (see .agents/references/testing.md).
+**/failures/
+
 # Local backend config: real per-flavor credentials. Only env/*.example.json
 # templates are committed; copy one to env/<flavor>.json and fill it in.
 # CI builds inject the same keys via --dart-define from GitHub secrets.

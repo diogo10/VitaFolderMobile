@@ -25,7 +25,9 @@ fvm flutter test
 # Run tests with coverage
 fvm flutter test --coverage
 
-# Update golden baselines (sand design system + theme showcase)
+# Update golden baselines (sand design system + theme showcase).
+# Run on the Linux reference platform with the Flutter version from .fvmrc;
+# see "Golden tests" below.
 fvm flutter test --update-goldens test/core/widgets/sand test/theme
 
 # Check the 100% domain/application coverage gate locally
@@ -70,6 +72,41 @@ To add a weight or a family:
    matching `weight`.
 3. Run `fvm flutter test test/theme/font_bundle_test.dart` — the test fails
    when a declared family or weight does not match the bundled file.
+
+### Golden tests
+
+Goldens under `test/goldens/` compare rendered pixels, so they are sensitive
+to the Flutter engine, the host platform and the fonts available on the
+machine. The project has one reference platform: **Linux** with the Flutter
+version pinned in `.fvmrc` (the same combination CI uses on
+`ubuntu-latest`). A golden that passes in CI but fails on macOS or Windows
+is host drift, not a product regression.
+
+Font rendering is deterministic because `test/flutter_test_config.dart`
+loads every family from the app's `FontManifest.json` (Figtree, Outfit and
+Material Icons) before the root suite runs. Text that asks for a bundled
+family therefore uses the exact bytes committed to the repository, and icons
+never fall back to a host font. `flutter test` additionally pins unstyled
+text to the engine's Ahem test font and `defaultTargetPlatform` to Android,
+so the only remaining variable is the engine version from `.fvmrc`.
+
+To update a reference image:
+
+1. Run on the reference platform (Linux devcontainer or CI runner) with the
+   Flutter version from `.fvmrc` — not a bare `flutter` from another SDK.
+2. Regenerate only the affected suite:
+   `fvm flutter test --update-goldens test/core/widgets/sand test/theme`.
+3. Inspect every changed PNG; the change must be explained by the code change
+   in the same pull request.
+4. Commit the updated PNGs together with that code and run the full
+   `fvm flutter test` to confirm nothing else depended on the old pixels.
+
+On a mismatch Flutter writes `*_testImage.png`, `*_masterImage.png`,
+`*_isolatedDiff.png` and `*_maskedDiff.png` into a `failures/` directory next
+to the test. Those artifacts are diagnostic output, not baselines:
+`**/failures/` is gitignored, CI rejects tracked artifacts, and the directory
+should be deleted rather than committed. Full procedure:
+[testing](.agents/references/testing.md#golden-tests-reference-platform).
 
 ## Environments & secrets (dev/staging/prod)
 

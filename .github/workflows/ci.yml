@@ -10,6 +10,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Reject committed golden failure artifacts
+        # On a pixel mismatch Flutter writes *_testImage.png, *_masterImage.png,
+        # *_isolatedDiff.png and *_maskedDiff.png into a failures/ directory.
+        # .gitignore keeps new ones out, but it cannot untrack files that were
+        # committed before it existed, so fail the build if any are tracked.
+        run: |
+          tracked="$(git ls-files '**/failures/**')"
+          if [ -n "$tracked" ]; then
+            echo "Golden failure artifacts must not be committed:" >&2
+            echo "$tracked" >&2
+            exit 1
+          fi
+          echo "No committed golden failure artifacts."
+
       - name: Check for hardcoded secrets
         run: bash tool/check_no_hardcoded_secrets.sh
 

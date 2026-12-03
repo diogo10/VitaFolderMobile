@@ -13,11 +13,15 @@ import 'package:house_mira_core/theme/app_theme.dart';
 ///
 /// Run with `flutter test --update-goldens` to (re)generate baselines under
 /// `test/goldens/sand/`. CI runs without the flag so pixel drift fails.
+/// Regenerate only on the Linux reference platform; see
+/// `.agents/references/testing.md#golden-tests-reference-platform`.
 void main() {
-  // NOTE: sand goldens deliberately avoid AppTheme.lightTheme/darkTheme:
-  // the app theme pins the bundled Figtree family, and widget tests render
-  // every family with the test font. A plain Material scheme keeps pixels
-  // deterministic offline and in CI.
+  // NOTE: sand goldens deliberately avoid AppTheme.lightTheme/darkTheme so
+  // the baseline does not encode the app theme's typography. Text renders
+  // with the engine's Ahem test font and icons with the bundled MaterialIcons
+  // face loaded by `test/flutter_test_config.dart`, which keeps pixels
+  // deterministic across machines. A plain Material scheme keeps the rest of
+  // the golden independent of theme changes.
   ThemeData sandTestTheme() =>
       ThemeData(colorScheme: AppTheme.lightScheme(), useMaterial3: true);
 
