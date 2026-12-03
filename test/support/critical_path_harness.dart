@@ -18,8 +18,22 @@ import 'package:house_mira_home/domain/usecase/get_home_data_usecase.dart';
 import 'package:house_mira_home/domain/usecase/has_reminders_usecase.dart';
 import 'package:house_mira_home/presentation/cubit/home_cubit.dart';
 import 'package:house_mira_home/presentation/views/home_view.dart';
+import 'package:house_mira_notes/application/is_at_note_limit_usecase.dart';
+import 'package:house_mira_notes/domain/repository/notes_repository.dart';
+import 'package:house_mira_notes/domain/usecase/create_note_usecase.dart';
+import 'package:house_mira_notes/domain/usecase/delete_note_usecase.dart';
+import 'package:house_mira_notes/domain/usecase/get_notes_usecase.dart';
+import 'package:house_mira_notes/domain/usecase/update_note_usecase.dart';
+import 'package:house_mira_notes/presentation/cubit/notes_cubit.dart';
 import 'package:house_mira_onboarding/data/datasource/onboarding_local_datasource.dart';
 import 'package:house_mira_onboarding/presentation/views/onboarding_view.dart';
+import 'package:house_mira_paywall/data/repository/paywall_repository_impl.dart';
+import 'package:house_mira_paywall/domain/entities/paywall_data.dart';
+import 'package:house_mira_paywall/domain/repository/paywall_repository.dart';
+import 'package:house_mira_paywall/domain/usecase/get_paywall_data_usecase.dart';
+import 'package:house_mira_paywall/domain/usecase/restore_purchases_usecase.dart';
+import 'package:house_mira_paywall/domain/usecase/start_trial_usecase.dart';
+import 'package:house_mira_paywall/presentation/cubit/paywall_cubit.dart';
 import 'package:house_mira_people/domain/entities/family_entity.dart';
 import 'package:house_mira_people/domain/entities/people_data.dart';
 import 'package:house_mira_people/domain/repository/people_repository.dart';
@@ -92,6 +106,23 @@ class MockGetReminderUsecase extends Mock implements GetReminderUsecase {}
 
 class MockReminderRepository extends Mock implements ReminderRepository {}
 
+class MockNotesRepository extends Mock implements NotesRepository {}
+
+/// Serves the mocked paywall catalog without touching RevenueCat, so the
+/// paywall route renders its loaded layout in widget tests.
+class FakePaywallRepository implements PaywallRepository {
+  @override
+  Future<Either<Exception, PaywallData>> getPaywallData() async =>
+      const Right(PaywallRepositoryImpl.mockedData);
+
+  @override
+  Future<Either<Exception, Unit>> startTrial({required String planId}) async =>
+      const Right(unit);
+
+  @override
+  Future<Either<Exception, Unit>> restorePurchases() async => const Right(unit);
+}
+
 class FakeNotificationService implements IReminderNotificationService {
   final tapController = StreamController<String?>.broadcast();
 
@@ -150,6 +181,7 @@ class FakeNotificationService implements IReminderNotificationService {
 class CriticalPathHarness {
   late MockAuthService authService;
   late MockPeopleRepository peopleRepository;
+  late MockNotesRepository notesRepository;
   late MockGetReminderUsecase getReminderUsecase;
   late MockGetPeopleUsecase getPeopleUsecase;
   late FakeNotificationService notifications;
@@ -169,6 +201,7 @@ class CriticalPathHarness {
 
     authService = MockAuthService();
     peopleRepository = MockPeopleRepository();
+    notesRepository = MockNotesRepository();
     getReminderUsecase = MockGetReminderUsecase();
     getPeopleUsecase = MockGetPeopleUsecase();
     notifications = FakeNotificationService();
@@ -176,10 +209,22 @@ class CriticalPathHarness {
 
     when(() => authService.isLoggedIn()).thenReturn(true);
     when(() => authService.currentUserId).thenReturn('fake-user');
+    when(() => authService.getCurrentProfile()).thenAnswer(
+      (_) async => (name: 'Maria Silva', email: 'maria@example.com'),
+    );
     when(() => peopleRepository.getFamilyIdsForUser(any()))
         .thenAnswer((_) async => ['fake-family']);
     when(() => peopleRepository.getMyFamilyRole())
         .thenAnswer((_) async => ['member']);
+    when(() => peopleRepository.getProfilesWithRoleForFamily(any()))
+        .thenAnswer((_) async => []);
+    when(() => peopleRepository.getMyFamily()).thenAnswer(
+      (_) async => Right(FamilyEntity(name: 'Fam', inviteCode: 'ABC')),
+    );
+    when(() => notesRepository.getNotes(any()))
+        .thenAnswer((_) async => const Right([]));
+    when(() => notesRepository.getNotesCount(any()))
+        .thenAnswer((_) async => const Right(0));
     when(() => getReminderUsecase(any(), type: any(named: 'type')))
         .thenAnswer((_) async => const Right([]));
     when(() => getPeopleUsecase()).thenAnswer(
@@ -201,6 +246,7 @@ class CriticalPathHarness {
     bool onboardingCompleted = true,
     AuthStateNotifier? authStateNotifier,
     String? initialLocation,
+    bool enableLimitAndPaywall = false,
   }) {
     final getHomeData = MockGetHomeDataUsecase();
     final hasReminders = MockHasRemindersUsecase();
@@ -235,11 +281,41 @@ class CriticalPathHarness {
       peopleRepository: peopleRepository,
       subscriptionService: PaidSubscriptions(),
     );
+    final notesCubit = NotesCubit(
+      getNotesUsecase: GetNotesUsecase(
+        repository: notesRepository,
+        peopleRepository: peopleRepository,
+      ),
+      createNoteUsecase: CreateNoteUsecase(repository: notesRepository),
+      updateNoteUsecase: UpdateNoteUsecase(repository: notesRepository),
+      deleteNoteUsecase: DeleteNoteUsecase(repository: notesRepository),
+      peopleRepository: peopleRepository,
+      authService: authService,
+      isAtNoteLimitUsecase: IsAtNoteLimitUsecase(
+        subscriptionService: PaidSubscriptions(),
+        notesRepository: notesRepository,
+      ),
+    );
+    // One-shot route: the router owns the cubit via `BlocProvider(create:)`
+    // and closes it on pop, so the factory must return a fresh instance.
+    PaywallCubit createPaywallCubit() {
+      final repository = FakePaywallRepository();
+      return PaywallCubit(
+        getPaywallDataUsecase: GetPaywallDataUsecase(repository: repository),
+        startTrialUsecase: StartTrialUsecase(repository: repository),
+        restorePurchasesUsecase: RestorePurchasesUsecase(
+          repository: repository,
+        ),
+        subscriptionService: PaidSubscriptions(),
+      );
+    }
+
     addTearDown(() async {
       await homeCubit.close();
       await remindersCubit.close();
       await peopleCubit.close();
       await accountCubit.close();
+      await notesCubit.close();
     });
     return Provider<AuthService>.value(
       value: authService,
@@ -248,10 +324,13 @@ class CriticalPathHarness {
         authStateNotifier: authStateNotifier,
         notificationService: notifications,
         initialLocation: initialLocation,
+        enableLimitAndPaywall: enableLimitAndPaywall,
         homeCubitFactory: () => homeCubit,
         remindersCubitFactory: () => remindersCubit,
         peopleCubitFactory: () => peopleCubit,
         accountCubitFactory: () => accountCubit,
+        notesCubitFactory: () => notesCubit,
+        paywallCubitFactory: createPaywallCubit,
         localStorageDatasourceFactory: LocalStorageDatasource.new,
         onboardingDatasourceFactory: OnboardingLocalDatasource.new,
       ),
@@ -274,12 +353,14 @@ class CriticalPathHarness {
     bool onboardingCompleted = true,
     AuthStateNotifier? authStateNotifier,
     String? initialLocation,
+    bool enableLimitAndPaywall = false,
   }) async {
     await tester.pumpWidget(
       pumpApp(
         onboardingCompleted: onboardingCompleted,
         authStateNotifier: authStateNotifier,
         initialLocation: initialLocation,
+        enableLimitAndPaywall: enableLimitAndPaywall,
       ),
     );
     await settle(tester);

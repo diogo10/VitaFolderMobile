@@ -78,23 +78,26 @@ class PaywallPlanTileWidget extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
+                      // A Wrap keeps the savings badge beside the title when
+                      // it fits and drops it onto a second line on narrow
+                      // phones, where the Portuguese badge would overflow.
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Flexible(
-                            child: Text(
-                              _titleFor(plan.id, l),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontFamily: 'Outfit',
-                                fontWeight: FontWeight.w700,
-                                color: SandPalette.sand700,
-                                fontSize: 14,
-                              ),
+                          Text(
+                            _titleFor(plan.id, l),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontFamily: 'Outfit',
+                              fontWeight: FontWeight.w700,
+                              color: SandPalette.sand700,
+                              fontSize: 14,
                             ),
                           ),
-                          if (plan.savePercent != null) ...[
-                            const SizedBox(width: 8),
+                          if (plan.savePercent != null)
                             Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 8,
@@ -114,7 +117,6 @@ class PaywallPlanTileWidget extends StatelessWidget {
                                 ),
                               ),
                             ),
-                          ],
                         ],
                       ),
                       const SizedBox(height: 2),

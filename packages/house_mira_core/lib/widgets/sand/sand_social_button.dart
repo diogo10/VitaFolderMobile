@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:house_mira_core/theme/sand_palette.dart';
 
 class SandSocialButton extends StatelessWidget {
-
   const SandSocialButton({
-    required this.icon, required this.label, super.key,
+    required this.icon,
+    required this.label,
+    super.key,
     this.onTap,
   });
   final Widget icon;
@@ -38,11 +39,16 @@ class SandSocialButton extends StatelessWidget {
               children: [
                 SizedBox(width: 20, height: 20, child: Center(child: icon)),
                 const SizedBox(width: 12),
-                Text(
-                  label,
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: SandPalette.sand600,
-                    fontWeight: FontWeight.w600,
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: SandPalette.sand600,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ],

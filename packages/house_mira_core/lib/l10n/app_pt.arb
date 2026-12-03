@@ -86,6 +86,16 @@
   "peopleEmptyDescription": "Adicione seu primeiro familiar para começar.",
   "peopleLoadedTheCircle": "O Círculo",
   "peopleLoadedMembersCount": "{count} membros · {family}",
+  "@peopleLoadedMembersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "family": {
+        "type": "String"
+      }
+    }
+  },
   "peopleLoadedInviteCodeCopied": "Código de convite copiado",
   "peopleLoadedInviteLinkCopied": "Link de convite copiado",
   "peopleLoadedInviteCodeRefreshed": "Código de convite atualizado",
@@ -97,6 +107,13 @@
   "peopleLoadedProfileMessage": "Perfil selecionado",
   "peopleLoadedAddMemberSelected": "Adicionar membro selecionado",
   "peopleLoadedMemberSelected": "{name} selecionado(a)",
+  "@peopleLoadedMemberSelected": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "peopleLoadedAddFamilyMemberSelected": "Adicionar familiar selecionado",
   "peopleLoadedRolePermissionsSelected": "Permissões de função selecionadas",
   "peopleWidgetsFamilyHeaderNotificationsTooltip": "Notificações",
@@ -113,6 +130,13 @@
   "peopleWidgetsInviteCodeRefreshButton": "Atualizar Código",
   "peopleWidgetsInviteCodeExpiresPrefix": "Código expira em ",
   "peopleWidgetsInviteCodeExpiresDays": "{count} dias",
+  "@peopleWidgetsInviteCodeExpiresDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "peopleWidgetsInviteCodeExpiresSuffix": "Compartilhe apenas com familiares de confiança",
   "peopleWidgetsPendingInviteCardTitle": "1 Convite Pendente",
   "peopleWidgetsPendingInviteResendButton": "Reenviar",
