@@ -138,30 +138,36 @@ class NotesEmptyWidget extends StatelessWidget {
             const SizedBox(height: 32),
             SizedBox(
               height: 60,
-              child: FilledButton(
-                onPressed: onCreate,
-                style: FilledButton.styleFrom(
-                  backgroundColor: SandPalette.sand500,
-                  foregroundColor: SandPalette.sand50,
-                  padding: const EdgeInsets.symmetric(horizontal: 32),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      l.notesEmptyCreateButton,
-                      style: const TextStyle(
-                        fontFamily: 'Outfit',
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
+              // The Portuguese CTA is wider than the English one and can
+              // exceed a 320dp phone once the button padding is applied.
+              // Scale the pill down instead of overflowing the row.
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: FilledButton(
+                  onPressed: onCreate,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: SandPalette.sand500,
+                    foregroundColor: SandPalette.sand50,
+                    padding: const EdgeInsets.symmetric(horizontal: 32),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
                     ),
-                    const SizedBox(width: 8),
-                    const Icon(Icons.arrow_forward_rounded, size: 18),
-                  ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        l.notesEmptyCreateButton,
+                        style: const TextStyle(
+                          fontFamily: 'Outfit',
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      const Icon(Icons.arrow_forward_rounded, size: 18),
+                    ],
+                  ),
                 ),
               ),
             ),

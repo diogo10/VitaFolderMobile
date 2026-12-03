@@ -26,7 +26,9 @@ import 'package:house_mira_account/presentation/cubit/manage_profile_cubit.dart'
 import 'package:house_mira_account/presentation/cubit/notification_settings_cubit.dart';
 import 'package:house_mira_home/presentation/cubit/home_cubit.dart';
 import 'package:house_mira_login/presentation/cubit/sign_up_cubit.dart';
+import 'package:house_mira_notes/presentation/cubit/notes_cubit.dart';
 import 'package:house_mira_onboarding/data/datasource/onboarding_local_datasource.dart';
+import 'package:house_mira_paywall/presentation/cubit/paywall_cubit.dart';
 import 'package:house_mira_people/presentation/cubit/family_settings_cubit.dart';
 import 'package:house_mira_people/presentation/cubit/invite_people_cubit.dart';
 import 'package:house_mira_people/presentation/cubit/people_cubit.dart';
@@ -124,9 +126,8 @@ void main() async {
   // Remote Config is fetched after Firebase is initialized. A failure falls
   // back to the defaults (all flags off), so it never blocks startup and
   // never accidentally enables paid gating.
-  await slInstance<RemoteConfigService>(
-    instanceName: 'remoteConfigService',
-  ).initialize();
+  await slInstance<RemoteConfigService>(instanceName: 'remoteConfigService')
+      .initialize();
 
   final analyticsService = slInstance<AnalyticsService>(
     instanceName: 'analyticsService',
@@ -190,8 +191,10 @@ class MyApp extends StatefulWidget {
     this.refreshCoordinator,
     this.homeCubitFactory,
     this.peopleCubitFactory,
+    this.notesCubitFactory,
     this.remindersCubitFactory,
     this.accountCubitFactory,
+    this.paywallCubitFactory,
     this.createReminderCubitFactory,
     this.signUpCubitFactory,
     this.invitePeopleCubitFactory,
@@ -243,8 +246,10 @@ class MyApp extends StatefulWidget {
   /// factories must return a fresh instance per call.
   final HomeCubit Function()? homeCubitFactory;
   final PeopleCubit Function()? peopleCubitFactory;
+  final NotesCubit Function()? notesCubitFactory;
   final RemindersCubit Function()? remindersCubitFactory;
   final AccountCubit Function()? accountCubitFactory;
+  final PaywallCubit Function()? paywallCubitFactory;
   final CreateReminderCubit Function()? createReminderCubitFactory;
   final SignUpCubit Function()? signUpCubitFactory;
   final InvitePeopleCubit Function()? invitePeopleCubitFactory;
@@ -308,8 +313,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       refreshCoordinator: _refreshCoordinator,
       homeCubitFactory: widget.homeCubitFactory,
       peopleCubitFactory: widget.peopleCubitFactory,
+      notesCubitFactory: widget.notesCubitFactory,
       remindersCubitFactory: widget.remindersCubitFactory,
       accountCubitFactory: widget.accountCubitFactory,
+      paywallCubitFactory: widget.paywallCubitFactory,
       createReminderCubitFactory: widget.createReminderCubitFactory,
       signUpCubitFactory: widget.signUpCubitFactory,
       invitePeopleCubitFactory: widget.invitePeopleCubitFactory,
@@ -362,9 +369,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     try {
       final userId = Supabase.instance.client.auth.currentUser?.id;
       unawaited(
-        _optional<CrashReporter>(
-          'crashReporter',
-        )?.setUserId(userId ?? _authStateNotifier.session?.user.id),
+        _optional<CrashReporter>('crashReporter')
+            ?.setUserId(userId ?? _authStateNotifier.session?.user.id),
       );
     } on Object catch (_) {
       // Identity sync is best-effort.

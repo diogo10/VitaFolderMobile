@@ -122,19 +122,21 @@ class RemindersEmptyWidget extends StatelessWidget {
                 const SizedBox(height: 24),
                 Row(
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.only(
-                        left: 24,
-                        right: 24,
-                        bottom: 8,
-                      ),
-                      child: Text(
-                        l.remindersEmptySuggestionsTitle,
-                        style: context.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: primaryColor,
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                          left: 24,
+                          right: 24,
+                          bottom: 8,
                         ),
-                        textAlign: TextAlign.start,
+                        child: Text(
+                          l.remindersEmptySuggestionsTitle,
+                          style: context.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: primaryColor,
+                          ),
+                          textAlign: TextAlign.start,
+                        ),
                       ),
                     ),
                   ],

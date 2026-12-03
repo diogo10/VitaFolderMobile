@@ -90,6 +90,9 @@
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "family": {
+        "type": "String"
       }
     }
   },
