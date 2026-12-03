@@ -9,14 +9,16 @@ import 'package:house_mira_core/theme/theme_extensions.dart';
 /// Golden + unit tests for the theme layer (`lib/theme/`).
 ///
 /// Goldens live under `test/goldens/theme/` and are generated with
-/// `flutter test --update-goldens`. Unit assertions below pin the
-/// [ThemeExtensions]/[AppConstants] contracts so refactors that keep pixels
-/// but break the API still fail fast.
+/// `flutter test --update-goldens`. Regenerate only on the Linux reference
+/// platform; see `.agents/references/testing.md#golden-tests-reference-platform`.
+/// Unit assertions below pin the [ThemeExtensions]/[AppConstants] contracts
+/// so refactors that keep pixels but break the API still fail fast.
 void main() {
   // NOTE: goldens use font-free schemes on purpose. The app theme pins the
-  // bundled Figtree family, and widget tests render every family with the
-  // test font, so the ColorScheme factories below pin the same tokens
-  // without any text rendering.
+  // bundled Figtree family, so the ColorScheme factories below pin the same
+  // tokens without encoding app typography. Text falls back to the engine's
+  // Ahem test font and icons use the bundled MaterialIcons face loaded by
+  // `test/flutter_test_config.dart`, keeping pixels deterministic.
   ThemeData fontFreeTheme(ColorScheme scheme) =>
       ThemeData(colorScheme: scheme, useMaterial3: true);
 

@@ -33,6 +33,46 @@ in the owning package's `test/`.
 - Async test setup: `await` everything; `unawaited()` only for
   intentionally fire-and-forget calls (`import 'dart:async'`).
 
+## Golden tests (reference platform)
+
+Goldens under `test/goldens/` are pixel comparisons. Rendering depends on the
+Flutter engine, the host platform and the fonts loaded into the test, so the
+project has a single reference platform: **Linux** with the Flutter version
+pinned in `.fvmrc` (GitHub Actions `ubuntu-latest`). A golden that passes in
+CI and fails on macOS or Windows is host drift, not a regression.
+
+### Deterministic fonts
+
+`test/flutter_test_config.dart` loads every family from the app's
+`FontManifest.json` (Figtree, Outfit and Material Icons) before the root
+suite runs. A test that requests a bundled family therefore uses the exact
+TTF bytes committed to the repository, and icons never depend on a host font.
+`flutter test` also pins unstyled text to the engine's Ahem test font and
+`defaultTargetPlatform` to Android, leaving the engine version as the only
+remaining input — keep it in sync with `.fvmrc`.
+
+Do not load fonts from a URL, `google_fonts`, or a system path in tests; that
+is what makes goldens differ between a developer machine and CI.
+
+### Updating a reference image
+
+1. Use the reference platform (Linux devcontainer or CI runner) and the
+   Flutter version from `.fvmrc`. Never regenerate with a bare `flutter` from
+   another SDK or on macOS/Windows.
+2. Regenerate only the affected suite:
+   `fvm flutter test --update-goldens test/core/widgets/sand test/theme`.
+3. Inspect every changed PNG. A golden change must be explained by the code
+   change in the same pull request; a diff caused only by a host/engine
+   difference is not a reason to update the baseline.
+4. Commit the updated PNGs with that code.
+5. Run `fvm flutter test` (not only the golden files) to confirm no other
+   test depended on the old pixels.
+
+On a mismatch Flutter writes `*_testImage.png`, `*_masterImage.png`,
+`*_isolatedDiff.png` and `*_maskedDiff.png` into a `failures/` directory next
+to the test. `**/failures/` is gitignored and CI rejects tracked artifacts;
+delete the directory and never commit it.
+
 ## What to test
 
 - New cubit method → state-sequence tests incl. cancel + failure paths.
