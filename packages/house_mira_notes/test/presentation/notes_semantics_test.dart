@@ -8,9 +8,11 @@ import 'package:house_mira_core/config/remote_config_service.dart';
 import 'package:house_mira_core/errors/failure.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
 import 'package:house_mira_core/observability/app_logger.dart';
+import 'package:house_mira_core/semantics/semantics_identifiers.dart';
 import 'package:house_mira_core/subscriptions/subscription_service.dart';
 import 'package:house_mira_notes/application/is_at_note_limit_usecase.dart';
 import 'package:house_mira_notes/data/models/note_model.dart';
+import 'package:house_mira_notes/domain/entities/note_color.dart';
 import 'package:house_mira_notes/domain/entities/note_entity.dart';
 import 'package:house_mira_notes/domain/repository/notes_repository.dart';
 import 'package:house_mira_notes/domain/usecase/create_note_usecase.dart';
@@ -21,6 +23,9 @@ import 'package:house_mira_notes/presentation/cubit/notes_cubit.dart';
 import 'package:house_mira_notes/presentation/views/note_editor_screen.dart';
 import 'package:house_mira_notes/presentation/views/notes_view.dart';
 import 'package:house_mira_notes/presentation/widgets/note_card_widget.dart';
+import 'package:house_mira_notes/presentation/widgets/note_color_picker_widget.dart';
+import 'package:house_mira_notes/presentation/widgets/notes_empty_widget.dart';
+import 'package:house_mira_notes/presentation/widgets/notes_unauthenticated_widget.dart';
 import 'package:house_mira_people/domain/entities/family_entity.dart';
 import 'package:house_mira_people/domain/entities/person_entity.dart';
 import 'package:house_mira_people/domain/repository/people_repository.dart';
@@ -165,12 +170,15 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(
-          find.bySemanticsIdentifier('notes-add-button'),
+          find.bySemanticsIdentifier(NotesSemanticsIds.addButton),
           findsOneWidget,
         );
-        expect(find.bySemanticsIdentifier('notes-loaded'), findsOneWidget);
         expect(
-          find.bySemanticsIdentifier('note-card-n1'),
+          find.bySemanticsIdentifier(NotesSemanticsIds.loaded),
+          findsOneWidget,
+        );
+        expect(
+          find.bySemanticsIdentifier(NotesSemanticsIds.card('n1')),
           findsOneWidget,
         );
       });
@@ -189,20 +197,25 @@ void main() {
 
         await tester.tap(find.byType(NoteCardWidget));
         await tester.pumpAndSettle();
-        expect(find.bySemanticsIdentifier('note-menu-edit'), findsOneWidget);
         expect(
-          find.bySemanticsIdentifier('note-menu-remove'),
+          find.bySemanticsIdentifier(NotesSemanticsIds.menuEdit),
+          findsOneWidget,
+        );
+        expect(
+          find.bySemanticsIdentifier(NotesSemanticsIds.menuRemove),
           findsOneWidget,
         );
 
-        await tester.tap(find.bySemanticsIdentifier('note-menu-remove'));
+        await tester.tap(
+          find.bySemanticsIdentifier(NotesSemanticsIds.menuRemove),
+        );
         await tester.pumpAndSettle();
         expect(
-          find.bySemanticsIdentifier('note-delete-confirm'),
+          find.bySemanticsIdentifier(NotesSemanticsIds.deleteConfirm),
           findsOneWidget,
         );
         expect(
-          find.bySemanticsIdentifier('note-delete-cancel'),
+          find.bySemanticsIdentifier(NotesSemanticsIds.deleteCancel),
           findsOneWidget,
         );
       });
@@ -221,13 +234,27 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        final title = find.bySemanticsIdentifier('note-editor-title');
-        final content = find.bySemanticsIdentifier('note-editor-content');
-        final save = find.bySemanticsIdentifier('note-editor-save');
+        final title = find.bySemanticsIdentifier(NotesSemanticsIds.editorTitle);
+        final content = find.bySemanticsIdentifier(
+          NotesSemanticsIds.editorContent,
+        );
+        final save = find.bySemanticsIdentifier(NotesSemanticsIds.editorSave);
 
         expect(title, findsOneWidget);
         expect(content, findsOneWidget);
         expect(save, findsOneWidget);
+        expect(
+          find.bySemanticsIdentifier(NotesSemanticsIds.editorBack),
+          findsOneWidget,
+        );
+        expect(
+          find.bySemanticsIdentifier(NotesSemanticsIds.editorBold),
+          findsOneWidget,
+        );
+        expect(
+          find.bySemanticsIdentifier(NotesSemanticsIds.editorList),
+          findsOneWidget,
+        );
 
         expect(
           tester
@@ -249,6 +276,84 @@ void main() {
           tester.getSemantics(save).getSemanticsData().flagsCollection.isButton,
           isTrue,
         );
+      });
+    });
+  });
+
+  group('notes state widgets semantics identifiers', () {
+    testWidgets('empty state exposes its create action', (tester) async {
+      await withSemantics(tester, () async {
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(body: NotesEmptyWidget(onCreate: () {})),
+          ),
+        );
+
+        expect(
+          find.bySemanticsIdentifier(NotesSemanticsIds.emptyCreate),
+          findsOneWidget,
+        );
+      });
+    });
+
+    testWidgets('signed-out state exposes sign in, join and create account', (
+      tester,
+    ) async {
+      await withSemantics(tester, () async {
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: NotesUnauthenticatedWidget(
+                  onSignIn: () {},
+                  onJoinFamily: () {},
+                  onCreateAccount: () {},
+                ),
+              ),
+            ),
+          ),
+        );
+
+        for (final identifier in [
+          NotesSemanticsIds.unauthenticatedSignIn,
+          NotesSemanticsIds.unauthenticatedJoinFamily,
+          NotesSemanticsIds.unauthenticatedCreateAccount,
+        ]) {
+          expect(
+            find.bySemanticsIdentifier(identifier),
+            findsOneWidget,
+            reason: identifier,
+          );
+        }
+      });
+    });
+
+    testWidgets('color picker exposes every swatch', (tester) async {
+      await withSemantics(tester, () async {
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: NoteColorPickerWidget(
+                selected: noteColorAllowlist.first,
+                onSelected: (_) {},
+              ),
+            ),
+          ),
+        );
+
+        for (final name in noteColorAllowlist) {
+          expect(
+            find.bySemanticsIdentifier(NotesSemanticsIds.color(name)),
+            findsOneWidget,
+            reason: name,
+          );
+        }
       });
     });
   });

@@ -5,8 +5,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:house_mira_core/config/build_flags.dart';
 import 'package:house_mira_core/router/app_routes.dart';
+import 'package:house_mira_core/semantics/semantics_identifiers.dart';
 import 'package:house_mira_core/subscriptions/usage_limits.dart';
 import 'package:house_mira_core/widgets/sand/sand_primary_button.dart';
+import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
 import 'package:house_mira_core/widgets/sand/sand_tappable.dart';
 import 'package:house_mira_reminders/application/reminder_notification_service.dart';
 import 'package:house_mira_reminders/domain/entities/reminder_entity.dart';
@@ -498,21 +500,25 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
         children: [
           Material(
             color: Colors.transparent,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(16),
-              onTap: () => context.pop(),
-              child: Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: _sand200),
-                ),
-                child: const Icon(
-                  Icons.chevron_left_rounded,
-                  color: _sand600,
-                  size: 24,
+            child: SandSemantics(
+              identifier: RemindersSemanticsIds.editorBack,
+              button: true,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(16),
+                onTap: () => context.pop(),
+                child: Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: _sand200),
+                  ),
+                  child: const Icon(
+                    Icons.chevron_left_rounded,
+                    color: _sand600,
+                    size: 24,
+                  ),
                 ),
               ),
             ),
@@ -549,7 +555,7 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
         ),
         const SizedBox(height: 8),
         Semantics(
-          identifier: 'reminder-editor-title',
+          identifier: RemindersSemanticsIds.editorTitle,
           textField: true,
           label: l.createReminderTitleLabel,
           child: TextFormField(
@@ -620,7 +626,7 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
         ),
         const SizedBox(height: 8),
         Semantics(
-          identifier: 'reminder-editor-body',
+          identifier: RemindersSemanticsIds.editorBody,
           textField: true,
           label: l.createReminderBodyLabel,
           child: TextFormField(
@@ -678,7 +684,7 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
             final isSelected = _selectedType == type;
             final color = _typeColors[type] ?? _sand400;
             return SandTappable(
-              identifier: 'reminder-type-${type.name}',
+              identifier: RemindersSemanticsIds.type(type.name),
               selected: isSelected,
               onTap: () => setState(() => _selectedType = type),
               borderRadius: BorderRadius.circular(20),
@@ -748,7 +754,7 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
         ),
         const SizedBox(height: 8),
         SandTappable(
-          identifier: 'reminder-editor-date',
+          identifier: RemindersSemanticsIds.editorDate,
           onTap: _pickDueDate,
           borderRadius: BorderRadius.circular(20),
           child: Container(
@@ -805,7 +811,7 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
         ),
         const SizedBox(height: 8),
         SandTappable(
-          identifier: 'reminder-editor-time',
+          identifier: RemindersSemanticsIds.editorTime,
           onTap: _pickDueTime,
           borderRadius: BorderRadius.circular(20),
           child: Container(
@@ -884,30 +890,33 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
             side: const BorderSide(color: _sand200),
           ),
           clipBehavior: Clip.antiAlias,
-          child: SwitchListTile(
-            value: _notifyEnabled,
-            onChanged: (value) async {
-              setState(() => _notifyEnabled = value);
-              if (value) await _checkNotificationPermission();
-            },
-            title: Text(
-              l.createReminderNotifyToggle,
-              style: const TextStyle(
-                color: _sand700,
-                fontWeight: FontWeight.w600,
-                fontSize: 14,
+          child: SandSemantics(
+            identifier: RemindersSemanticsIds.editorNotify,
+            child: SwitchListTile(
+              value: _notifyEnabled,
+              onChanged: (value) async {
+                setState(() => _notifyEnabled = value);
+                if (value) await _checkNotificationPermission();
+              },
+              title: Text(
+                l.createReminderNotifyToggle,
+                style: const TextStyle(
+                  color: _sand700,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
+                ),
               ),
-            ),
-            secondary: Icon(
-              _notifyEnabled
-                  ? Icons.notifications_active_rounded
-                  : Icons.notifications_outlined,
-              color: _sand400,
-            ),
-            activeTrackColor: _sand400,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
+              secondary: Icon(
+                _notifyEnabled
+                    ? Icons.notifications_active_rounded
+                    : Icons.notifications_outlined,
+                color: _sand400,
+              ),
+              activeTrackColor: _sand400,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
             ),
           ),
         ),
@@ -924,20 +933,24 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
               runSpacing: 8,
               children: ReminderLeadTime.values.map((lead) {
                 final isSelected = _leadTime == lead;
-                return ChoiceChip(
-                  label: Text(_leadLabel(lead, l)),
+                return SandSemantics(
+                  identifier: RemindersSemanticsIds.leadTime(lead.name),
                   selected: isSelected,
-                  onSelected: (_) => setState(() => _leadTime = lead),
-                  selectedColor: _sand400,
-                  backgroundColor: Colors.white,
-                  labelStyle: TextStyle(
-                    color: isSelected ? Colors.white : _sand600,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 13,
-                  ),
-                  side: BorderSide(color: isSelected ? _sand400 : _sand200),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+                  child: ChoiceChip(
+                    label: Text(_leadLabel(lead, l)),
+                    selected: isSelected,
+                    onSelected: (_) => setState(() => _leadTime = lead),
+                    selectedColor: _sand400,
+                    backgroundColor: Colors.white,
+                    labelStyle: TextStyle(
+                      color: isSelected ? Colors.white : _sand600,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 13,
+                    ),
+                    side: BorderSide(color: isSelected ? _sand400 : _sand200),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
                   ),
                 );
               }).toList(),
@@ -980,7 +993,7 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
               final isSelected = _repeatRule == option.$1;
               return Expanded(
                 child: SandTappable(
-                  identifier: 'reminder-editor-repeat-${option.$1}',
+                  identifier: RemindersSemanticsIds.repeatOption(option.$1),
                   selected: isSelected,
                   onTap: () => setState(() => _repeatRule = option.$1),
                   borderRadius: BorderRadius.circular(16),
@@ -1026,7 +1039,7 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
       child: SafeArea(
         top: false,
         child: SandPrimaryButton(
-          identifier: 'reminder-editor-save',
+          identifier: RemindersSemanticsIds.editorSave,
           label: _isEditing
               ? l.createReminderSaveButtonEdit
               : l.createReminderSaveButton,

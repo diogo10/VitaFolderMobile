@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:house_mira_core/router/app_routes.dart';
+import 'package:house_mira_core/semantics/semantics_identifiers.dart';
 import 'package:house_mira_core/widgets/sand/sand_header.dart';
 import 'package:house_mira_core/widgets/sand/sand_primary_button.dart';
 import 'package:house_mira_core/widgets/sand/sand_text_field.dart';
@@ -13,6 +14,7 @@ import 'package:house_mira_people/presentation/cubit/family_settings_state.dart'
 import 'package:house_mira_people/presentation/widgets/family_member_settings_tile.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
 import 'package:house_mira_core/theme/sand_palette.dart';
+import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
 
 class FamilySettingsScreen extends StatefulWidget {
   const FamilySettingsScreen({super.key, this.onFamilyLeft});
@@ -98,11 +100,15 @@ class _FamilySettingsScreenState extends State<FamilySettingsScreen> {
                             style: const TextStyle(color: SandPalette.sand500),
                           ),
                           const SizedBox(height: 16),
-                          TextButton(
-                            onPressed: () => context
-                                .read<FamilySettingsCubit>()
-                                .loadSettings(),
-                            child: Text(l.ok),
+                          SandSemantics(
+                            identifier: PeopleSemanticsIds.settingsRetry,
+                            button: true,
+                            child: TextButton(
+                              onPressed: () => context
+                                  .read<FamilySettingsCubit>()
+                                  .loadSettings(),
+                              child: Text(l.ok),
+                            ),
                           ),
                         ],
                       ),
@@ -224,6 +230,7 @@ class _FamilySettingsScreenState extends State<FamilySettingsScreen> {
                     child: SafeArea(
                       top: false,
                       child: SandPrimaryButton(
+                        identifier: PeopleSemanticsIds.settingsSave,
                         label: isLoading ? l.savedButton : l.saveButton,
                         icon: Icons.check_rounded,
                         isLoading: isLoading,
@@ -283,17 +290,29 @@ class _FamilySettingsScreenState extends State<FamilySettingsScreen> {
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             ),
             actions: [
-              TextButton(
-                onPressed: () => Navigator.of(dialogContext).pop(),
-                child: Text(l.cancel),
+              SandSemantics(
+                identifier: PeopleSemanticsIds.settingsMemberRemoveCancel(
+                  memberId,
+                ),
+                button: true,
+                child: TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                  child: Text(l.cancel),
+                ),
               ),
-              TextButton(
-                onPressed: () {
-                  Navigator.of(dialogContext).pop();
-                  cubit.queueMemberRemoval(memberId);
-                },
-                style: TextButton.styleFrom(foregroundColor: Colors.red),
-                child: Text(l.removeMemberConfirmButton),
+              SandSemantics(
+                identifier: PeopleSemanticsIds.settingsMemberRemoveConfirm(
+                  memberId,
+                ),
+                button: true,
+                child: TextButton(
+                  onPressed: () {
+                    Navigator.of(dialogContext).pop();
+                    cubit.queueMemberRemoval(memberId);
+                  },
+                  style: TextButton.styleFrom(foregroundColor: Colors.red),
+                  child: Text(l.removeMemberConfirmButton),
+                ),
               ),
             ],
           ),
@@ -326,17 +345,25 @@ class _FamilySettingsScreenState extends State<FamilySettingsScreen> {
             style: TextStyle(fontSize: 13, color: Colors.grey[700]),
           ),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: Text(l.cancel),
+            SandSemantics(
+              identifier: PeopleSemanticsIds.settingsDeleteCancel,
+              button: true,
+              child: TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: Text(l.cancel),
+              ),
             ),
-            TextButton(
-              onPressed: () async {
-                Navigator.of(dialogContext).pop();
-                await cubit.deleteFamily();
-              },
-              style: TextButton.styleFrom(foregroundColor: Colors.red),
-              child: Text(l.deleteFamilyButton),
+            SandSemantics(
+              identifier: PeopleSemanticsIds.settingsDeleteConfirm,
+              button: true,
+              child: TextButton(
+                onPressed: () async {
+                  Navigator.of(dialogContext).pop();
+                  await cubit.deleteFamily();
+                },
+                style: TextButton.styleFrom(foregroundColor: Colors.red),
+                child: Text(l.deleteFamilyButton),
+              ),
             ),
           ],
         ),
@@ -368,17 +395,25 @@ class _FamilySettingsScreenState extends State<FamilySettingsScreen> {
             style: TextStyle(fontSize: 13, color: Colors.grey[700]),
           ),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: Text(l.cancel),
+            SandSemantics(
+              identifier: PeopleSemanticsIds.settingsLeaveCancel,
+              button: true,
+              child: TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: Text(l.cancel),
+              ),
             ),
-            TextButton(
-              onPressed: () async {
-                Navigator.of(dialogContext).pop();
-                await cubit.leaveFamily();
-              },
-              style: TextButton.styleFrom(foregroundColor: Colors.red),
-              child: Text(l.leaveFamilyButton),
+            SandSemantics(
+              identifier: PeopleSemanticsIds.settingsLeaveConfirm,
+              button: true,
+              child: TextButton(
+                onPressed: () async {
+                  Navigator.of(dialogContext).pop();
+                  await cubit.leaveFamily();
+                },
+                style: TextButton.styleFrom(foregroundColor: Colors.red),
+                child: Text(l.leaveFamilyButton),
+              ),
             ),
           ],
         ),
@@ -446,6 +481,7 @@ class _FamilyNameSectionState extends State<_FamilyNameSection> {
           prefixIcon: Icons.edit_rounded,
           textCapitalization: TextCapitalization.words,
           enabled: widget.enabled,
+          identifier: PeopleSemanticsIds.settingsNameField,
         ),
       ],
     );
@@ -527,6 +563,7 @@ class _ManageMembersSection extends StatelessWidget {
       return Padding(
         padding: EdgeInsets.only(bottom: index < members.length - 1 ? 8 : 0),
         child: FamilyMemberSettingsTile(
+          identifier: PeopleSemanticsIds.settingsMemberRemove(person.id!),
           person: person,
           currentUserId: currentUserId,
           familyName: familyName,
@@ -599,23 +636,27 @@ class _DangerZoneSection extends StatelessWidget {
               const SizedBox(height: 14),
               SizedBox(
                 width: double.infinity,
-                child: OutlinedButton(
-                  onPressed: isDeleting ? null : onDeletePressed,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.red,
-                    side: const BorderSide(color: Color(0xFFFAD1D1)),
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                child: SandSemantics(
+                  identifier: PeopleSemanticsIds.settingsDeleteFamily,
+                  button: true,
+                  child: OutlinedButton(
+                    onPressed: isDeleting ? null : onDeletePressed,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.red,
+                      side: const BorderSide(color: Color(0xFFFAD1D1)),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      backgroundColor: Colors.white,
                     ),
-                    backgroundColor: Colors.white,
-                  ),
-                  child: Text(
-                    l.deleteFamilyButton,
-                    style: const TextStyle(
-                      fontFamily: 'Outfit',
-                      fontWeight: FontWeight.w600,
-                      fontSize: 10,
+                    child: Text(
+                      l.deleteFamilyButton,
+                      style: const TextStyle(
+                        fontFamily: 'Outfit',
+                        fontWeight: FontWeight.w600,
+                        fontSize: 10,
+                      ),
                     ),
                   ),
                 ),
@@ -675,23 +716,27 @@ class _LeaveFamilySection extends StatelessWidget {
               const SizedBox(height: 14),
               SizedBox(
                 width: double.infinity,
-                child: OutlinedButton(
-                  onPressed: isLeaving ? null : onLeavePressed,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.red,
-                    side: const BorderSide(color: Color(0xFFFAD1D1)),
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                child: SandSemantics(
+                  identifier: PeopleSemanticsIds.settingsLeaveFamily,
+                  button: true,
+                  child: OutlinedButton(
+                    onPressed: isLeaving ? null : onLeavePressed,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.red,
+                      side: const BorderSide(color: Color(0xFFFAD1D1)),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      backgroundColor: Colors.white,
                     ),
-                    backgroundColor: Colors.white,
-                  ),
-                  child: Text(
-                    l.leaveFamilyButton,
-                    style: const TextStyle(
-                      fontFamily: 'Outfit',
-                      fontWeight: FontWeight.w600,
-                      fontSize: 10,
+                    child: Text(
+                      l.leaveFamilyButton,
+                      style: const TextStyle(
+                        fontFamily: 'Outfit',
+                        fontWeight: FontWeight.w600,
+                        fontSize: 10,
+                      ),
                     ),
                   ),
                 ),

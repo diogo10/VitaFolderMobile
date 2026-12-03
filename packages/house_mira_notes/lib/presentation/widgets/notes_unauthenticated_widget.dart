@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
+import 'package:house_mira_core/semantics/semantics_identifiers.dart';
 import 'package:house_mira_core/theme/sand_palette.dart';
+import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
 
 /// Signed-out state per
 /// `designs/html/01-FamilyAdmin - Notes for Unlogged User.html`:
@@ -45,9 +47,8 @@ class NotesUnauthenticatedWidget extends StatelessWidget {
                         borderRadius: BorderRadius.circular(18),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(
-                              0xFFD97706,
-                            ).withValues(alpha: 0.14),
+                            color: const Color(0xFFD97706)
+                                .withValues(alpha: 0.14),
                             blurRadius: 20,
                             offset: const Offset(0, 6),
                           ),
@@ -86,9 +87,8 @@ class NotesUnauthenticatedWidget extends StatelessWidget {
                         borderRadius: BorderRadius.circular(18),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(
-                              0xFF60A5FA,
-                            ).withValues(alpha: 0.20),
+                            color: const Color(0xFF60A5FA)
+                                .withValues(alpha: 0.20),
                             blurRadius: 20,
                             offset: const Offset(0, 6),
                           ),
@@ -168,21 +168,25 @@ class NotesUnauthenticatedWidget extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             height: 56,
-            child: FilledButton(
-              onPressed: onSignIn,
-              style: FilledButton.styleFrom(
-                backgroundColor: SandPalette.sand500,
-                foregroundColor: SandPalette.sand50,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(28),
+            child: SandSemantics(
+              identifier: NotesSemanticsIds.unauthenticatedSignIn,
+              button: true,
+              child: FilledButton(
+                onPressed: onSignIn,
+                style: FilledButton.styleFrom(
+                  backgroundColor: SandPalette.sand500,
+                  foregroundColor: SandPalette.sand50,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(28),
+                  ),
                 ),
-              ),
-              child: Text(
-                l.notesSignInToStart,
-                style: const TextStyle(
-                  fontFamily: 'Outfit',
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
+                child: Text(
+                  l.notesSignInToStart,
+                  style: const TextStyle(
+                    fontFamily: 'Outfit',
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),
@@ -191,22 +195,26 @@ class NotesUnauthenticatedWidget extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             height: 50,
-            child: OutlinedButton(
-              onPressed: onJoinFamily,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: SandPalette.sand600,
-                backgroundColor: Colors.white,
-                side: const BorderSide(color: SandPalette.sand200),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(25),
+            child: SandSemantics(
+              identifier: NotesSemanticsIds.unauthenticatedJoinFamily,
+              button: true,
+              child: OutlinedButton(
+                onPressed: onJoinFamily,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: SandPalette.sand600,
+                  backgroundColor: Colors.white,
+                  side: const BorderSide(color: SandPalette.sand200),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(25),
+                  ),
                 ),
-              ),
-              child: Text(
-                l.notesJoinFamily,
-                style: const TextStyle(
-                  fontFamily: 'Outfit',
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
+                child: Text(
+                  l.notesJoinFamily,
+                  style: const TextStyle(
+                    fontFamily: 'Outfit',
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),
@@ -217,15 +225,19 @@ class NotesUnauthenticatedWidget extends StatelessWidget {
             style: const TextStyle(fontSize: 12, color: SandPalette.sand300),
           ),
           const SizedBox(height: 8),
-          TextButton(
-            onPressed: onCreateAccount,
-            child: Text(
-              l.notesCreateAccount,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: SandPalette.sand500,
-                decoration: TextDecoration.underline,
+          SandSemantics(
+            identifier: NotesSemanticsIds.unauthenticatedCreateAccount,
+            button: true,
+            child: TextButton(
+              onPressed: onCreateAccount,
+              child: Text(
+                l.notesCreateAccount,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: SandPalette.sand500,
+                  decoration: TextDecoration.underline,
+                ),
               ),
             ),
           ),

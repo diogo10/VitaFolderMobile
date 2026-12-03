@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:house_mira_core/auth/auth_service.dart';
+import 'package:house_mira_core/semantics/semantics_identifiers.dart';
+import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
 import 'package:house_mira_reminders/navigation/create_reminder_route.dart';
 import 'package:house_mira_reminders/domain/entities/reminder_type.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
@@ -152,22 +154,28 @@ class _ReminderSuggestionCard extends StatelessWidget {
                 color: buttonColor.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: TextButton(
-                onPressed: onPressed,
-                style: TextButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 12,
-                  ),
-                  foregroundColor: buttonColor,
-                  minimumSize: Size.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              child: SandSemantics(
+                identifier: RemindersSemanticsIds.suggestionAdd(
+                  reminderType.name,
                 ),
-                child: Text(
-                  buttonLabel,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
+                button: true,
+                child: TextButton(
+                  onPressed: onPressed,
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 12,
+                    ),
+                    foregroundColor: buttonColor,
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  child: Text(
+                    buttonLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                  ),
                 ),
               ),
             ),

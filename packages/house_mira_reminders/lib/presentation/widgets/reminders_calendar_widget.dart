@@ -3,7 +3,9 @@ import 'package:house_mira_reminders/domain/entities/reminder_entity.dart';
 import 'package:house_mira_reminders/domain/utils/reminder_date_utils.dart';
 import 'package:house_mira_reminders/presentation/widgets/reminder_widget.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
+import 'package:house_mira_core/semantics/semantics_identifiers.dart';
 import 'package:house_mira_core/theme/sand_palette.dart';
+import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
 import 'package:intl/intl.dart';
 
 class RemindersCalendarWidget extends StatefulWidget {
@@ -17,6 +19,7 @@ class RemindersCalendarWidget extends StatefulWidget {
 
 class _RemindersCalendarWidgetState extends State<RemindersCalendarWidget> {
   static final DateFormat _dateFormat = DateFormat('dd/MM/yyyy');
+  static final DateFormat _identifierDateFormat = DateFormat('yyyy-MM-dd');
   static final DateFormat _monthFormat = DateFormat('MMMM yyyy');
   static final DateFormat _dayDetailFormat = DateFormat('EEEE, MMMM d');
 
@@ -70,7 +73,7 @@ class _RemindersCalendarWidgetState extends State<RemindersCalendarWidget> {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      identifier: 'reminders-calendar',
+      identifier: RemindersSemanticsIds.calendar,
       container: true,
       child: SingleChildScrollView(
         child: Column(
@@ -122,15 +125,19 @@ class _RemindersCalendarWidgetState extends State<RemindersCalendarWidget> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        IconButton(
-          onPressed: () => _changeMonth(-1),
-          tooltip: MaterialLocalizations.of(context).previousMonthTooltip,
-          icon: const Icon(Icons.chevron_left_rounded, size: 24),
-          color: SandPalette.sand400,
-          hoverColor: SandPalette.sand600.withValues(alpha: 0.1),
-          splashRadius: 20,
-          padding: EdgeInsets.zero,
-          constraints: const BoxConstraints(),
+        SandSemantics(
+          identifier: RemindersSemanticsIds.calendarPreviousMonth,
+          button: true,
+          child: IconButton(
+            onPressed: () => _changeMonth(-1),
+            tooltip: MaterialLocalizations.of(context).previousMonthTooltip,
+            icon: const Icon(Icons.chevron_left_rounded, size: 24),
+            color: SandPalette.sand400,
+            hoverColor: SandPalette.sand600.withValues(alpha: 0.1),
+            splashRadius: 20,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(),
+          ),
         ),
         Flexible(
           child: Text(
@@ -142,15 +149,19 @@ class _RemindersCalendarWidgetState extends State<RemindersCalendarWidget> {
             ),
           ),
         ),
-        IconButton(
-          onPressed: () => _changeMonth(1),
-          tooltip: MaterialLocalizations.of(context).nextMonthTooltip,
-          icon: const Icon(Icons.chevron_right_rounded, size: 24),
-          color: SandPalette.sand400,
-          hoverColor: SandPalette.sand600.withValues(alpha: 0.1),
-          splashRadius: 20,
-          padding: EdgeInsets.zero,
-          constraints: const BoxConstraints(),
+        SandSemantics(
+          identifier: RemindersSemanticsIds.calendarNextMonth,
+          button: true,
+          child: IconButton(
+            onPressed: () => _changeMonth(1),
+            tooltip: MaterialLocalizations.of(context).nextMonthTooltip,
+            icon: const Icon(Icons.chevron_right_rounded, size: 24),
+            color: SandPalette.sand400,
+            hoverColor: SandPalette.sand600.withValues(alpha: 0.1),
+            splashRadius: 20,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(),
+          ),
         ),
       ],
     );
@@ -231,6 +242,9 @@ class _RemindersCalendarWidgetState extends State<RemindersCalendarWidget> {
         const isCurrentMonth = true;
 
         return _DayCell(
+          identifier: RemindersSemanticsIds.calendarDay(
+            _identifierDateFormat.format(date),
+          ),
           day: day,
           isToday: isToday,
           isSelected: isSelected,
@@ -312,6 +326,7 @@ class _RemindersCalendarWidgetState extends State<RemindersCalendarWidget> {
 
 class _DayCell extends StatelessWidget {
   const _DayCell({
+    required this.identifier,
     required this.day,
     required this.isToday,
     required this.isSelected,
@@ -319,6 +334,7 @@ class _DayCell extends StatelessWidget {
     required this.isCurrentMonth,
     required this.onTap,
   });
+  final String identifier;
   final int day;
   final bool isToday;
   final bool isSelected;
@@ -350,59 +366,64 @@ class _DayCell extends StatelessWidget {
         ? FontWeight.w800
         : FontWeight.w500;
 
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(borderRadius),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        curve: Curves.easeOut,
-        decoration: BoxDecoration(
-          color: backgroundColor,
-          borderRadius: BorderRadius.circular(borderRadius),
-          border: isToday && !isSelected
-              ? Border.all(color: SandPalette.sand500, width: 1.5)
-              : null,
-        ),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Center(
-              child: Text(
-                '$day',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: textColor,
-                  fontWeight: fontWeight,
-                  fontSize: 14,
-                ),
-              ),
-            ),
-            if (hasReminders && !isSelected)
-              Positioned(
-                top: 6,
-                right: 6,
-                child: Container(
-                  width: 4,
-                  height: 4,
-                  decoration: const BoxDecoration(
-                    color: SandPalette.sand300,
-                    shape: BoxShape.circle,
+    return SandSemantics(
+      identifier: identifier,
+      button: true,
+      selected: isSelected,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(borderRadius),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          curve: Curves.easeOut,
+          decoration: BoxDecoration(
+            color: backgroundColor,
+            borderRadius: BorderRadius.circular(borderRadius),
+            border: isToday && !isSelected
+                ? Border.all(color: SandPalette.sand500, width: 1.5)
+                : null,
+          ),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Center(
+                child: Text(
+                  '$day',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: textColor,
+                    fontWeight: fontWeight,
+                    fontSize: 14,
                   ),
                 ),
               ),
-            if (hasReminders && isSelected)
-              Positioned(
-                top: 6,
-                right: 6,
-                child: Container(
-                  width: 4,
-                  height: 4,
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
+              if (hasReminders && !isSelected)
+                Positioned(
+                  top: 6,
+                  right: 6,
+                  child: Container(
+                    width: 4,
+                    height: 4,
+                    decoration: const BoxDecoration(
+                      color: SandPalette.sand300,
+                      shape: BoxShape.circle,
+                    ),
                   ),
                 ),
-              ),
-          ],
+              if (hasReminders && isSelected)
+                Positioned(
+                  top: 6,
+                  right: 6,
+                  child: Container(
+                    width: 4,
+                    height: 4,
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );

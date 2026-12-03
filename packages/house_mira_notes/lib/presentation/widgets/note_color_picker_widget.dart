@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:house_mira_core/semantics/semantics_identifiers.dart';
+import 'package:house_mira_core/theme/sand_palette.dart';
+import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
 import 'package:house_mira_notes/domain/entities/note_color.dart';
 import 'package:house_mira_notes/presentation/utils/note_color_palette.dart';
-import 'package:house_mira_core/theme/sand_palette.dart';
 
 /// Color swatch picker per `designs/html/01-FamilyAdmin - Notes (Create).html`:
 /// exactly the 5 allowlisted swatches as large rounded tiles; the selected
@@ -45,28 +47,33 @@ class _Swatch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final borderWidth = selected ? 2.0 : 1.0;
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 64,
-        height: 64,
-        decoration: BoxDecoration(
-          color: noteColorPalette[name] ?? SandPalette.sand200,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(
-            color: selected
-                ? SandPalette.sand500
-                : noteColorTilePalette[name] ?? SandPalette.sand200,
-            width: borderWidth,
+    return SandSemantics(
+      identifier: NotesSemanticsIds.color(name),
+      button: true,
+      selected: selected,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 64,
+          height: 64,
+          decoration: BoxDecoration(
+            color: noteColorPalette[name] ?? SandPalette.sand200,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: selected
+                  ? SandPalette.sand500
+                  : noteColorTilePalette[name] ?? SandPalette.sand200,
+              width: borderWidth,
+            ),
+            boxShadow: selected
+                ? [
+                    BoxShadow(
+                      color: SandPalette.sand500.withValues(alpha: 0.18),
+                      spreadRadius: 2,
+                    ),
+                  ]
+                : null,
           ),
-          boxShadow: selected
-              ? [
-                  BoxShadow(
-                    color: SandPalette.sand500.withValues(alpha: 0.18),
-                    spreadRadius: 2,
-                  ),
-                ]
-              : null,
         ),
       ),
     );

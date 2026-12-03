@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:house_mira_core/semantics/semantics_identifiers.dart';
 import 'package:house_mira_core/widgets/sand/sand_primary_button.dart';
+import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
 import 'package:house_mira_paywall/presentation/cubit/paywall_cubit.dart';
 import 'package:house_mira_paywall/presentation/cubit/paywall_state.dart';
 import 'package:house_mira_paywall/presentation/widgets/paywall_feature_card_widget.dart';
@@ -69,15 +71,17 @@ class _PaywallScreenState extends State<PaywallScreen> {
                         children: [
                           Text(
                             l.paywallLoadFailed,
-                            style: const TextStyle(
-                              color: SandPalette.sand500,
-                            ),
+                            style: const TextStyle(color: SandPalette.sand500),
                           ),
                           const SizedBox(height: 16),
-                          TextButton(
-                            onPressed: () =>
-                                context.read<PaywallCubit>().loadPaywall(),
-                            child: Text(l.paywallRetry),
+                          SandSemantics(
+                            identifier: PaywallSemanticsIds.retry,
+                            button: true,
+                            child: TextButton(
+                              onPressed: () =>
+                                  context.read<PaywallCubit>().loadPaywall(),
+                              child: Text(l.paywallRetry),
+                            ),
                           ),
                         ],
                       ),
@@ -116,9 +120,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                           ),
                           decoration: BoxDecoration(
                             color: const Color(0xFFFFFBEB),
-                            border: Border.all(
-                              color: const Color(0xFFFEF3C7),
-                            ),
+                            border: Border.all(color: const Color(0xFFFEF3C7)),
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: Row(
@@ -198,6 +200,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                         }),
                         const SizedBox(height: 24),
                         SandPrimaryButton(
+                          identifier: PaywallSemanticsIds.trialCta,
                           label: l.paywallCtaTrial,
                           icon: Icons.bolt_rounded,
                           isLoading: loaded.isActing,
@@ -217,18 +220,22 @@ class _PaywallScreenState extends State<PaywallScreen> {
                           ),
                         ),
                         const SizedBox(height: 20),
-                        TextButton(
-                          onPressed: loaded.isActing
-                              ? null
-                              : () => unawaited(cubit.restorePurchases()),
-                          child: Text(
-                            l.paywallRestore,
-                            style: const TextStyle(
-                              fontFamily: 'Outfit',
-                              fontWeight: FontWeight.w600,
-                              color: SandPalette.sand300,
-                              fontSize: 12,
-                              letterSpacing: 1.2,
+                        SandSemantics(
+                          identifier: PaywallSemanticsIds.restore,
+                          button: true,
+                          child: TextButton(
+                            onPressed: loaded.isActing
+                                ? null
+                                : () => unawaited(cubit.restorePurchases()),
+                            child: Text(
+                              l.paywallRestore,
+                              style: const TextStyle(
+                                fontFamily: 'Outfit',
+                                fontWeight: FontWeight.w600,
+                                color: SandPalette.sand300,
+                                fontSize: 12,
+                                letterSpacing: 1.2,
+                              ),
                             ),
                           ),
                         ),
@@ -256,30 +263,34 @@ class _TopBar extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
       child: Row(
         children: [
-          Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: () => context.pop(),
-              borderRadius: BorderRadius.circular(999),
-              child: Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.white,
-                  border: Border.all(color: SandPalette.sand100),
-                  boxShadow: [
-                    BoxShadow(
-                      color: SandPalette.sand500.withValues(alpha: 0.08),
-                      blurRadius: 10,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: const Icon(
-                  Icons.close_rounded,
-                  color: SandPalette.sand400,
-                  size: 20,
+          SandSemantics(
+            identifier: PaywallSemanticsIds.close,
+            button: true,
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () => context.pop(),
+                borderRadius: BorderRadius.circular(999),
+                child: Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white,
+                    border: Border.all(color: SandPalette.sand100),
+                    boxShadow: [
+                      BoxShadow(
+                        color: SandPalette.sand500.withValues(alpha: 0.08),
+                        blurRadius: 10,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: const Icon(
+                    Icons.close_rounded,
+                    color: SandPalette.sand400,
+                    size: 20,
+                  ),
                 ),
               ),
             ),

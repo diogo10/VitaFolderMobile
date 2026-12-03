@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
+import 'package:house_mira_core/semantics/semantics_identifiers.dart';
 import 'package:house_mira_core/theme/sand_palette.dart';
+import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
 
 /// Empty-list state per `designs/html/01-FamilyAdmin - Notes (Empty).html`:
 /// white illustration tile with a document + amber add badge, copy,
@@ -84,14 +86,11 @@ class NotesEmptyWidget extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: const Color(0xFFFFFBEB),
                       borderRadius: BorderRadius.circular(18),
-                      border: Border.all(
-                        color: const Color(0xFFFEF3C7),
-                      ),
+                      border: Border.all(color: const Color(0xFFFEF3C7)),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(
-                            0xFFD97706,
-                          ).withValues(alpha: 0.18),
+                          color: const Color(0xFFD97706)
+                              .withValues(alpha: 0.18),
                           blurRadius: 18,
                           offset: const Offset(0, 6),
                         ),
@@ -143,30 +142,34 @@ class NotesEmptyWidget extends StatelessWidget {
               // Scale the pill down instead of overflowing the row.
               child: FittedBox(
                 fit: BoxFit.scaleDown,
-                child: FilledButton(
-                  onPressed: onCreate,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: SandPalette.sand500,
-                    foregroundColor: SandPalette.sand50,
-                    padding: const EdgeInsets.symmetric(horizontal: 32),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        l.notesEmptyCreateButton,
-                        style: const TextStyle(
-                          fontFamily: 'Outfit',
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                        ),
+                child: SandSemantics(
+                  identifier: NotesSemanticsIds.emptyCreate,
+                  button: true,
+                  child: FilledButton(
+                    onPressed: onCreate,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: SandPalette.sand500,
+                      foregroundColor: SandPalette.sand50,
+                      padding: const EdgeInsets.symmetric(horizontal: 32),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
                       ),
-                      const SizedBox(width: 8),
-                      const Icon(Icons.arrow_forward_rounded, size: 18),
-                    ],
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          l.notesEmptyCreateButton,
+                          style: const TextStyle(
+                            fontFamily: 'Outfit',
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        const Icon(Icons.arrow_forward_rounded, size: 18),
+                      ],
+                    ),
                   ),
                 ),
               ),

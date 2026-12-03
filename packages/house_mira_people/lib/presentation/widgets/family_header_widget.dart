@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:house_mira_core/router/app_routes.dart';
+import 'package:house_mira_core/semantics/semantics_identifiers.dart';
+import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
 
 class FamilyHeaderWidget extends StatelessWidget {
@@ -31,14 +33,18 @@ class FamilyHeaderWidget extends StatelessWidget {
           Stack(
             clipBehavior: Clip.none,
             children: [
-              IconButton.filled(
-                tooltip: l.peopleWidgetsFamilyHeaderNotificationsTooltip,
-                onPressed: () => context.go(AppRoutes.reminders),
-                style: IconButton.styleFrom(
-                  backgroundColor: _cream,
-                  foregroundColor: _brown,
+              SandSemantics(
+                identifier: PeopleSemanticsIds.headerNotifications,
+                button: true,
+                child: IconButton.filled(
+                  tooltip: l.peopleWidgetsFamilyHeaderNotificationsTooltip,
+                  onPressed: () => context.go(AppRoutes.reminders),
+                  style: IconButton.styleFrom(
+                    backgroundColor: _cream,
+                    foregroundColor: _brown,
+                  ),
+                  icon: const Icon(Icons.notifications_rounded, size: 20),
                 ),
-                icon: const Icon(Icons.notifications_rounded, size: 20),
               ),
               const Positioned(
                 right: 8,
@@ -57,6 +63,7 @@ class FamilyHeaderWidget extends StatelessWidget {
         ],
         if (showProfileIcon)
           Semantics(
+            identifier: PeopleSemanticsIds.headerProfile,
             button: true,
             label: l.peopleWidgetsFamilyHeaderProfileSemantics,
             child: InkWell(

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:house_mira_reminders/domain/entities/reminder_type.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
+import 'package:house_mira_core/semantics/semantics_identifiers.dart';
 import 'package:house_mira_core/theme/sand_palette.dart';
 import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
 import 'package:house_mira_core/widgets/sand/sand_tappable.dart';
@@ -175,7 +176,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
               child: SizedBox(
                 width: double.infinity,
                 child: SandSemantics(
-                  identifier: 'reminders-filter-apply',
+                  identifier: RemindersSemanticsIds.filterApply,
                   button: true,
                   child: ElevatedButton(
                     onPressed: () => widget.onApply(_selectedTypes),
@@ -241,7 +242,7 @@ class _FilterCheckboxTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SandTappable(
-      identifier: 'reminders-filter-option-${option.type.name}',
+      identifier: RemindersSemanticsIds.filterOption(option.type.name),
       selected: isSelected,
       onTap: () => onChanged(!isSelected),
       borderRadius: BorderRadius.circular(20),

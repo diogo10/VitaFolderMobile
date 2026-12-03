@@ -4,11 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:house_mira_core/auth/auth_service.dart';
 import 'package:house_mira_core/local_storage/local_storage_datasource.dart';
+import 'package:house_mira_core/semantics/semantics_identifiers.dart';
 import 'package:house_mira_people/presentation/cubit/people_cubit.dart';
 import 'package:house_mira_people/presentation/cubit/people_state.dart';
 import 'package:house_mira_people/presentation/widgets/people_empty_widget.dart';
 import 'package:house_mira_people/presentation/widgets/people_loaded_widget.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
+import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
 
 class PeopleView extends StatefulWidget {
   const PeopleView({
@@ -59,31 +61,44 @@ class _PeopleViewState extends State<PeopleView> {
         context: context,
         builder: (dialogContext) => AlertDialog(
           title: Text(AppLocalizations.of(context)!.peopleViewCreateFamily),
-          content: TextField(
-            controller: _familyNameController,
-            decoration: InputDecoration(
-              hintText: AppLocalizations.of(context)!.peopleViewFamilyNameHint,
+          content: Semantics(
+            identifier: PeopleSemanticsIds.createFamilyField,
+            textField: true,
+            child: TextField(
+              controller: _familyNameController,
+              decoration: InputDecoration(
+                hintText: AppLocalizations.of(context)!
+                    .peopleViewFamilyNameHint,
+              ),
             ),
           ),
           actions: [
-            TextButton(
-              onPressed: () {
-                _familyNameController.clear();
-                Navigator.of(dialogContext).pop();
-              },
-              child: Text(AppLocalizations.of(context)!.cancel),
-            ),
-            TextButton(
-              onPressed: () async {
-                final name = _familyNameController.text.trim();
-                if (name.isNotEmpty) {
-                  final navigator = Navigator.of(dialogContext);
-                  await context.read<PeopleCubit>().createFamily(name: name);
+            SandSemantics(
+              identifier: PeopleSemanticsIds.createFamilyCancel,
+              button: true,
+              child: TextButton(
+                onPressed: () {
                   _familyNameController.clear();
-                  navigator.pop();
-                }
-              },
-              child: Text(AppLocalizations.of(context)!.ok),
+                  Navigator.of(dialogContext).pop();
+                },
+                child: Text(AppLocalizations.of(context)!.cancel),
+              ),
+            ),
+            SandSemantics(
+              identifier: PeopleSemanticsIds.createFamilyConfirm,
+              button: true,
+              child: TextButton(
+                onPressed: () async {
+                  final name = _familyNameController.text.trim();
+                  if (name.isNotEmpty) {
+                    final navigator = Navigator.of(dialogContext);
+                    await context.read<PeopleCubit>().createFamily(name: name);
+                    _familyNameController.clear();
+                    navigator.pop();
+                  }
+                },
+                child: Text(AppLocalizations.of(context)!.ok),
+              ),
             ),
           ],
         ),
@@ -123,10 +138,14 @@ class _PeopleViewState extends State<PeopleView> {
       builder: (context, state) {
         if (state is PeopleError) {
           return Center(
-            child: FilledButton.icon(
-              onPressed: context.read<PeopleCubit>().getPeople,
-              icon: const Icon(Icons.refresh_rounded),
-              label: Text(AppLocalizations.of(context)!.peopleViewTryAgain),
+            child: SandSemantics(
+              identifier: PeopleSemanticsIds.retry,
+              button: true,
+              child: FilledButton.icon(
+                onPressed: context.read<PeopleCubit>().getPeople,
+                icon: const Icon(Icons.refresh_rounded),
+                label: Text(AppLocalizations.of(context)!.peopleViewTryAgain),
+              ),
             ),
           );
         }

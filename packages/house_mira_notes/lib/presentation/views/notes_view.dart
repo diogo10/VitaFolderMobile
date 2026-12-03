@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:house_mira_core/router/app_routes.dart';
+import 'package:house_mira_core/semantics/semantics_identifiers.dart';
 import 'package:house_mira_core/subscriptions/usage_limits.dart';
 import 'package:house_mira_notes/domain/entities/note_entity.dart';
 import 'package:house_mira_notes/presentation/cubit/notes_cubit.dart';
@@ -124,7 +125,7 @@ class _NotesViewState extends State<NotesView> {
         content: Text(l.notesDeleteDialogMessage),
         actions: [
           SandSemantics(
-            identifier: 'note-delete-cancel',
+            identifier: NotesSemanticsIds.deleteCancel,
             button: true,
             child: TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -132,7 +133,7 @@ class _NotesViewState extends State<NotesView> {
             ),
           ),
           SandSemantics(
-            identifier: 'note-delete-confirm',
+            identifier: NotesSemanticsIds.deleteConfirm,
             button: true,
             child: TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
@@ -153,7 +154,7 @@ class _NotesViewState extends State<NotesView> {
     return Scaffold(
       backgroundColor: SandPalette.sand50,
       floatingActionButton: SandSemantics(
-        identifier: 'notes-add-button',
+        identifier: NotesSemanticsIds.addButton,
         button: true,
         child: FloatingActionButton(
           onPressed: _handleAdd,
@@ -222,20 +223,24 @@ class _NotesViewState extends State<NotesView> {
                 ),
               ),
               const SizedBox(height: 16),
-              OutlinedButton(
-                onPressed: cubit.loadNotes,
-                child: Text(l.remindersErrorRetry),
+              SandSemantics(
+                identifier: NotesSemanticsIds.retry,
+                button: true,
+                child: OutlinedButton(
+                  onPressed: cubit.loadNotes,
+                  child: Text(l.remindersErrorRetry),
+                ),
               ),
             ],
           ),
         ),
       ),
       NotesLoaded(:final notes) => Semantics(
-        identifier: 'notes-loaded',
+        identifier: NotesSemanticsIds.loaded,
         child: _loadedBody(context, notes),
       ),
       NotesLimitReached(:final notes) => Semantics(
-        identifier: 'notes-loaded',
+        identifier: NotesSemanticsIds.loaded,
         child: _loadedBody(context, notes, showLimitBanner: true),
       ),
     };
@@ -267,13 +272,17 @@ class _NotesViewState extends State<NotesView> {
             ),
           ),
           const SizedBox(width: 12),
-          FilledButton(
-            onPressed: () => context.push(AppRoutes.paywall),
-            style: FilledButton.styleFrom(
-              backgroundColor: SandPalette.sand500,
-              foregroundColor: Colors.white,
+          SandSemantics(
+            identifier: NotesSemanticsIds.limitUpgrade,
+            button: true,
+            child: FilledButton(
+              onPressed: () => context.push(AppRoutes.paywall),
+              style: FilledButton.styleFrom(
+                backgroundColor: SandPalette.sand500,
+                foregroundColor: Colors.white,
+              ),
+              child: Text(l.limitReachedUpgrade),
             ),
-            child: Text(l.limitReachedUpgrade),
           ),
         ],
       ),
@@ -435,13 +444,13 @@ class _NoteMenuSheet extends StatelessWidget {
             ),
             const SizedBox(height: 24),
             _MenuItem(
-              identifier: 'note-menu-edit',
+              identifier: NotesSemanticsIds.menuEdit,
               icon: Icons.edit_rounded,
               label: l.notesEditTitle,
               onTap: onEdit,
             ),
             _MenuItem(
-              identifier: 'note-menu-remove',
+              identifier: NotesSemanticsIds.menuRemove,
               icon: Icons.delete_rounded,
               label: l.notesDeleteDialogConfirm,
               isDestructive: true,

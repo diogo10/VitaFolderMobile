@@ -7,7 +7,9 @@ import 'package:house_mira_reminders/navigation/create_reminder_route.dart';
 import 'package:house_mira_reminders/presentation/cubit/reminders_cubit.dart';
 import 'package:house_mira_reminders/presentation/widgets/reminders_suggestions_cards_widget.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
+import 'package:house_mira_core/semantics/semantics_identifiers.dart';
 import 'package:house_mira_core/theme/theme_extensions.dart';
+import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
 
 class RemindersEmptyWidget extends StatelessWidget {
   const RemindersEmptyWidget({super.key, this.isLoading = false});
@@ -100,19 +102,23 @@ class RemindersEmptyWidget extends StatelessWidget {
                       const SizedBox(height: 24),
                       SizedBox(
                         width: double.infinity,
-                        child: ElevatedButton.icon(
-                          onPressed: () =>
-                              _handleCreateReminderPressed(context),
-                          icon: const Icon(Icons.add_rounded, size: 18),
-                          label: Text(l.remindersEmptyCreateButton),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: primaryColor,
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(18),
+                        child: SandSemantics(
+                          identifier: RemindersSemanticsIds.emptyCreate,
+                          button: true,
+                          child: ElevatedButton.icon(
+                            onPressed: () =>
+                                _handleCreateReminderPressed(context),
+                            icon: const Icon(Icons.add_rounded, size: 18),
+                            label: Text(l.remindersEmptyCreateButton),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: primaryColor,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(18),
+                              ),
+                              elevation: 0,
                             ),
-                            elevation: 0,
                           ),
                         ),
                       ),

@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:house_mira_core/auth/auth_service.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
+import 'package:house_mira_core/semantics/semantics_identifiers.dart';
 import 'package:house_mira_core/subscriptions/subscription_service.dart';
 import 'package:house_mira_people/domain/repository/people_repository.dart';
 import 'package:house_mira_reminders/application/is_at_reminder_limit_usecase.dart';
@@ -20,6 +21,8 @@ import 'package:house_mira_reminders/presentation/cubit/create_reminder_cubit.da
 import 'package:house_mira_reminders/presentation/cubit/reminders_cubit.dart';
 import 'package:house_mira_reminders/presentation/screens/create_reminder_screen.dart';
 import 'package:house_mira_reminders/presentation/widgets/reminders_calendar_widget.dart';
+import 'package:house_mira_reminders/presentation/widgets/reminders_empty_widget.dart';
+import 'package:house_mira_reminders/presentation/widgets/reminders_error_widget.dart';
 import 'package:house_mira_reminders/presentation/widgets/reminders_header_widget.dart';
 import 'package:house_mira_reminders/presentation/widgets/reminders_loaded_widget.dart';
 import 'package:mocktail/mocktail.dart';
@@ -150,9 +153,9 @@ void main() {
       );
 
       for (final identifier in [
-        'reminders-add-button',
-        'reminders-view-toggle',
-        'reminders-filter-button',
+        RemindersSemanticsIds.addButton,
+        RemindersSemanticsIds.viewToggle,
+        RemindersSemanticsIds.filterButton,
       ]) {
         expect(
           find.bySemanticsIdentifier(identifier),
@@ -169,7 +172,54 @@ void main() {
         pumpApp(const RemindersCalendarWidget(reminders: [])),
       );
 
-      expect(find.bySemanticsIdentifier('reminders-calendar'), findsOneWidget);
+      expect(
+        find.bySemanticsIdentifier(RemindersSemanticsIds.calendar),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsIdentifier(RemindersSemanticsIds.calendarPreviousMonth),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsIdentifier(RemindersSemanticsIds.calendarNextMonth),
+        findsOneWidget,
+      );
+    });
+  });
+
+  testWidgets('empty state exposes create and suggestion actions', (
+    tester,
+  ) async {
+    await withSemantics(tester, () async {
+      await tester.pumpWidget(
+        pumpApp(
+          const SingleChildScrollView(child: RemindersEmptyWidget()),
+        ),
+      );
+
+      for (final identifier in [
+        RemindersSemanticsIds.emptyCreate,
+        RemindersSemanticsIds.suggestionAdd('chores'),
+        RemindersSemanticsIds.suggestionAdd('appointment'),
+        RemindersSemanticsIds.suggestionAdd('birthday'),
+      ]) {
+        expect(
+          find.bySemanticsIdentifier(identifier),
+          findsOneWidget,
+          reason: identifier,
+        );
+      }
+    });
+  });
+
+  testWidgets('error state exposes retry', (tester) async {
+    await withSemantics(tester, () async {
+      await tester.pumpWidget(pumpApp(RemindersErrorWidget(onRetry: () {})));
+
+      expect(
+        find.bySemanticsIdentifier(RemindersSemanticsIds.errorRetry),
+        findsOneWidget,
+      );
     });
   });
 
@@ -201,16 +251,20 @@ void main() {
       await tester.pumpAndSettle();
 
       for (final identifier in [
-        'reminder-editor-title',
-        'reminder-editor-body',
-        'reminder-editor-date',
-        'reminder-editor-time',
-        'reminder-editor-repeat-never',
-        'reminder-editor-repeat-daily',
-        'reminder-editor-repeat-weekly',
-        'reminder-editor-repeat-monthly',
-        'reminder-editor-repeat-yearly',
-        'reminder-editor-save',
+        RemindersSemanticsIds.editorTitle,
+        RemindersSemanticsIds.editorBody,
+        RemindersSemanticsIds.type('chores'),
+        RemindersSemanticsIds.type('appointment'),
+        RemindersSemanticsIds.editorDate,
+        RemindersSemanticsIds.editorTime,
+        RemindersSemanticsIds.editorNotify,
+        RemindersSemanticsIds.editorBack,
+        RemindersSemanticsIds.repeatOption('never'),
+        RemindersSemanticsIds.repeatOption('daily'),
+        RemindersSemanticsIds.repeatOption('weekly'),
+        RemindersSemanticsIds.repeatOption('monthly'),
+        RemindersSemanticsIds.repeatOption('yearly'),
+        RemindersSemanticsIds.editorSave,
       ]) {
         expect(
           find.bySemanticsIdentifier(identifier),
@@ -250,24 +304,34 @@ void main() {
         ),
       );
 
-      expect(find.bySemanticsIdentifier('reminder-card-1'), findsOneWidget);
-
-      await tester.tap(find.bySemanticsIdentifier('reminder-card-1'));
-      await tester.pumpAndSettle();
-      expect(find.bySemanticsIdentifier('reminder-menu-edit'), findsOneWidget);
       expect(
-        find.bySemanticsIdentifier('reminder-menu-remove'),
+        find.bySemanticsIdentifier(RemindersSemanticsIds.card('1')),
         findsOneWidget,
       );
 
-      await tester.tap(find.bySemanticsIdentifier('reminder-menu-remove'));
+      await tester.tap(
+        find.bySemanticsIdentifier(RemindersSemanticsIds.card('1')),
+      );
       await tester.pumpAndSettle();
       expect(
-        find.bySemanticsIdentifier('reminder-delete-cancel'),
+        find.bySemanticsIdentifier(RemindersSemanticsIds.menuEdit),
         findsOneWidget,
       );
       expect(
-        find.bySemanticsIdentifier('reminder-delete-confirm'),
+        find.bySemanticsIdentifier(RemindersSemanticsIds.menuRemove),
+        findsOneWidget,
+      );
+
+      await tester.tap(
+        find.bySemanticsIdentifier(RemindersSemanticsIds.menuRemove),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.bySemanticsIdentifier(RemindersSemanticsIds.deleteCancel),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsIdentifier(RemindersSemanticsIds.deleteConfirm),
         findsOneWidget,
       );
     });

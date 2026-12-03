@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
+import 'package:house_mira_core/semantics/semantics_identifiers.dart';
+import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
 
 class PendingInviteCardWidget extends StatelessWidget {
-
   const PendingInviteCardWidget({
-    required this.email, required this.sentAtLabel, super.key,
+    required this.email,
+    required this.sentAtLabel,
+    super.key,
     this.onResendPressed,
   });
   final String email;
@@ -54,27 +57,30 @@ class PendingInviteCardWidget extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   l.peopleWidgetsPendingInviteSent(email, sentAtLabel),
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodySmall?.copyWith(color: orange, fontSize: 11),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: orange, fontSize: 11),
                 ),
               ],
             ),
           ),
-          TextButton(
-            onPressed: onResendPressed,
-            style: TextButton.styleFrom(
-              foregroundColor: orange,
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-              minimumSize: const Size(0, 40),
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
-            child: Text(
-              l.peopleWidgetsPendingInviteResendButton,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                fontSize: 11,
-                fontWeight: FontWeight.w800,
-                decoration: TextDecoration.underline,
+          SandSemantics(
+            identifier: PeopleSemanticsIds.pendingInviteResend,
+            button: true,
+            child: TextButton(
+              onPressed: onResendPressed,
+              style: TextButton.styleFrom(
+                foregroundColor: orange,
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+                minimumSize: const Size(0, 40),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: Text(
+                l.peopleWidgetsPendingInviteResendButton,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  decoration: TextDecoration.underline,
+                ),
               ),
             ),
           ),

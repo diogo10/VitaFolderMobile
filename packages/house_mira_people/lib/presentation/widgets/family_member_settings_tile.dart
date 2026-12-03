@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:house_mira_core/semantics/semantics_identifiers.dart';
+import 'package:house_mira_core/theme/sand_palette.dart';
+import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
 import 'package:house_mira_people/domain/entities/person_entity.dart';
 import 'package:house_mira_people/presentation/widgets/family_member_card_widget.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
-import 'package:house_mira_core/theme/sand_palette.dart';
 
 class FamilyMemberSettingsTile extends StatelessWidget {
   const FamilyMemberSettingsTile({
@@ -10,12 +12,14 @@ class FamilyMemberSettingsTile extends StatelessWidget {
     required this.currentUserId,
     required this.familyName,
     super.key,
+    this.identifier,
     this.onRemove,
     this.isRemoving = false,
   });
   final PersonEntity person;
   final String currentUserId;
   final String familyName;
+  final String? identifier;
   final VoidCallback? onRemove;
   final bool isRemoving;
 
@@ -124,22 +128,28 @@ class FamilyMemberSettingsTile extends StatelessWidget {
             ),
             // Remove button (admin-only: hidden when onRemove is null)
             if (!isCurrentUser && onRemove != null)
-              Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: isRemoving ? null : onRemove,
-                  borderRadius: BorderRadius.circular(12),
-                  child: Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFDF2F2),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(
-                      Icons.person_remove_rounded,
-                      color: Color(0xFFF47174),
-                      size: 16,
+              SandSemantics(
+                identifier:
+                    identifier ??
+                    PeopleSemanticsIds.memberRemove(person.id ?? ''),
+                button: true,
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: isRemoving ? null : onRemove,
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFDF2F2),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(
+                        Icons.person_remove_rounded,
+                        color: Color(0xFFF47174),
+                        size: 16,
+                      ),
                     ),
                   ),
                 ),

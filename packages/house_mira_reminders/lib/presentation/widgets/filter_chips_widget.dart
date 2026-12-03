@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:house_mira_reminders/domain/entities/reminder_type.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
+import 'package:house_mira_core/semantics/semantics_identifiers.dart';
 import 'package:house_mira_core/theme/sand_palette.dart';
 import 'package:house_mira_core/widgets/sand/sand_tappable.dart';
 
@@ -151,7 +152,9 @@ class _FilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final identifier = 'reminders-filter-chip-${data.type?.name ?? 'all'}';
+    final identifier = RemindersSemanticsIds.filterChip(
+      data.type?.name ?? 'all',
+    );
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       curve: Curves.easeInOut,

@@ -3,6 +3,7 @@ import 'package:house_mira_people/presentation/widgets/family_header_widget.dart
 import 'package:house_mira_reminders/domain/entities/reminder_type.dart';
 import 'package:house_mira_reminders/presentation/cubit/reminders_view_mode.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
+import 'package:house_mira_core/semantics/semantics_identifiers.dart';
 import 'package:house_mira_core/theme/sand_palette.dart';
 import 'package:house_mira_core/theme/theme_extensions.dart';
 import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
@@ -80,7 +81,7 @@ class _RemindersHeaderWidgetState extends State<RemindersHeaderWidget> {
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: SandSemantics(
-                        identifier: 'reminders-view-toggle',
+                        identifier: RemindersSemanticsIds.viewToggle,
                         button: true,
                         child: IconButton(
                           onPressed: widget.onCalendarPressed,
@@ -103,7 +104,7 @@ class _RemindersHeaderWidgetState extends State<RemindersHeaderWidget> {
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: SandSemantics(
-                        identifier: 'reminders-add-button',
+                        identifier: RemindersSemanticsIds.addButton,
                         button: true,
                         child: IconButton(
                           onPressed: widget.onAddPressed,
@@ -120,7 +121,7 @@ class _RemindersHeaderWidgetState extends State<RemindersHeaderWidget> {
                       child: Stack(
                         children: [
                           SandSemantics(
-                            identifier: 'reminders-filter-button',
+                            identifier: RemindersSemanticsIds.filterButton,
                             button: true,
                             child: IconButton(
                               onPressed: widget.onFilterPressed,

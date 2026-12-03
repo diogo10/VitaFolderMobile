@@ -8,6 +8,7 @@ import 'package:house_mira_reminders/domain/entities/reminder_type.dart';
 import 'package:house_mira_reminders/domain/utils/reminder_date_utils.dart';
 import 'package:house_mira_reminders/presentation/cubit/reminders_cubit.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
+import 'package:house_mira_core/semantics/semantics_identifiers.dart';
 import 'package:house_mira_core/theme/sand_palette.dart';
 import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
 import 'package:house_mira_core/widgets/sand/sand_tappable.dart';
@@ -49,7 +50,7 @@ class _ReminderWidgetState extends State<ReminderWidget> {
       surfaceTintColor: Colors.transparent,
       margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 6),
       child: SandSemantics(
-        identifier: 'reminder-card-${reminder.id}',
+        identifier: RemindersSemanticsIds.card(reminder.id),
         button: true,
         child: InkWell(
           borderRadius: BorderRadius.circular(24),
@@ -134,7 +135,7 @@ class _ReminderWidgetState extends State<ReminderWidget> {
                     noDateLabel: l.remindersLoadedSectionNoDate,
                     hasDueDate: hasDueDate,
                     typeColors: typeColors,
-                    menuIdentifier: 'reminder-menu-${reminder.id}',
+                    menuIdentifier: RemindersSemanticsIds.menu(reminder.id),
                     onMenuPressed: () => _showMenu(context),
                   ),
                 ],
@@ -180,7 +181,7 @@ class _ReminderWidgetState extends State<ReminderWidget> {
         content: Text(l.reminderDeleteDialogMessage(reminder.title)),
         actions: [
           SandSemantics(
-            identifier: 'reminder-delete-cancel',
+            identifier: RemindersSemanticsIds.deleteCancel,
             button: true,
             child: TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -188,7 +189,7 @@ class _ReminderWidgetState extends State<ReminderWidget> {
             ),
           ),
           SandSemantics(
-            identifier: 'reminder-delete-confirm',
+            identifier: RemindersSemanticsIds.deleteConfirm,
             button: true,
             child: TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
@@ -582,13 +583,13 @@ class _ReminderMenuSheet extends StatelessWidget {
             ),
             const SizedBox(height: 24),
             _MenuItem(
-              identifier: 'reminder-menu-edit',
+              identifier: RemindersSemanticsIds.menuEdit,
               icon: Icons.edit_rounded,
               label: l.createReminderTitleEdit,
               onTap: onEdit,
             ),
             _MenuItem(
-              identifier: 'reminder-menu-remove',
+              identifier: RemindersSemanticsIds.menuRemove,
               icon: Icons.delete_rounded,
               label: l.reminderDeleteDialogConfirm,
               isDestructive: true,
