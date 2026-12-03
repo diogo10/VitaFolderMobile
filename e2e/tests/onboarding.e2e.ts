@@ -1,5 +1,10 @@
 import { test } from '@e2e-dev/mobile';
 import { expect } from 'e2e';
+import {
+  COLD_START,
+  HOME_TAB,
+  launchFresh,
+} from '../support/session.ts';
 
 /**
  * Onboarding: the first screen of a fresh install and the only pre-auth flow.
@@ -7,25 +12,15 @@ import { expect } from 'e2e';
  * The completion flag lives in shared_preferences (`onboarding_completed`, see
  * OnboardingLocalDatasource), so every test starts from a device with no app
  * data — that is what makes "first launch" real rather than assumed.
+ *
+ * `COLD_START`, `HOME_TAB` and `launchFresh` are shared with the auth suites:
+ * the shell's bottom bar is the post-onboarding anchor, and Flutter exposes
+ * each tab as a single node named `Home\nTab 1 of 5`, so the role match is the
+ * same in both places.
  */
 test.beforeEach(async ({ app }) => {
-  await app.clearState();
-  await app.open();
+  await launchFresh(app);
 });
-
-/**
- * Cold start goes splash -> session recovery -> landing route, all over the
- * network (Supabase, Remote Config), so the first assertion gets headroom.
- */
-const COLD_START = 20_000;
-
-/**
- * The shell's bottom bar is the post-onboarding anchor: the home tab's content
- * needs a backend, the onboarding gate does not. Flutter exposes each tab as a
- * single node named `Home\nTab 1 of 5`, so match the role and the leading word
- * instead of an exact text.
- */
-const HOME_TAB = /^Home/;
 
 test('first launch shows slide 1 with skip and a next CTA', { tags: ['onboarding'] }, async ({ screen }) => {
   await expect(screen.getByTestId('onboarding-slide-1')).toBeVisible({ timeout: COLD_START });

@@ -33,6 +33,7 @@ class _FakeAuthService extends AuthService {
       );
 
   int deleteCalls = 0;
+  int signOutCalls = 0;
 
   @override
   Future<void> deleteAccount() async {
@@ -40,7 +41,9 @@ class _FakeAuthService extends AuthService {
   }
 
   @override
-  Future<void> signOut() async {}
+  Future<void> signOut() async {
+    signOutCalls++;
+  }
 }
 
 class _FakePeopleRepository implements PeopleRepository {
@@ -320,6 +323,38 @@ void main() {
 
       expect(router.state.uri.path, AppRoutes.privacy);
       expect(find.text('privacy-stub'), findsOneWidget);
+    });
+  });
+
+  group('AccountSettingsWidget sign out', () {
+    testWidgets('exposes the e2e identifier and calls signOut', (tester) async {
+      final handle = tester.ensureSemantics();
+      try {
+        final auth = _FakeAuthService();
+        await pumpSettings(tester, buildCubit(auth));
+
+        // The device e2e suite locates this row by identifier
+        // (support/session.ts signOut), so dropping it would fail on an
+        // emulator only.
+        final signOut = find.bySemanticsIdentifier('account-sign-out');
+        expect(signOut, findsOneWidget);
+        expect(
+          tester
+              .getSemantics(signOut)
+              .getSemanticsData()
+              .flagsCollection
+              .isButton,
+          isTrue,
+        );
+
+        await tester.ensureVisible(signOut);
+        await tester.tap(signOut);
+        await tester.pump();
+
+        expect(auth.signOutCalls, 1);
+      } finally {
+        handle.dispose();
+      }
     });
   });
 }

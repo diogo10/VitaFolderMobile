@@ -16,6 +16,8 @@ ci-android.sh        two-device CI run: pre-checks, install, doctor, run
 performance.ts       budget parsing, medians, evaluation, report rendering
 performance-reporter.ts  publishes .e2e/performance.md + summary rows
 seed-workers.mjs     provisions worker-indexed accounts + families (CI, idempotent)
+support/session.ts   onboarding + sign-in/sign-out bootstrap shared by suites
+support/data.ts      run-prefixed note/reminder/family fixtures + admin cleanup
 tests/*.e2e.ts       one file per feature; locators only, no agent/AI steps
 unit/*.test.ts       Node tests for the non-device plumbing (run pre-emulator)
 ```
@@ -31,6 +33,7 @@ Locators come from `Semantics(identifier:)` in the app, not from visible copy:
 | `account-sign-in-button` | `AccountNoAccountAuthWidget` (`SandPrimaryButton`) |
 | `account-login-error` | `AccountView`, on the failed sign-in snackbar |
 | `account-loaded` | `AccountLoadedWidget`, the signed-in anchor |
+| `account-sign-out` | `AccountSettingsWidget`, the sign-out row |
 | `notes-add-button` | `NotesView`, the add FAB |
 | `notes-loaded` | `NotesView`, the loaded (empty or populated) list |
 | `note-card-<id>` | `NoteCardWidget`, one merged tappable node per card |
@@ -54,7 +57,9 @@ Locators come from `Semantics(identifier:)` in the app, not from visible copy:
 The onboarding ids and the three login-form ids are pinned by
 `test/features/onboarding/onboarding_semantics_test.dart` and
 `packages/house_mira_account/test/presentation/views/account_login_semantics_test.dart`;
-the note ids are pinned by
+`account-sign-out` is pinned by
+`packages/house_mira_account/test/presentation/views/account_settings_widget_test.dart`.
+The note ids are pinned by
 `packages/house_mira_notes/test/presentation/notes_semantics_test.dart` and the
 reminder ids by
 `packages/house_mira_reminders/test/presentation/reminders_semantics_test.dart`.
@@ -177,16 +182,21 @@ test completes onboarding, taps the `Account` tab and waits for
 | Invalid email | `not-an-email` | `account-login-error` appears, form stays, `account-loaded` absent |
 | Invalid password | valid email + wrong password | same error and form assertions |
 | Valid login | `worker-<n>` account | `account-loaded` appears, sign-in form gone |
+| Sign out | valid login, then the `account-sign-out` row | the signed-out form returns, `account-loaded` gone |
 
-The signed-out account tab opens on the marketing header, which fills the
-emulator's 320x640 viewport, so the email/password form starts below the fold
-and is absent from the accessibility tree until the page scrolls. The suite
-therefore calls `screen.scrollUntilVisible(screen.getByTestId('account-sign-in-button'))`
+The onboarding and form bootstrap (`openLoginForm`, `fillLogin`, `signIn`,
+`signOut`) lives in [`support/session.ts`](support/session.ts) and is shared
+with the notes and reminders suites, so a locator or timeout change happens in
+one place. The signed-out account tab opens on the marketing header, which fills
+the emulator's 320x640 viewport, so the email/password form starts below the
+fold and is absent from the accessibility tree until the page scrolls. The
+helper therefore calls `screen.scrollUntilVisible(screen.getByTestId('account-sign-in-button'))`
 before filling the form — targeting the button, the form's last control, so the
 fields above it are on screen too — and scrolls each field and the button back
 into view after dismissing the keyboard. This is why the login tests need the
 full cold-start budget: the first scroll waits for `AccountCubit` to finish
-resolving the profile and render the signed-out form.
+resolving the profile and render the signed-out form. The sign-out row sits at
+the bottom of the settings list, so `signOut` scrolls it into view too.
 
 The valid accounts are declared in `e2e.config.ts` as `credentials.worker-1`,
 `credentials.worker-2`, … (one per seeded worker). The test fills
@@ -277,10 +287,11 @@ starts from whatever notes the family already has:
 | Edit | card → Edit → change the title → Save | the new title is visible, the old one gone |
 | Delete | card → Remove → confirm | the card is gone from the list |
 
-Every note the suite creates is titled `E2E note <run> <label>`. Each test
-deletes its own note at the end, and `beforeEach` sweeps leftovers from a
-failed attempt (matching the `E2E note` prefix) before the test starts, so the
-free-tier cap of 3 notes is not consumed by abandoned rows.
+Every note the suite creates is titled `e2e-<runId>-<label>` (see
+[Shared fixtures](#shared-fixtures)). Each test deletes its own note at the end,
+`beforeEach` sweeps this run's leftovers before the test starts and `afterEach`
+deletes every run-prefixed note through the admin API, so the free-tier cap of
+3 notes is not consumed by abandoned rows even when an assertion fails.
 
 ### Write gate
 
@@ -337,9 +348,10 @@ the Reminders tab. Each test signs in fresh, opens the tab and sweeps any
 | Filter chips | two types → Chores chip → All chip | only the Chores card remains, then both return |
 | Persistence | create → `app.restart()` → reopen the tab | the card is still there without re-creating it |
 
-Every reminder is titled `E2E reminder <run> <label>`, deleted at the end of
-its test, and any leftover from a failed attempt is removed in `beforeEach`, so
-the free cap of 10 reminders is not consumed by abandoned rows.
+Every reminder is titled `e2e-<runId>-<label>`, deleted at the end of its test,
+and any leftover from a failed attempt is removed in `beforeEach`; `afterEach`
+also deletes this run's reminders through the admin API, so the free cap of 10
+reminders is not consumed by abandoned rows.
 
 The editor's date/time fields never open a platform picker in an `E2E_MODE`
 build: tapping them applies **today + 2 days** and **09:00** relative to the
@@ -353,6 +365,57 @@ account and `E2E_ALLOW_WRITES=1`. Run it locally with:
 ```bash
 E2E_LOGIN_EMAIL='e2e@example.test' E2E_LOGIN_PASSWORD='…' E2E_ALLOW_WRITES=1 \
   npx e2e run --target android tests/reminders.e2e.ts
+```
+
+## Shared fixtures
+
+Two support modules hold what used to be copied into every suite:
+
+| Module | Exports |
+| --- | --- |
+| [`support/session.ts`](support/session.ts) | `COLD_START`, `HOME_TAB`, `ACCOUNT_TAB`, `launchFresh`, `completeOnboarding`, `openLoginForm`, `fillLogin`, `signIn`, `signOut`, `hasLoginCredentials` |
+| [`support/data.ts`](support/data.ts) | `RUN_PREFIX`, `scopedName`, `createFamily`, `createNote`, `createReminder` (admin seeds), `cleanupRunData`, `openNotes`, `openReminders`, `noteCard`, `reminderCard`, `createNoteInApp`, `createReminderInApp`, `removeNote`, `removeReminder`, `sweepRunLeftovers` |
+
+`session.ts` is the cold-start -> onboarding -> login bootstrap every functional
+test needs. `signOut` targets the `account-sign-out` row, which is scrolled into
+view because the settings list is long.
+
+`data.ts` owns the write suites' data contract:
+
+- every row it creates — through the UI (`createNoteInApp`,
+  `createReminderInApp`) or the admin API (`createFamily`, `createNote`,
+  `createReminder`) — is named `e2e-<runId>-<label>`. The run id is generated
+  once per process, so two workers or two runs never collide, and leftovers are
+  identifiable;
+- `beforeEach` calls `sweepRunLeftovers` to remove this run's cards left by a
+  failed attempt (the UI path);
+- `afterEach` calls `cleanupRunData`, which deletes every row whose title or
+  name starts with this run's prefix through the Supabase admin API. The UI
+  deletes stay in the tests because they prove the delete path works; the admin
+  sweep is the safety net for a failed assertion.
+
+The admin sweep needs the dedicated e2e project, never prod:
+
+```bash
+SUPABASE_URL_E2E='https://<project>.supabase.co' \
+SUPABASE_SERVICE_ROLE_KEY_E2E='…' \
+E2E_LOGIN_EMAIL='e2e@example.test' E2E_LOGIN_PASSWORD='…' E2E_ALLOW_WRITES=1 \
+  npx e2e run --target android tests/notes.e2e.ts
+```
+
+Without those two variables the UI helpers still run and `cleanupRunData` logs
+one warning and does nothing, so a UI-only local loop works. With them, a failed
+delete throws: a leaked row is a real failure, not noise. The key is read only
+by the Node test process and is never part of the APK; the daily workflow scopes
+it to the seed step and the emulator step.
+
+The write suites use the pattern directly:
+
+```ts
+test.afterEach(async () => {
+  if (skipReason !== false) return;
+  await cleanupRunData();
+});
 ```
 
 ## Performance benchmark

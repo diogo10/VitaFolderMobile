@@ -7,6 +7,7 @@ import 'package:house_mira_account/presentation/cubit/account_cubit.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
 import 'package:house_mira_core/router/app_routes.dart';
 import 'package:house_mira_core/theme/theme_extensions.dart';
+import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
 
 class AccountSettingsWidget extends StatelessWidget {
   const AccountSettingsWidget({required this.familyCode, super.key});
@@ -84,6 +85,9 @@ class AccountSettingsWidget extends StatelessWidget {
                 title: l.accountSettingsSignOut,
                 subtitle: l.accountSettingsSignOutSubtitle,
                 accent: true,
+                // Post-login e2e anchor for the sign-out path; pinned by
+                // account_settings_widget_test.dart.
+                identifier: 'account-sign-out',
                 onTap: () async {
                   await context.read<AccountCubit>().signOut();
                 },
@@ -211,12 +215,14 @@ class _AccountSettingsItemData {
     required this.title,
     required this.subtitle,
     this.accent = false,
+    this.identifier,
     this.onTap,
   });
   final IconData icon;
   final String title;
   final String subtitle;
   final bool accent;
+  final String? identifier;
   final Future<void> Function()? onTap;
 }
 
@@ -239,51 +245,55 @@ class _AccountSettingsItem extends StatelessWidget {
 
     return Column(
       children: [
-        ListTile(
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 20,
-            vertical: 8,
-          ),
-          leading: Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: iconBackground,
-              borderRadius: BorderRadius.circular(16),
+        SandSemantics(
+          identifier: data.identifier,
+          button: true,
+          child: ListTile(
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 20,
+              vertical: 8,
             ),
-            child: Icon(data.icon, color: iconColor, size: 22),
-          ),
-          title: Text(
-            data.title,
-            style: context.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: titleColor,
+            leading: Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: iconBackground,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Icon(data.icon, color: iconColor, size: 22),
             ),
-          ),
-          subtitle: Text(
-            data.subtitle,
-            style: context.textTheme.bodySmall?.copyWith(
-              color: context.colorScheme.onSurface.withValues(alpha: 0.7),
+            title: Text(
+              data.title,
+              style: context.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: titleColor,
+              ),
             ),
+            subtitle: Text(
+              data.subtitle,
+              style: context.textTheme.bodySmall?.copyWith(
+                color: context.colorScheme.onSurface.withValues(alpha: 0.7),
+              ),
+            ),
+            trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 18),
+            onTap: data.onTap == null
+                ? null
+                : () {
+                    unawaited(() async {
+                      try {
+                        await data.onTap!();
+                      } on Object catch (error, stackTrace) {
+                        FlutterError.reportError(
+                          FlutterErrorDetails(
+                            exception: error,
+                            stack: stackTrace,
+                            library: 'AccountSettingsWidget',
+                          ),
+                        );
+                      }
+                    }());
+                  },
           ),
-          trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 18),
-          onTap: data.onTap == null
-              ? null
-              : () {
-                  unawaited(() async {
-                    try {
-                      await data.onTap!();
-                    } on Object catch (error, stackTrace) {
-                      FlutterError.reportError(
-                        FlutterErrorDetails(
-                          exception: error,
-                          stack: stackTrace,
-                          library: 'AccountSettingsWidget',
-                        ),
-                      );
-                    }
-                  }());
-                },
         ),
         if (!isLast) const Divider(height: 1),
       ],
