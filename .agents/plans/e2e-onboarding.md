@@ -14,7 +14,7 @@ Reference sample: [e2e-inc/e2e · examples/with-flutter](https://github.com/e2e-
 | Platform v1 | Android emulator first. iOS simulator job is phase 3, same suite, no test rewrite. |
 | Device source | GitHub-hosted (`reactivecircus/android-emulator-runner` on `ubuntu-latest`, KVM). Hosted-device provider (Limrun/BrowserStack) stays a drop-in swap via `mobile({ device: provider })` if flake cost outweighs the setup. |
 | Credentials | Reuse `SUPABASE_URL_PROD`/`SUPABASE_PUBLISHABLE_KEY_PROD`, aliased to `*_E2E` at job level. Onboarding is pre-auth and writes nothing, and no dedicated project exists yet. Any auth/write suite moves to its own project first. |
-| App changes | Allowed: `Semantics(identifier:)` locators + `--dart-define=E2E_MODE=true` (kills infinite hero animations and page-transition duration on e2e builds only). |
+| App changes | Allowed: `Semantics(identifier:)` locators + `--dart-define=E2E_MODE=true` (kills infinite hero animations, shortens page transitions, and takes a deterministic native-input path for date/time pickers and the notification permission prompt on e2e builds only). |
 | Test style | Locator-only. No `agent`/`AI_GATEWAY_API_KEY`, so zero model cost and a hard pass/fail signal. |
 
 ## 1. The final onboarding suite (what "done" means)
@@ -94,6 +94,13 @@ race the animation.
   `AnimationController` (release the ticker, exact same layout).
 - `_onSkip`/`_onNext`: `Duration.zero` instead of 400 ms in e2e mode.
 - Default stays `false`; `flutter test` and shipped builds are untouched.
+- The reminder editor takes a deterministic native-input path in e2e mode: the
+  due-date field applies *today + 2 days* and the due-time field applies 09:00
+  relative to the device clock instead of opening a platform picker, so the
+  reminder suite never drives native date/time UI.
+- The startup notification permission prompt is skipped in e2e mode and reports
+  granted; `e2e.config.ts` pre-grants the OS permission, so no dialog can steal
+  a tap. Persistence, routing, validation and auth stay on the shipped path.
 
 Both changes are covered by the existing gate: `fvm flutter analyze` + `fvm flutter test`
 (the onboarding widget tests in `test/features/onboarding/` already assert copy, dot width
@@ -337,15 +344,17 @@ inert in a release build anyway — `AppFlavor` is read only by two `kDebugMode`
    (`-prop persist.sys.language=en`) rather than localizing the suite.
 4. **System dialogs sit over the app.** The notification permission prompt
    appears on the first frame of a fresh install; `app.permissions`
-   pre-grants it. Any future runtime permission (camera, location) needs the
+   pre-grants it, and `E2E_MODE` skips the in-app request so it cannot block a
+   scripted flow. Any future runtime permission (camera, location) needs the
    same treatment, or tests fail on a dialog they never see in the report
    summary.
 5. **`E2E_MODE` is a behavior fork in prod code.** It is compile-time only, defaults off, and
-   only skips animation — keep it that way; never gate real logic (persistence, navigation,
-   routing) behind it, or the suite stops testing the shipped path. `tool/check_e2e_mode_usage.sh`
-   enforces an animation/transition allowlist on every PR, and the weekly
-   `e2e-production-mode.yml` job runs onboarding + login against a build without the flag as the
-   functional backstop.
+   only skips animation and OS-native input (date/time pickers, the notification permission
+   prompt) — keep it that way; never gate real logic (persistence, navigation, validation,
+   routing, auth) behind it, or the suite stops testing the shipped path.
+   `tool/check_e2e_mode_usage.sh` enforces an animation/native-input allowlist on every PR, and
+   the weekly `e2e-production-mode.yml` job runs onboarding + login against a build without the
+   flag as the functional backstop.
 6. **Onboarding copy is owned by `app_en.arb`.** Adding ids now avoids a churn bill when the
    copy changes; text-based locators would have made every copy edit a red nightly.
 7. **Confirmed later:** the swipe-between-slides test needs the supported gesture API. Not a

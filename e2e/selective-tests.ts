@@ -22,18 +22,29 @@ const AREAS: readonly {
   // onboarding change can break all of them.
   {
     prefix: 'packages/house_mira_onboarding/',
-    tags: ['onboarding', 'login', 'notes'],
+    tags: ['onboarding', 'login', 'notes', 'reminders'],
   },
-  // Notes signs in through the account tab too.
-  { prefix: 'packages/house_mira_account/', tags: ['login', 'notes'] },
+  // Notes and reminders sign in through the account tab too.
+  {
+    prefix: 'packages/house_mira_account/',
+    tags: ['login', 'notes', 'reminders'],
+  },
   { prefix: 'packages/house_mira_login/', tags: ['login'] },
-  // Login and notes both tap the Home tab anchor before switching tabs.
-  { prefix: 'packages/house_mira_home/', tags: ['login', 'notes'] },
+  // Login, notes and reminders all tap the Home tab anchor before switching.
+  {
+    prefix: 'packages/house_mira_home/',
+    tags: ['login', 'notes', 'reminders'],
+  },
   { prefix: 'packages/house_mira_notes/', tags: ['notes'] },
   { prefix: 'sqls/notes/', tags: ['notes'] },
   { prefix: 'specs/001-notes/', tags: ['notes'] },
-  // Notes and login both start from the family created by the people feature.
-  { prefix: 'packages/house_mira_people/', tags: ['login', 'notes'] },
+  { prefix: 'packages/house_mira_reminders/', tags: ['reminders'] },
+  { prefix: 'sqls/reminders/', tags: ['reminders'] },
+  // Notes, reminders and login all start from the family created by people.
+  {
+    prefix: 'packages/house_mira_people/',
+    tags: ['login', 'notes', 'reminders'],
+  },
 ];
 
 const KNOWN_TAGS: ReadonlySet<string> = new Set([

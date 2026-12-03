@@ -5,6 +5,7 @@ import 'package:house_mira_reminders/presentation/cubit/reminders_view_mode.dart
 import 'package:house_mira_core/generated/app_localizations.dart';
 import 'package:house_mira_core/theme/sand_palette.dart';
 import 'package:house_mira_core/theme/theme_extensions.dart';
+import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
 
 class RemindersHeaderWidget extends StatefulWidget {
   const RemindersHeaderWidget({
@@ -78,16 +79,20 @@ class _RemindersHeaderWidgetState extends State<RemindersHeaderWidget> {
                         color: background,
                         borderRadius: BorderRadius.circular(16),
                       ),
-                      child: IconButton(
-                        onPressed: widget.onCalendarPressed,
-                        tooltip: widget.viewMode == RemindersViewMode.calendar
-                            ? l.remindersCalendarViewList
-                            : l.remindersCalendarViewCalendar,
-                        icon: Icon(
-                          widget.viewMode == RemindersViewMode.calendar
-                              ? Icons.view_list_rounded
-                              : Icons.calendar_month_rounded,
-                          color: textColor,
+                      child: SandSemantics(
+                        identifier: 'reminders-view-toggle',
+                        button: true,
+                        child: IconButton(
+                          onPressed: widget.onCalendarPressed,
+                          tooltip: widget.viewMode == RemindersViewMode.calendar
+                              ? l.remindersCalendarViewList
+                              : l.remindersCalendarViewCalendar,
+                          icon: Icon(
+                            widget.viewMode == RemindersViewMode.calendar
+                                ? Icons.view_list_rounded
+                                : Icons.calendar_month_rounded,
+                            color: textColor,
+                          ),
                         ),
                       ),
                     ),
@@ -97,9 +102,13 @@ class _RemindersHeaderWidgetState extends State<RemindersHeaderWidget> {
                         color: background,
                         borderRadius: BorderRadius.circular(16),
                       ),
-                      child: IconButton(
-                        onPressed: widget.onAddPressed,
-                        icon: Icon(Icons.add, color: textColor),
+                      child: SandSemantics(
+                        identifier: 'reminders-add-button',
+                        button: true,
+                        child: IconButton(
+                          onPressed: widget.onAddPressed,
+                          icon: Icon(Icons.add, color: textColor),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -110,9 +119,13 @@ class _RemindersHeaderWidgetState extends State<RemindersHeaderWidget> {
                       ),
                       child: Stack(
                         children: [
-                          IconButton(
-                            onPressed: widget.onFilterPressed,
-                            icon: Icon(Icons.tune_rounded, color: textColor),
+                          SandSemantics(
+                            identifier: 'reminders-filter-button',
+                            button: true,
+                            child: IconButton(
+                              onPressed: widget.onFilterPressed,
+                              icon: Icon(Icons.tune_rounded, color: textColor),
+                            ),
                           ),
                           if (widget.hasActiveFilters)
                             Positioned(
