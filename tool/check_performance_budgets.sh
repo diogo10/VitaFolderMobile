@@ -5,8 +5,9 @@
 #   1. Every budget key the job reads exists and has the expected type, including
 #      the device_cold_start_ms_max / device_tab_switch_ms_max /
 #      device_performance_samples keys read by e2e/tests/performance.e2e.ts.
-#   2. The host-side startup constant in test/integration/critical_path_test.dart
-#      and integration_test/critical_path_test.dart matches test_host_startup_s.
+#   2. The host-side startup constant in the shared critical-path harness
+#      (test/support/critical_path_harness.dart) matches test_host_startup_s,
+#      and both entrypoints still delegate to that harness.
 #   3. Every APK under build/app/outputs/flutter-apk/ is under the matching
 #      budget (debug -> apk_debug_mb_max, profile/release -> apk_profile_mb_max).
 #   4. Writes a markdown report to stdout (CI redirects it to $GITHUB_STEP_SUMMARY).
@@ -82,17 +83,20 @@ say "| Device tab switch, median (\`e2e/tests/performance.e2e.ts\`) | ${device_t
 say "| Device benchmark samples per metric | ${device_samples} |"
 say ""
 
-# 1. Startup constant sync.
+# 1. Startup constant sync (the shared harness owns the constant; both
+#    entrypoints must delegate to it so there is a single source of truth).
+harness=test/support/critical_path_harness.dart
+if grep -q "startupBudget = Duration(seconds: $host_budget)" "$ROOT/$harness"; then
+  say "- ✅ \`$harness\` startupBudget matches ${host_budget}s"
+else
+  say "::error::\`$harness\` startupBudget drifts from budgets file (${host_budget}s)"
+  fail=1
+fi
 for f in test/integration/critical_path_test.dart integration_test/critical_path_test.dart; do
-  if [[ -f "$ROOT/$f" ]]; then
-    if grep -q "startupBudget = Duration(seconds: $host_budget)" "$ROOT/$f"; then
-      say "- ✅ \`$f\` startupBudget matches ${host_budget}s"
-    else
-      say "::error::\`$f\` startupBudget drifts from budgets file (${host_budget}s)"
-      fail=1
-    fi
+  if [[ -f "$ROOT/$f" ]] && grep -q "critical_path_harness.dart" "$ROOT/$f"; then
+    say "- ✅ \`$f\` delegates to the shared harness"
   else
-    say "::error::Missing critical-path test: $f"
+    say "::error::Missing critical-path entrypoint or shared harness import: $f"
     fail=1
   fi
 done

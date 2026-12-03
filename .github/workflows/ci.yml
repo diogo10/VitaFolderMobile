@@ -109,9 +109,10 @@ jobs:
         run: python3 tool/check_business_logic_coverage.py
 
       - name: Check startup/APK performance budgets
-        # Verifies the host startupBudget constants stay in sync with
-        # tool/performance_budgets.json. APK size is checked here when an
-        # APK exists, and always in the build-apk workflow with reporting.
+        # Verifies the shared critical-path harness startupBudget stays in
+        # sync with tool/performance_budgets.json and that both entrypoints
+        # delegate to it. APK size is checked here when an APK exists, and
+        # always in the build-apk workflow with reporting.
         run: bash tool/check_performance_budgets.sh >> "$GITHUB_STEP_SUMMARY"
   build-budgets:
     needs: [analyze-and-test]
