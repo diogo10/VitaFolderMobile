@@ -61,6 +61,8 @@ After a change, run in order and expect:
    (no cross-package data/ imports, core never imports features).
 5. `bash tool/check_e2e_mode_usage.sh` → `E2E_MODE references are limited to
    animation/transition timing and deterministic native input.`
+6. `python3 tool/check_e2e_page_objects.py` → `E2E locators are encapsulated
+   in page objects under e2e/pages/.` (run when touching `e2e/`).
 
 CI (`.github/workflows/ci.yml`) runs the same steps with bare flutter/dart
 because the runner pre-installs Flutter — locally always use the fvm
@@ -75,6 +77,8 @@ python3 tool/check_feature_boundaries.py
 python3 tool/check_business_logic_coverage.py
 bash tool/check_e2e_mode_usage.sh
 python3 -m unittest tool.test_check_e2e_mode_usage -v
+python3 tool/check_e2e_page_objects.py
+python3 -m unittest tool.test_check_e2e_page_objects -v
 ```
 
 The lint set is very_good_analysis with public_member_api_docs off —
@@ -159,7 +163,11 @@ Details: [testing](.agents/references/testing.md).
 Device e2e (e2e.com) lives in `e2e/` and is not part of `flutter test`: it
 drives an installed build on an emulator/simulator and runs nightly and on
 manual `workflow_dispatch` (always the full suite) in
-`.github/workflows/e2e-daily.yml`. Two emulators run `workers: 2`; each worker
+`.github/workflows/e2e-daily.yml`. The suite uses a Page Object model under
+`e2e/pages/`: raw locator calls (`getByTestId`, `getByRole`, `device.locator`,
+etc.) are allowed only there, and `python3 tool/check_e2e_page_objects.py`
+fails CI when a test or support module queries the screen directly. Two
+emulators run `workers: 2`; each worker
 signs in with its own seeded `worker-<n>` account and family so parallel suites
 never share rows. Locators are `Semantics(identifier:)`
 values pinned by `test/features/onboarding/onboarding_semantics_test.dart`

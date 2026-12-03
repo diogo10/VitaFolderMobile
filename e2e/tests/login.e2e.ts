@@ -1,14 +1,10 @@
-import { credentials, expect } from 'e2e';
 import { test } from '@e2e-dev/mobile';
 import {
-  COLD_START,
-  fillLogin,
-  hasLoginCredentials,
-  openLoginForm,
-  signIn,
-  signOut,
-} from '../support/session.ts';
-import { activeWorkerCredential } from '../worker-accounts.ts';
+  createPages,
+  seededWorkerAccount,
+  type Pages,
+} from '../pages/index.ts';
+import { hasLoginCredentials } from '../support/gates.ts';
 
 /**
  * Sign-in from the account tab (the app has no standalone login route: a
@@ -19,79 +15,71 @@ import { activeWorkerCredential } from '../worker-accounts.ts';
  * different accounts. The password is an opaque handle that the runner fills
  * and redacts. The identifier contract is pinned by
  * `packages/house_mira_account/test/presentation/views/account_login_semantics_test.dart`.
+ *
+ * The bootstrap, form fill, sign-out and seeded-worker fixture live in
+ * `pages/account_page.ts`; this suite only composes them.
  */
+let pages: Pages;
+
+test.beforeEach(async ({ app, device, screen }) => {
+  pages = createPages({ app, device, screen });
+});
+
 test(
   'invalid email shows the login error and stays on the form',
   { tags: ['login'] },
-  async ({ app, device, screen }) => {
-    await openLoginForm(app, screen);
+  async () => {
+    await pages.account.openAuthForm();
 
-    await fillLogin(device, screen, 'not-an-email', 'irrelevant-password');
+    await pages.account.fillLogin('not-an-email', 'irrelevant-password');
+    await pages.account.submit();
 
-    await expect(screen.getByTestId('account-login-error')).toBeVisible({
-      timeout: 15_000,
-    });
-    await expect(screen.getByTestId('account-sign-in-button')).toBeVisible();
-    await expect(screen.getByTestId('account-loaded')).toHaveCount(0);
+    await pages.account.expectLoginError();
   },
 );
 
 test(
   'valid email with a wrong password shows the login error',
   { tags: ['login'] },
-  async ({ app, device, screen }) => {
+  async () => {
     test.skip(
       !hasLoginCredentials(),
       'no worker login account is configured',
     );
 
-    await openLoginForm(app, screen);
+    await pages.account.openAuthForm();
 
-    const login = credentials.user(activeWorkerCredential());
-    await fillLogin(device, screen, login.username, 'WrongPassword123!');
+    const login = seededWorkerAccount();
+    await pages.account.fillLogin(login.username, 'WrongPassword123!');
+    await pages.account.submit();
 
-    await expect(screen.getByTestId('account-login-error')).toBeVisible({
-      timeout: 15_000,
-    });
-    await expect(screen.getByTestId('account-sign-in-button')).toBeVisible();
-    await expect(screen.getByTestId('account-loaded')).toHaveCount(0);
+    await pages.account.expectLoginError();
   },
 );
 
 test(
   'valid credentials sign in and load the account',
   { tags: ['login'] },
-  async ({ app, device, screen }) => {
+  async () => {
     test.skip(
       !hasLoginCredentials(),
       'no worker login account is configured',
     );
 
-    await signIn(app, device, screen);
-
-    // The signed-in tree is the success anchor; the form must be gone.
-    await expect(screen.getByTestId('account-loaded')).toBeVisible({
-      timeout: COLD_START,
-    });
-    await expect(screen.getByTestId('account-sign-in-button')).toHaveCount(0);
+    await pages.account.signInWithSeededWorker();
   },
 );
 
 test(
   'signing out returns to the signed-out form',
   { tags: ['login'] },
-  async ({ app, device, screen }) => {
+  async () => {
     test.skip(
       !hasLoginCredentials(),
       'no worker login account is configured',
     );
 
-    await signIn(app, device, screen);
-    await signOut(screen);
-
-    // signOut already asserts the form and the missing account tree; this
-    // keeps the intent of the test readable in the report.
-    await expect(screen.getByTestId('account-sign-in-button')).toBeVisible();
-    await expect(screen.getByTestId('account-loaded')).toHaveCount(0);
+    await pages.account.signInWithSeededWorker();
+    await pages.account.signOut();
   },
 );

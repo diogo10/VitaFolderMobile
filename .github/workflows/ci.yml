@@ -36,6 +36,15 @@ jobs:
       - name: Test the E2E_MODE usage check
         run: python3 -m unittest tool.test_check_e2e_mode_usage -v
 
+      - name: Enforce E2E page objects
+        # Raw locator calls (getByTestId, getByRole, device.locator, …) are
+        # only allowed under e2e/pages. Tests compose page objects and assert
+        # through their typed locators, so a semantics-id change is one edit.
+        run: python3 tool/check_e2e_page_objects.py
+
+      - name: Test the E2E page-object check
+        run: python3 -m unittest tool.test_check_e2e_page_objects -v
+
   analyze-and-test:
     needs: [check-no-hardcoded-secrets]
     runs-on: ubuntu-latest
