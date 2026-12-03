@@ -1,10 +1,17 @@
-"""Enforces 100% line coverage per file under lib/**/domain/,
-lib/**/application/, packages/*/lib/**/domain/, or
-packages/*/lib/**/application/ (Melos workspace).
+"""Enforces coverage for the workspace's business and data layers.
 
-Reads coverage/lcov.info (written by `flutter test --coverage`) and fails
-when any business-logic file drops below 100%. Extracted from the inline
-CI script so it can also run locally: `python3 tool/check_business_logic_coverage.py`.
+Domain and application layers must stay at 100% line coverage per file under
+lib/**/domain/, lib/**/application/, packages/*/lib/**/domain/, or
+packages/*/lib/**/application/. Data-layer files (lib/**/data/ and
+packages/*/lib/**/data/) are reported per file and must keep their aggregate
+line coverage at or above DATA_COVERAGE_BASELINE. The baseline is a ratchet:
+raise it when data coverage improves, never lower it to let a regression
+through.
+
+Reads coverage/lcov.info (written by `flutter test --coverage`) and fails when
+a domain/application file drops below 100% or the data aggregate drops below
+the baseline. Extracted from the inline CI script so it can also run locally:
+`python3 tool/check_business_logic_coverage.py`.
 
 Melos workspace: aggregates the root `coverage/lcov.info` plus every
 `packages/*/coverage/lcov.info` (each package resolves its own `lib/`
@@ -15,6 +22,11 @@ import sys
 
 LCOV_ROOT = 'coverage/lcov.info'
 LCOV_PACKAGES = 'packages/*/coverage/lcov.info'
+
+# Measured workspace data-layer coverage at introduction: 85.33% (378/443).
+# Keep a small margin so floating-point rounding never flakes CI, while any
+# real regression in a data repository or model still fails the gate.
+DATA_COVERAGE_BASELINE = 85.0
 
 
 def parse_lcov(path, namespace):
@@ -62,6 +74,27 @@ def is_business_logic(path):
     return '/domain/' in path or '/application/' in path
 
 
+def is_data_layer(path):
+    # Repositories and models talking to Supabase/first-party stores.
+    return '/data/' in path
+
+
+def percentage(hit, found):
+    return 100.0 * hit / found if found else 100.0
+
+
+def report_layer(files):
+    """Print one line per file and return (hit, found)."""
+    total_hit = 0
+    total_found = 0
+    for path in sorted(files):
+        hit, found = files[path]
+        total_hit += hit
+        total_found += found
+        print(f'{percentage(hit, found):6.2f}% ({hit}/{found}) {path}')
+    return total_hit, total_found
+
+
 def main():
     candidates = lcov_candidates()
     if not candidates:
@@ -74,33 +107,55 @@ def main():
             files[key][0] += value[0]
             files[key][1] += value[1]
     business = {k: v for k, v in files.items() if is_business_logic(k)}
+    data = {k: v for k, v in files.items() if is_data_layer(k)}
 
     if not business:
         print('::error::No business-logic files found in coverage.')
         sys.exit(1)
+    if not data:
+        print('::error::No data-layer files found in coverage.')
+        sys.exit(1)
 
     failures = []
-    total_hit = 0
-    total_found = 0
+
+    print('Business logic (domain/ + application/):')
+    business_hit, business_found = report_layer(business)
     for path in sorted(business):
         hit, found = business[path]
-        total_hit += hit
-        total_found += found
-        pct = 100.0 * hit / found if found else 100.0
-        print(f'{pct:6.2f}% ({hit}/{found}) {path}')
-        if pct < 100.0:
+        if percentage(hit, found) < 100.0:
             failures.append(path)
 
-    total_pct = 100.0 * total_hit / total_found if total_found else 100.0
-    print(f'TOTAL business logic: {total_pct:.2f}% ({total_hit}/{total_found})')
+    print('Data layer (data/):')
+    data_hit, data_found = report_layer(data)
+
+    business_pct = percentage(business_hit, business_found)
+    data_pct = percentage(data_hit, data_found)
+    print(
+        f'TOTAL business logic: {business_pct:.2f}% '
+        f'({business_hit}/{business_found})'
+    )
+    print(
+        f'TOTAL data layer: {data_pct:.2f}% ({data_hit}/{data_found}) '
+        f'(baseline {DATA_COVERAGE_BASELINE:.2f}%)'
+    )
 
     if failures:
         print('::error::Business-logic coverage below 100% for:')
         for path in failures:
             print(f'::error:: - {path}')
+
+    data_regressed = data_pct < DATA_COVERAGE_BASELINE
+    if data_regressed:
+        print(
+            '::error::Data-layer coverage dropped below the enforced '
+            f'baseline of {DATA_COVERAGE_BASELINE:.2f}%: '
+            f'{data_pct:.2f}% ({data_hit}/{data_found})'
+        )
+
+    if failures or data_regressed:
         sys.exit(1)
 
-    print('Business-logic coverage is 100%.')
+    print('Business-logic coverage is 100% and the data layer meets its baseline.')
 
 
 if __name__ == '__main__':
