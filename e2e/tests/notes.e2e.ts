@@ -1,19 +1,7 @@
-import { expect } from 'e2e';
 import { test } from '@e2e-dev/mobile';
-import {
-  cleanupRunData,
-  createNoteInApp,
-  noteCard,
-  openNotes,
-  removeNote,
-  scopedName,
-  sweepRunLeftovers,
-} from '../support/data.ts';
-import {
-  COLD_START,
-  hasLoginCredentials,
-  signIn,
-} from '../support/session.ts';
+import { createPages, type Pages } from '../pages/index.ts';
+import { cleanupRunData } from '../support/data.ts';
+import { writeSuiteSkipReason } from '../support/gates.ts';
 
 /**
  * Note lifecycle: create, edit and delete from the Notes tab.
@@ -29,33 +17,29 @@ import {
  *   the add button is tapped), and
  * - that family is below the free note cap (3), or the account is Pro.
  *
- * Every note is titled `e2e-<runId>-<label>` (see `support/data.ts`). The test
- * deletes its own note, `beforeEach` sweeps this run's leftovers and
+ * Every note is titled `e2e-<runId>-<label>` (see `support/naming.ts`). The
+ * test deletes its own note, `beforeEach` sweeps this run's leftovers and
  * `afterEach` deletes them through the admin API, so a failed assertion cannot
  * consume the free cap.
  *
- * The identifiers are pinned by
+ * The card menu, editor and sweep live in `pages/notes_page.ts`; the ids are
+ * pinned by
  * `packages/house_mira_notes/test/presentation/notes_semantics_test.dart`.
  */
-const EDITOR_OPEN = 15_000;
-
-const writesAllowed = process.env.E2E_ALLOW_WRITES === '1';
+let pages: Pages;
 
 /**
  * Collection-time skip reason. It has to be a test option, not a `test.skip()`
  * call in the body: `beforeEach` signs in, so a body-level skip would already
  * have run the whole login flow (and failed without credentials).
  */
-const skipReason = !hasLoginCredentials()
-  ? 'no worker login account is configured'
-  : !writesAllowed
-    ? 'E2E_ALLOW_WRITES is not 1: note writes need a dedicated e2e project'
-    : false;
+const skipReason = writeSuiteSkipReason('note');
 
 test.beforeEach(async ({ app, device, screen }) => {
-  await signIn(app, device, screen);
-  await openNotes(screen);
-  await sweepRunLeftovers(screen, 'note');
+  pages = createPages({ app, device, screen });
+  await pages.account.signInWithSeededWorker();
+  await pages.notes.open();
+  await pages.notes.sweepLeftovers();
 });
 
 test.afterEach(async () => {
@@ -66,72 +50,59 @@ test.afterEach(async () => {
 test(
   'creating a note shows it in the list',
   { skip: skipReason, timeout: 180_000, tags: ['notes'] },
-  async ({ device, screen }) => {
-    const title = await createNoteInApp(device, screen, {
+  async () => {
+    const title = await pages.notes.create({
       label: 'note-create',
       content: 'Created by the e2e suite',
     });
 
-    await expect(noteCard(screen, title)).toBeVisible();
+    await pages.notes.expectCardVisible(title);
 
     // Leave the family as it was found.
-    await removeNote(screen, title);
+    await pages.notes.remove(title);
   },
 );
 
 test(
   'editing a note saves the new title',
   { skip: skipReason, timeout: 240_000, tags: ['notes'] },
-  async ({ device, screen }) => {
-    const original = await createNoteInApp(device, screen, {
+  async () => {
+    const original = await pages.notes.create({
       label: 'note-update-before',
       content: 'Body before the edit',
     });
-    const updated = scopedName('note-update-after');
+    const updated = pages.notes.scopedTitle('note-update-after');
 
-    await noteCard(screen, original).tap();
-    await screen.getByTestId('note-menu-edit').tap();
-    // Edit pre-fills the form from the tapped note; a fresh form would mean
-    // the tap opened create instead of edit.
-    await expect(screen.getByTestId('note-editor-title')).toHaveValue(
-      original,
-      { timeout: EDITOR_OPEN },
-    );
+    await pages.notes.openNote(original);
+    await pages.notes.openEditMenu();
+    await pages.notes.expectEditorPrefilled(original);
 
-    await screen.getByTestId('note-editor-title').fill(updated);
-    await device.dismissKeyboard();
-    await screen.getByTestId('note-editor-save').tap();
-    await expect(screen.getByTestId('note-editor-title')).toHaveCount(0, {
-      timeout: COLD_START,
-    });
+    await pages.notes.fillEditorTitle(updated);
+    await pages.notes.saveEditor();
 
-    await expect(noteCard(screen, updated)).toBeVisible({
-      timeout: COLD_START,
-    });
-    await expect(noteCard(screen, original)).toHaveCount(0);
+    await pages.notes.expectCardVisible(updated);
+    await pages.notes.expectCardAbsent(original);
 
-    await removeNote(screen, updated);
+    await pages.notes.remove(updated);
   },
 );
 
 test(
   'deleting a note removes it from the list',
   { skip: skipReason, timeout: 180_000, tags: ['notes'] },
-  async ({ device, screen }) => {
-    const title = await createNoteInApp(device, screen, {
+  async () => {
+    const title = await pages.notes.create({
       label: 'note-delete',
       content: 'Delete me',
     });
 
-    await noteCard(screen, title).tap();
-    await screen.getByTestId('note-menu-remove').tap();
+    await pages.notes.openNote(title);
+    await pages.notes.openRemoveMenu();
     // The confirmation dialog is a separate step: tapping Remove in the sheet
     // must not delete on its own.
-    await expect(screen.getByTestId('note-delete-confirm')).toBeVisible();
-    await screen.getByTestId('note-delete-confirm').tap();
+    await pages.notes.expectDeleteConfirmVisible();
+    await pages.notes.confirmDelete();
 
-    await expect(noteCard(screen, title)).toHaveCount(0, {
-      timeout: COLD_START,
-    });
+    await pages.notes.expectCardAbsent(title);
   },
 );

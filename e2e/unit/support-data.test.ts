@@ -1,14 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  RUN_PREFIX,
   cleanupRunData,
   createFamily,
   createNote,
   createReminder,
+} from '../support/data.ts';
+import {
+  RUN_PREFIX,
   runPattern,
   scopedName,
-} from '../support/data.ts';
+} from '../support/naming.ts';
 
 /**
  * Unit tests for the data fixture's non-device half.

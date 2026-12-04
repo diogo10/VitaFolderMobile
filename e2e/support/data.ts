@@ -1,20 +1,22 @@
-import { expect } from 'e2e';
-import type { Screen } from 'e2e';
-import type { Device } from '@e2e-dev/mobile';
-import { COLD_START } from './session.ts';
+import { RUN_ID, RUN_PREFIX, scopedName } from './naming.ts';
 
 /**
- * Shared test-data lifecycle for the device suites.
+ * Admin-side test-data lifecycle for the device write suites.
  *
  * Two rules keep the write suites safe when two workers run at once:
  *
- * 1. Every row a test creates is named `e2e-<runId>-<label>`. The run id is
- *    generated once per process, so two runs (or two workers) against the same
- *    family never collide, and leftovers are identifiable.
+ * 1. Every row a test creates is named `e2e-<runId>-<label>` (see
+ *    `support/naming.ts`). The run id is generated once per process, so two
+ *    runs (or two workers) against the same family never collide, and leftovers
+ *    are identifiable.
  * 2. `cleanupRunData()` deletes this run's rows through the Supabase admin API
  *    in `afterEach`, so a failed assertion cannot leave a note or reminder
- *    behind and consume the free-tier cap. UI deletes stay in the tests: they
- *    prove the delete path works; the admin sweep is the safety net.
+ *    behind and consume the free-tier cap. UI deletes stay in the page objects
+ *    and tests: they prove the delete path works; the admin sweep is the safety
+ *    net.
+ *
+ * The UI helpers live in `e2e/pages/` (page objects). This module only owns
+ * the admin API and the shared row-naming contract.
  *
  * The admin API needs the dedicated e2e project's URL and service-role key:
  *
@@ -24,32 +26,6 @@ import { COLD_START } from './session.ts';
  * functions fail loudly rather than pretending a write succeeded. The key is
  * never part of the APK: only the Node test process reads it.
  */
-
-/**
- * Per-run id: time-ordered, then random, so two workers starting in the same
- * millisecond still get different prefixes.
- */
-const RUN_ID = `${Date.now().toString(36)}${Math.random()
-  .toString(36)
-  .slice(2, 8)}`;
-
-/** The prefix every row this run creates must carry. */
-export const RUN_PREFIX = `e2e-${RUN_ID}-`;
-
-/** `e2e-<runId>-<label>`: the enforced name for every test-created row. */
-export function scopedName(label: string): string {
-  return `${RUN_PREFIX}${label}`;
-}
-
-/** Escapes a literal string for use inside a RegExp. */
-export function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-/** Matches this run's prefix inside a merged card's accessible name. */
-export function runPattern(): RegExp {
-  return new RegExp(escapeRegExp(RUN_PREFIX));
-}
 
 // --- Admin API ---------------------------------------------------------------
 
@@ -343,210 +319,4 @@ export async function cleanupRunData(): Promise<CleanupSummary> {
     );
   }
   return summary;
-}
-
-// --- UI helpers --------------------------------------------------------------
-
-const EDITOR_OPEN = 15_000;
-const NOTES_TAB = /^Notes/;
-const REMINDERS_TAB = /^Reminders/;
-
-/** Opens the Notes tab and waits for the loaded list. */
-export async function openNotes(screen: Screen): Promise<void> {
-  await screen.getByRole('button', NOTES_TAB).tap();
-  await expect(screen.getByTestId('notes-loaded')).toBeVisible({
-    timeout: COLD_START,
-  });
-}
-
-/** Opens the Reminders tab and waits for the list anchors. */
-export async function openReminders(screen: Screen): Promise<void> {
-  await screen.getByTestId('nav-reminders').tap();
-  await expect(screen.getByTestId('reminders-add-button')).toBeVisible({
-    timeout: COLD_START,
-  });
-  await expect(screen.getByTestId('reminders-filter-chip-all')).toBeVisible({
-    timeout: COLD_START,
-  });
-}
-
-/**
- * The card is one merged semantics node, so its accessible name is the whole
- * card text. Matching the unique title inside that name is stable across
- * locales.
- */
-export function noteCard(screen: Screen, title: string) {
-  return screen.getByRole('button', { name: new RegExp(escapeRegExp(title)) });
-}
-
-export function reminderCard(screen: Screen, title: string) {
-  return screen.getByRole('button', { name: new RegExp(escapeRegExp(title)) });
-}
-
-export interface NoteDraft {
-  /** Run-scoped by the helper; do not pass a full title. */
-  readonly label: string;
-  readonly content?: string;
-}
-
-/**
- * Creates a note through the UI and returns its run-scoped title.
- *
- * Fails at the editor, with a screenshot, when the add button showed a snackbar
- * instead: either the account has no family (redirect to People) or the family
- * hit the free note cap.
- */
-export async function createNoteInApp(
-  device: Device,
-  screen: Screen,
-  draft: NoteDraft,
-): Promise<string> {
-  const title = scopedName(draft.label);
-
-  await screen.getByTestId('notes-add-button').tap();
-  await expect(screen.getByTestId('note-editor-title')).toBeVisible({
-    timeout: EDITOR_OPEN,
-  });
-  await screen.getByTestId('note-editor-title').fill(title);
-  await device.dismissKeyboard();
-  await screen.scrollUntilVisible(screen.getByTestId('note-editor-content'));
-  await screen
-    .getByTestId('note-editor-content')
-    .fill(draft.content ?? `Created by the e2e suite ${title}`);
-  await device.dismissKeyboard();
-  await screen.getByTestId('note-editor-save').tap();
-  await expect(screen.getByTestId('note-editor-title')).toHaveCount(0, {
-    timeout: COLD_START,
-  });
-  await expect(noteCard(screen, title)).toBeVisible({ timeout: COLD_START });
-
-  return title;
-}
-
-/** Card -> Remove -> confirm. Used for cleanup and by the delete test. */
-export async function removeNote(
-  screen: Screen,
-  title: string,
-): Promise<void> {
-  await noteCard(screen, title).tap();
-  await screen.getByTestId('note-menu-remove').tap();
-  await expect(screen.getByTestId('note-delete-confirm')).toBeVisible();
-  await screen.getByTestId('note-delete-confirm').tap();
-  await expect(noteCard(screen, title)).toHaveCount(0, {
-    timeout: COLD_START,
-  });
-}
-
-export interface ReminderDraft {
-  /** Run-scoped by the helper; do not pass a full title. */
-  readonly label: string;
-  readonly body?: string;
-  readonly type?: string;
-  readonly repeat?: string;
-}
-
-/**
- * Creates a reminder through the UI and returns its run-scoped title.
- *
- * E2E_MODE replaces both native pickers: tapping the date field applies
- * "today + 2 days" and tapping the time field applies 09:00, both relative to
- * the device clock, so the test never depends on the host or device timezone.
- */
-export async function createReminderInApp(
-  device: Device,
-  screen: Screen,
-  draft: ReminderDraft,
-): Promise<string> {
-  const title = scopedName(draft.label);
-  const type = draft.type ?? 'appointment';
-  const repeat = draft.repeat ?? 'never';
-
-  await screen.getByTestId('reminders-add-button').tap();
-  await expect(screen.getByTestId('reminder-editor-title')).toBeVisible({
-    timeout: EDITOR_OPEN,
-  });
-
-  await screen.getByTestId('reminder-editor-title').fill(title);
-  await device.dismissKeyboard();
-
-  if (draft.body !== undefined) {
-    await screen.scrollUntilVisible(
-      screen.getByTestId('reminder-editor-body'),
-    );
-    await screen.getByTestId('reminder-editor-body').fill(draft.body);
-    await device.dismissKeyboard();
-  }
-
-  await screen.scrollUntilVisible(screen.getByTestId(`reminder-type-${type}`));
-  await screen.getByTestId(`reminder-type-${type}`).tap();
-
-  await screen.scrollUntilVisible(
-    screen.getByTestId('reminder-editor-date'),
-  );
-  // No native date dialog: E2E_MODE applies a relative date immediately.
-  await screen.getByTestId('reminder-editor-date').tap();
-
-  await screen.scrollUntilVisible(
-    screen.getByTestId('reminder-editor-time'),
-  );
-  // No native time dialog: E2E_MODE applies a relative time immediately.
-  await screen.getByTestId('reminder-editor-time').tap();
-
-  await screen.scrollUntilVisible(
-    screen.getByTestId(`reminder-editor-repeat-${repeat}`),
-  );
-  await screen.getByTestId(`reminder-editor-repeat-${repeat}`).tap();
-
-  await device.dismissKeyboard();
-  await screen.getByTestId('reminder-editor-save').tap();
-  await expect(screen.getByTestId('reminder-editor-title')).toHaveCount(0, {
-    timeout: COLD_START,
-  });
-  await expect(reminderCard(screen, title)).toBeVisible({
-    timeout: COLD_START,
-  });
-
-  return title;
-}
-
-/** Card -> Remove -> confirm. Used for cleanup and by the delete test. */
-export async function removeReminder(
-  screen: Screen,
-  title: string,
-): Promise<void> {
-  await reminderCard(screen, title).tap();
-  await screen.getByTestId('reminder-menu-remove').tap();
-  await expect(screen.getByTestId('reminder-delete-confirm')).toBeVisible();
-  await screen.getByTestId('reminder-delete-confirm').tap();
-  await expect(reminderCard(screen, title)).toHaveCount(0, {
-    timeout: COLD_START,
-  });
-}
-
-export type CardKind = 'note' | 'reminder';
-
-/**
- * Removes this run's cards left behind by a failed attempt.
- *
- * Bounded: every iteration deletes one card and waits for the count to drop,
- * so a card that never disappears fails instead of hanging. The marker is the
- * per-run prefix, so a sibling worker's cards are never touched.
- */
-export async function sweepRunLeftovers(
-  screen: Screen,
-  kind: CardKind,
-): Promise<void> {
-  const query = screen.getByRole('button', { name: runPattern() });
-
-  for (let attempt = 0; attempt < 12; attempt += 1) {
-    const leftovers = await query.all();
-    if (leftovers.length === 0) return;
-    const before = leftovers.length;
-
-    await leftovers[0].tap();
-    await screen.getByTestId(`${kind}-menu-remove`).tap();
-    await expect(screen.getByTestId(`${kind}-delete-confirm`)).toBeVisible();
-    await screen.getByTestId(`${kind}-delete-confirm`).tap();
-    await expect(query).toHaveCount(before - 1, { timeout: COLD_START });
-  }
 }

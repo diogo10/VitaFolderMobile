@@ -1,10 +1,5 @@
 import { test } from '@e2e-dev/mobile';
-import { expect } from 'e2e';
-import {
-  COLD_START,
-  HOME_TAB,
-  launchFresh,
-} from '../support/session.ts';
+import { createPages, type Pages } from '../pages/index.ts';
 
 /**
  * Onboarding: the first screen of a fresh install and the only pre-auth flow.
@@ -13,79 +8,100 @@ import {
  * OnboardingLocalDatasource), so every test starts from a device with no app
  * data — that is what makes "first launch" real rather than assumed.
  *
- * `COLD_START`, `HOME_TAB` and `launchFresh` are shared with the auth suites:
- * the shell's bottom bar is the post-onboarding anchor, and Flutter exposes
- * each tab as a single node named `Home\nTab 1 of 5`, so the role match is the
- * same in both places.
+ * Locators and the cold-start bootstrap live in `pages/onboarding_page.ts` and
+ * `pages/home_shell_page.ts`; this suite only composes them. The shell's bottom
+ * bar is the post-onboarding anchor because home content needs a backend and
+ * onboarding does not.
  */
-test.beforeEach(async ({ app }) => {
-  await launchFresh(app);
+let pages: Pages;
+
+test.beforeEach(async ({ app, device, screen }) => {
+  pages = createPages({ app, device, screen });
+  await pages.onboarding.launchFresh();
 });
 
-test('first launch shows slide 1 with skip and a next CTA', { tags: ['onboarding'] }, async ({ screen }) => {
-  await expect(screen.getByTestId('onboarding-slide-1')).toBeVisible({ timeout: COLD_START });
-  await expect(screen.getByTestId('onboarding-skip')).toBeVisible();
-  await expect(screen.getByTestId('onboarding-cta-next')).toBeVisible();
-  // The final CTA must not exist yet: it is the state marker for slide 3.
-  await expect(screen.getByTestId('onboarding-cta-finish')).toHaveCount(0);
-});
+test(
+  'first launch shows slide 1 with skip and a next CTA',
+  { tags: ['onboarding'] },
+  async () => {
+    await pages.onboarding.expectFirstSlide();
+    await pages.onboarding.expectSkipAndNextVisible();
+    // The final CTA must not exist yet: it is the state marker for slide 3.
+    await pages.onboarding.expectFinishAbsent();
+  },
+);
 
-test('next walks all three slides and the CTA becomes Get Started', { tags: ['onboarding'] }, async ({ screen }) => {
-  await expect(screen.getByTestId('onboarding-slide-1')).toBeVisible({ timeout: COLD_START });
+test(
+  'next walks all three slides and the CTA becomes Get Started',
+  { tags: ['onboarding'] },
+  async () => {
+    await pages.onboarding.expectFirstSlide();
 
-  await screen.getByTestId('onboarding-cta-next').tap();
-  await expect(screen.getByTestId('onboarding-slide-2')).toBeVisible();
-  await expect(screen.getByTestId('onboarding-cta-next')).toBeVisible();
+    await pages.onboarding.next();
+    await pages.onboarding.expectSecondSlide();
+    await pages.onboarding.expectNextVisible();
 
-  await screen.getByTestId('onboarding-cta-next').tap();
-  await expect(screen.getByTestId('onboarding-slide-3')).toBeVisible();
-  await expect(screen.getByTestId('onboarding-cta-finish')).toBeVisible();
-  await expect(screen.getByTestId('onboarding-cta-next')).toHaveCount(0);
-});
+    await pages.onboarding.next();
+    await pages.onboarding.expectThirdSlide();
+    await pages.onboarding.expectFinishVisible();
+    await pages.onboarding.expectNextAbsent();
+  },
+);
 
-test('skip jumps to the last slide', { tags: ['onboarding'] }, async ({ screen }) => {
-  await expect(screen.getByTestId('onboarding-slide-1')).toBeVisible({ timeout: COLD_START });
+test(
+  'skip jumps to the last slide',
+  { tags: ['onboarding'] },
+  async () => {
+    await pages.onboarding.expectFirstSlide();
 
-  await screen.getByTestId('onboarding-skip').tap();
+    // skipToLastSlide waits for both the final slide and the Get Started CTA.
+    await pages.onboarding.skipToLastSlide();
+  },
+);
 
-  await expect(screen.getByTestId('onboarding-slide-3')).toBeVisible();
-  await expect(screen.getByTestId('onboarding-cta-finish')).toBeVisible();
-});
+test(
+  'get started completes onboarding and lands on home',
+  { tags: ['onboarding'] },
+  async () => {
+    await pages.onboarding.expectFirstSlide();
 
-test('get started completes onboarding and lands on home', { tags: ['onboarding'] }, async ({ screen }) => {
-  await expect(screen.getByTestId('onboarding-slide-1')).toBeVisible({ timeout: COLD_START });
+    await pages.onboarding.skipToLastSlide();
+    await pages.onboarding.finish();
 
-  await screen.getByTestId('onboarding-skip').tap();
-  await expect(screen.getByTestId('onboarding-cta-finish')).toBeVisible();
-  await screen.getByTestId('onboarding-cta-finish').tap();
+    // The shell's bottom bar is the post-onboarding anchor.
+    await pages.shell.waitForHome();
+    await pages.onboarding.expectThirdSlideAbsent();
+  },
+);
 
-  // The shell's bottom bar is the post-onboarding anchor: the home tab's
-  // content needs a backend, the onboarding gate does not.
-  await expect(screen.getByRole('button', HOME_TAB)).toBeVisible({ timeout: COLD_START });
-  await expect(screen.getByTestId('onboarding-slide-3')).toHaveCount(0);
-});
+test(
+  'completion survives a cold restart',
+  { tags: ['onboarding'] },
+  async () => {
+    await pages.onboarding.expectFirstSlide();
 
-test('completion survives a cold restart', { tags: ['onboarding'] }, async ({ app, screen }) => {
-  await expect(screen.getByTestId('onboarding-slide-1')).toBeVisible({ timeout: COLD_START });
+    await pages.onboarding.skipToLastSlide();
+    await pages.onboarding.finish();
+    await pages.shell.waitForHome();
 
-  await screen.getByTestId('onboarding-skip').tap();
-  await screen.getByTestId('onboarding-cta-finish').tap();
-  await expect(screen.getByRole('button', HOME_TAB)).toBeVisible({ timeout: COLD_START });
+    // The point of the suite: the flag was written, not just navigated away from.
+    await pages.onboarding.restart();
+    await pages.shell.waitForHome();
+    await pages.onboarding.expectFirstSlideAbsent();
+  },
+);
 
-  // The point of the suite: the flag was written, not just navigated away from.
-  await app.restart();
-  await expect(screen.getByRole('button', HOME_TAB)).toBeVisible({ timeout: COLD_START });
-  await expect(screen.getByTestId('onboarding-slide-1')).toHaveCount(0);
-});
+test(
+  'skip does not persist completion',
+  { tags: ['onboarding'] },
+  async () => {
+    await pages.onboarding.expectFirstSlide();
 
-test('skip does not persist completion', { tags: ['onboarding'] }, async ({ app, screen }) => {
-  await expect(screen.getByTestId('onboarding-slide-1')).toBeVisible({ timeout: COLD_START });
+    await pages.onboarding.skipToLastSlide();
 
-  await screen.getByTestId('onboarding-skip').tap();
-  await expect(screen.getByTestId('onboarding-slide-3')).toBeVisible();
-
-  // Only "Get Started" completes onboarding. Skipping to the last slide must
-  // not write the flag, or the gate silently opens for anyone who bails out.
-  await app.restart();
-  await expect(screen.getByTestId('onboarding-slide-1')).toBeVisible({ timeout: COLD_START });
-});
+    // Only "Get Started" completes onboarding. Skipping to the last slide must
+    // not write the flag, or the gate silently opens for anyone who bails out.
+    await pages.onboarding.restart();
+    await pages.onboarding.expectFirstSlide();
+  },
+);

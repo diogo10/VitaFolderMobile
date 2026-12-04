@@ -16,13 +16,27 @@ ci-android.sh        two-device CI run: pre-checks, install, doctor, run
 performance.ts       budget parsing, medians, evaluation, report rendering
 performance-reporter.ts  publishes .e2e/performance.md + summary rows
 seed-workers.mjs     provisions worker-indexed accounts + families (CI, idempotent)
-support/session.ts   onboarding + sign-in/sign-out bootstrap shared by suites
-support/data.ts      run-prefixed note/reminder/family fixtures + admin cleanup
-tests/*.e2e.ts       one file per feature; locators only, no agent/AI steps
+pages/               page objects: typed locators + shared device actions
+  base_page.ts       fixtures, timeouts, keyboard/scroll/fill helpers
+  onboarding_page.ts three-slide gate + Get Started CTA
+  account_page.ts    signed-out form, worker login, sign-out
+  notes_page.ts      notes list, editor, card delete, run sweep
+  reminders_page.ts  reminders list/editor/calendar/filter, run sweep
+  people_page.ts     family, invite and settings controls
+  paywall_page.ts    plans, trial, restore and close
+  home_shell_page.ts bottom-bar navigation and post-onboarding anchor
+support/naming.ts    per-run `e2e-<runId>-<label>` naming + regex escaping
+support/data.ts      run-prefixed admin seeds + admin cleanup
+support/gates.ts     collection-time skips (credentials, write gate)
+tests/*.e2e.ts       scenarios only; compose page objects, no raw locators
 unit/*.test.ts       Node tests for the non-device plumbing (run pre-emulator)
 ```
 
-Locators come from `Semantics(identifier:)` in the app, not from visible copy:
+Locators come from `Semantics(identifier:)` in the app, not from visible copy.
+They are accessed through the page objects in `pages/`; `tests/` never calls
+`getByTestId`, `getByRole`, `getByText`, `getByLabel`, `device.locator` or any
+other query directly. `tool/check_e2e_page_objects.py` fails CI when one does,
+and `tool/test_check_e2e_page_objects.py` pins the check itself.
 
 | Identifier | Where |
 | --- | --- |
@@ -67,6 +81,13 @@ The bottom-bar ids (`nav-home`, `nav-people`, `nav-notes`, `nav-reminders`,
 `nav-account`) and their `selected` state are pinned by `test/widget_test.dart`,
 which is the contract the performance benchmark times. Moving one fails fast in
 `flutter test` instead of on a device.
+
+`pages/people_page.ts` and `pages/paywall_page.ts` cover the ids pinned by
+`packages/house_mira_people/test/presentation/people_semantics_contract_test.dart`
+and
+`packages/house_mira_paywall/test/presentation/views/paywall_semantics_contract_test.dart`.
+No device suite drives those flows yet; the page objects exist so the next
+feature suite composes them instead of adding another set of raw locators.
 
 ## Run locally (Android)
 
@@ -184,16 +205,19 @@ test completes onboarding, taps the `Account` tab and waits for
 | Valid login | `worker-<n>` account | `account-loaded` appears, sign-in form gone |
 | Sign out | valid login, then the `account-sign-out` row | the signed-out form returns, `account-loaded` gone |
 
-The onboarding and form bootstrap (`openLoginForm`, `fillLogin`, `signIn`,
-`signOut`) lives in [`support/session.ts`](support/session.ts) and is shared
-with the notes and reminders suites, so a locator or timeout change happens in
-one place. The signed-out account tab opens on the marketing header, which fills
+The onboarding and form bootstrap (`openAuthForm`, `fillLogin`,
+`signInWithSeededWorker`, `signOut`) lives in
+[`pages/account_page.ts`](pages/account_page.ts) and is shared with the notes
+and reminders suites, so a locator or timeout change happens in one place. The
+seeded worker is the `seededWorkerAccount()` fixture in the same module: it
+reads `worker-<n>` from `e2e.config.ts` and keeps the password as an opaque
+handle. The signed-out account tab opens on the marketing header, which fills
 the emulator's 320x640 viewport, so the email/password form starts below the
-fold and is absent from the accessibility tree until the page scrolls. The
-helper therefore calls `screen.scrollUntilVisible(screen.getByTestId('account-sign-in-button'))`
-before filling the form — targeting the button, the form's last control, so the
-fields above it are on screen too — and scrolls each field and the button back
-into view after dismissing the keyboard. This is why the login tests need the
+fold and is absent from the accessibility tree until the page scrolls. The page
+object therefore scrolls the sign-in button into view before filling the form —
+targeting the button, the form's last control, so the fields above it are on
+screen too — and scrolls each field and the button back into view after
+dismissing the keyboard. This is why the login tests need the
 full cold-start budget: the first scroll waits for `AccountCubit` to finish
 resolving the profile and render the signed-out form. The sign-out row sits at
 the bottom of the settings list, so `signOut` scrolls it into view too.
@@ -323,20 +347,20 @@ E2E_LOGIN_EMAIL='e2e@example.test' E2E_LOGIN_PASSWORD='…' E2E_ALLOW_WRITES=1 \
 
 For two workers, seed both accounts and families with `e2e/seed-workers.mjs`,
 set `E2E_WORKER_COUNT=2`, and pass both device serials in `E2E_DEVICES`. Each
-worker then works in its own family; the `E2E note` sweep in `beforeEach`
+worker then works in its own family; the run-prefixed sweep in `beforeEach`
 cannot delete a sibling's row.
 
 The cards are one merged semantics node each (`MergeSemantics` in
 `NoteCardWidget`), so a card's accessible name is its whole text — timestamp,
-title, body and author. The suite therefore locates a card with
-`getByRole('button', { name: /<unique title>/ })` rather than an exact-text
-match, which also keeps it independent of the localized timestamp copy.
+title, body and author. `NotesPage.card(title)` therefore matches the unique
+title inside that name rather than an exact-text match, which also keeps it
+independent of the localized timestamp copy.
 
 ## Reminders suite
 
 `tests/reminders.e2e.ts` covers the reminder lifecycle and view controls from
 the Reminders tab. Each test signs in fresh, opens the tab and sweeps any
-`E2E reminder` leftovers before it starts:
+run-prefixed leftovers before it starts:
 
 | Test | Flow | Assertion |
 | --- | --- | --- |
@@ -369,27 +393,47 @@ E2E_LOGIN_EMAIL='e2e@example.test' E2E_LOGIN_PASSWORD='…' E2E_ALLOW_WRITES=1 \
 
 ## Shared fixtures
 
-Two support modules hold what used to be copied into every suite:
+The page objects and two support modules hold what used to be copied into every
+suite:
 
 | Module | Exports |
 | --- | --- |
-| [`support/session.ts`](support/session.ts) | `COLD_START`, `HOME_TAB`, `ACCOUNT_TAB`, `launchFresh`, `completeOnboarding`, `openLoginForm`, `fillLogin`, `signIn`, `signOut`, `hasLoginCredentials` |
-| [`support/data.ts`](support/data.ts) | `RUN_PREFIX`, `scopedName`, `createFamily`, `createNote`, `createReminder` (admin seeds), `cleanupRunData`, `openNotes`, `openReminders`, `noteCard`, `reminderCard`, `createNoteInApp`, `createReminderInApp`, `removeNote`, `removeReminder`, `sweepRunLeftovers` |
+| [`pages/index.ts`](pages/index.ts) | `createPages`, `Pages` |
+| [`pages/onboarding_page.ts`](pages/onboarding_page.ts) | `OnboardingPage` (launch, next, skip, finish) |
+| [`pages/account_page.ts`](pages/account_page.ts) | `AccountPage`, `seededWorkerAccount` (login form, worker sign-in, sign-out) |
+| [`pages/notes_page.ts`](pages/notes_page.ts) | `NotesPage` (open, create, edit, delete, sweep) |
+| [`pages/reminders_page.ts`](pages/reminders_page.ts) | `RemindersPage` (open, create, edit, delete, view toggle, filter, sweep) |
+| [`pages/people_page.ts`](pages/people_page.ts) | `PeoplePage` (family create/join, invite, settings) |
+| [`pages/paywall_page.ts`](pages/paywall_page.ts) | `PaywallPage` (plans, trial, restore, close) |
+| [`support/naming.ts`](support/naming.ts) | `RUN_PREFIX`, `RUN_ID`, `scopedName`, `runPattern`, `escapeRegExp` |
+| [`support/data.ts`](support/data.ts) | `createFamily`, `createNote`, `createReminder` (admin seeds), `cleanupRunData` |
+| [`support/gates.ts`](support/gates.ts) | `hasLoginCredentials`, `writesAllowed`, `writeSuiteSkipReason` |
 
-`session.ts` is the cold-start -> onboarding -> login bootstrap every functional
-test needs. `signOut` targets the `account-sign-out` row, which is scrolled into
-view because the settings list is long.
+`createPages({ app, device, screen })` is the composition root: every page shares
+the test's fixtures, so navigation, scrolling, keyboard dismissal and restart
+are methods instead of duplicated setup. A suite reads as a flow:
 
-`data.ts` owns the write suites' data contract:
+```ts
+const pages = createPages({ app, device, screen });
+await pages.account.signInWithSeededWorker();
+await pages.notes.open();
+const title = await pages.notes.create({ label: 'note-create' });
+await pages.notes.remove(title);
+```
 
-- every row it creates — through the UI (`createNoteInApp`,
-  `createReminderInApp`) or the admin API (`createFamily`, `createNote`,
-  `createReminder`) — is named `e2e-<runId>-<label>`. The run id is generated
-  once per process, so two workers or two runs never collide, and leftovers are
-  identifiable;
-- `beforeEach` calls `sweepRunLeftovers` to remove this run's cards left by a
-  failed attempt (the UI path);
-- `afterEach` calls `cleanupRunData`, which deletes every row whose title or
+The account page owns the cold-start -> onboarding -> login bootstrap every
+functional test needs; `signOut` targets the `account-sign-out` row, which is
+scrolled into view because the settings list is long.
+
+`naming.ts` and `data.ts` own the write suites' data contract:
+
+- every row a test creates — through a page object's `create` method or the
+  admin API (`createFamily`, `createNote`, `createReminder`) — is named
+  `e2e-<runId>-<label>`. The run id is generated once per process, so two
+  workers or two runs never collide, and leftovers are identifiable;
+- `beforeEach` calls the page's `sweepLeftovers()` to remove this run's cards
+  left by a failed attempt (the UI path);
+- `afterEach` calls `cleanupRunData()`, which deletes every row whose title or
   name starts with this run's prefix through the Supabase admin API. The UI
   deletes stay in the tests because they prove the delete path works; the admin
   sweep is the safety net for a failed assertion.
@@ -639,11 +683,16 @@ backend the release APK talks to.
 - **Locators only.** No `agent.act` / `agent.assert` in this project: the suite
   must be free and deterministic. Add the agent layer deliberately if it is ever
   wanted (`AI_GATEWAY_API_KEY`, replay cache committed).
+- **Locators live in page objects.** `getByTestId`, `getByRole`, `getByText`,
+  `getByLabel`, `getByPlaceholder`, `getByDisplayValue` and `device.locator` are
+  only allowed under `e2e/pages/`. Tests compose `createPages({ app, device,
+  screen })` and assert through typed locators or named actions.
+  `tool/check_e2e_page_objects.py` fails CI otherwise.
 - **Never seed via UI shortcuts.** Tests always start from `app.clearState()`;
   a test that depends on another test's state is a bug.
 - **One account per worker.** `workers: 2` means two devices and two families.
   Never point both workers at one account while a write suite runs: its
-  `E2E note` / `E2E reminder` sweep would delete a sibling's rows. Tag every
+  run-prefixed sweep would delete a sibling's rows. Tag every
   e2e test with its feature area (`onboarding`, `login`, `notes`, `reminders`)
   so a `--changed-since` run stays relevant to a smaller diff.
 - **Assert ids, not copy.** Copy lives in `app_en.arb`/`app_pt.arb`; the only
