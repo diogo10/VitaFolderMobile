@@ -18,8 +18,9 @@ scripts:
   test:home: melos exec --scope=house_mira_home -- flutter test --coverage
   test:account: melos exec --scope=house_mira_account -- flutter test --coverage
   test:paywall: melos exec --scope=house_mira_paywall -- flutter test --coverage
-  # onboarding has no in-package tests: its widget tests need app-shell
-  # assets and run in the root suite (test/features/onboarding/).
+  # onboarding widget tests need app-shell assets and run in the root suite
+  # (test/features/onboarding/); its unit tests live in its package test/.
+  test:onboarding: melos exec --scope=house_mira_onboarding -- flutter test --coverage
   test:login: melos exec --scope=house_mira_login -- flutter test --coverage
   test:core: melos exec --scope=house_mira_core -- flutter test --coverage
   analyze:core: melos exec --scope=house_mira_core -- flutter analyze --no-fatal-infos --fatal-warnings
