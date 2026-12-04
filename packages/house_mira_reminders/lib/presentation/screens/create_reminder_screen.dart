@@ -51,6 +51,7 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
   TimeOfDay? _dueTime;
   bool _notifyEnabled = false;
   ReminderLeadTime _leadTime = ReminderLeadTime.defaultLeadTime;
+  bool _canSave = false;
 
   static const _sand50 = Color(0xFFF5F0EB);
   static const _sand100 = Color(0xFFE4DACE);
@@ -114,6 +115,18 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
     } else {
       _selectedType = widget.initialType ?? ReminderType.custom;
     }
+    _canSave = _titleController.text.trim().isNotEmpty;
+    _titleController.addListener(_refreshCanSave);
+  }
+
+  /// The only required field is the title, so the save action stays disabled
+  /// until it holds non-blank text. Keeping this in sync on every keystroke
+  /// gives the user immediate feedback instead of revealing the validator
+  /// only after a tap.
+  void _refreshCanSave() {
+    final canSave = _titleController.text.trim().isNotEmpty;
+    if (canSave == _canSave || !mounted) return;
+    setState(() => _canSave = canSave);
   }
 
   bool get _isEditing => widget.reminder != null;
@@ -228,7 +241,9 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
 
   @override
   void dispose() {
-    _titleController.dispose();
+    _titleController
+      ..removeListener(_refreshCanSave)
+      ..dispose();
     _bodyController.dispose();
     super.dispose();
   }
@@ -324,6 +339,7 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
 
   Future<void> _onSave() async {
     final cubit = context.read<CreateReminderCubit>();
+    if (!_canSave) return;
     if (!cubit.authService.isLoggedIn()) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppLocalizations.of(context)!.needToBeLoggedIn)),
@@ -1045,7 +1061,7 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
               : l.createReminderSaveButton,
           icon: Icons.check_rounded,
           isLoading: isLoading,
-          onPressed: isLoading ? null : _onSave,
+          onPressed: isLoading || !_canSave ? null : _onSave,
         ),
       ),
     );
