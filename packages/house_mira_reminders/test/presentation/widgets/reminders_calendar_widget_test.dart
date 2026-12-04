@@ -99,6 +99,45 @@ void main() {
       expect(find.text(l.remindersCalendarEmptyDay), findsOneWidget);
     });
 
+    testWidgets('selecting a day filters to that day and swaps on reselect', (
+      tester,
+    ) async {
+      final now = DateTime.now();
+      final first = DateTime(now.year, now.month, 10);
+      final second = DateTime(now.year, now.month, 11);
+      await tester.pumpWidget(
+        pumpApp([
+          makeReminder('1', fmt(first)),
+          makeReminder('2', fmt(second)),
+        ]),
+      );
+
+      await tester.tap(find.text('10'));
+      await tester.pumpAndSettle();
+      expect(find.text('Reminder 1'), findsOneWidget);
+      expect(find.text('Reminder 2'), findsNothing);
+
+      await tester.tap(find.text('11'));
+      await tester.pumpAndSettle();
+      expect(find.text('Reminder 2'), findsOneWidget);
+      expect(find.text('Reminder 1'), findsNothing);
+    });
+
+    testWidgets('recurring reminder appears on a later selected day', (
+      tester,
+    ) async {
+      final now = DateTime.now();
+      final dueDay = DateTime(now.year, now.month);
+      await tester.pumpWidget(
+        pumpApp([makeReminder('1', fmt(dueDay), repeatRule: 'daily')]),
+      );
+
+      await tester.tap(find.text('10'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Reminder 1'), findsOneWidget);
+    });
+
     testWidgets('navigates to next and previous month', (tester) async {
       await tester.pumpWidget(pumpApp([]));
       final now = DateTime.now();
