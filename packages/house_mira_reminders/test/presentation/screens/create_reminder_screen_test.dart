@@ -9,9 +9,12 @@ import 'package:go_router/go_router.dart';
 import 'package:house_mira_core/auth/auth_service.dart';
 import 'package:house_mira_core/config/remote_config_service.dart';
 import 'package:house_mira_core/errors/failure.dart';
+import 'package:house_mira_core/generated/app_localizations.dart';
 import 'package:house_mira_core/observability/app_logger.dart';
+import 'package:house_mira_core/router/app_routes.dart';
 import 'package:house_mira_core/subscriptions/subscription_service.dart';
 import 'package:house_mira_core/subscriptions/usage_limits.dart';
+import 'package:house_mira_core/widgets/sand/sand_primary_button.dart';
 import 'package:house_mira_people/domain/repository/people_repository.dart';
 import 'package:house_mira_reminders/application/is_at_reminder_limit_usecase.dart';
 import 'package:house_mira_reminders/application/reminder_notification_service.dart';
@@ -26,7 +29,6 @@ import 'package:house_mira_reminders/domain/usecase/update_reminder_usecase.dart
 import 'package:house_mira_reminders/presentation/cubit/create_reminder_cubit.dart';
 import 'package:house_mira_reminders/presentation/cubit/reminders_cubit.dart';
 import 'package:house_mira_reminders/presentation/screens/create_reminder_screen.dart';
-import 'package:house_mira_core/generated/app_localizations.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _FakeAuthService extends Mock implements AuthService {
@@ -316,6 +318,27 @@ void main() {
         routerConfig: router,
       ),
     );
+  }
+
+  SandPrimaryButton saveButton(WidgetTester tester) =>
+      tester.widget<SandPrimaryButton>(find.byType(SandPrimaryButton));
+
+  /// Pushes the create editor on [router] and returns its localizations.
+  Future<AppLocalizations> openCreateEditor(
+    WidgetTester tester, {
+    required GoRouter router,
+    IReminderNotificationService? notificationService,
+  }) async {
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      pumpRouter(router, notificationService: notificationService),
+    );
+    await tester.pumpAndSettle();
+    unawaited(router.push('/create'));
+    await tester.pumpAndSettle();
+    return AppLocalizations.of(
+      tester.element(find.byType(CreateReminderScreen)),
+    )!;
   }
 
   group('CreateReminderScreen in edit mode', () {
@@ -858,7 +881,7 @@ void main() {
                 CreateReminderScreen(notificationService: service),
           ),
           GoRoute(
-            path: '/paywall',
+            path: AppRoutes.paywall,
             builder: (_, _) => const Scaffold(body: Text('paywall-marker')),
           ),
         ],
@@ -912,6 +935,7 @@ void main() {
       )!;
 
       await tester.enterText(find.byType(TextFormField).first, 'T');
+      await tester.pump();
       await tester.tap(find.text(l.createReminderSaveButton));
       await tester.pumpAndSettle();
 
@@ -928,6 +952,369 @@ void main() {
       await tester.tap(find.text(l.limitReachedUpgrade));
       await tester.pumpAndSettle();
       expect(find.text('paywall-marker'), findsOneWidget);
+    });
+  });
+
+  group('CreateReminderScreen validation', () {
+    testWidgets('save stays disabled until the title is non-blank', (
+      tester,
+    ) async {
+      await tester.pumpWidget(pumpApp());
+      await tester.pumpAndSettle();
+
+      // A blank form cannot submit, and the button itself is disabled so the
+      // user never sees a validator error only after an avoidable tap.
+      expect(saveButton(tester).onPressed, isNull);
+
+      await tester.enterText(find.byType(TextFormField).first, '   ');
+      await tester.pump();
+      expect(saveButton(tester).onPressed, isNull);
+
+      await tester.tap(find.byType(SandPrimaryButton), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      verifyNever(() => createReminderUsecase.call(any(), any()));
+      verifyNever(() => updateReminderUsecase.call(any()));
+
+      await tester.enterText(find.byType(TextFormField).first, 'Dentist');
+      await tester.pump();
+      expect(saveButton(tester).onPressed, isNotNull);
+
+      // Clearing the title re-disables the action, so a stale valid state can
+      // never submit trimmed-to-empty text.
+      await tester.enterText(find.byType(TextFormField).first, '   ');
+      await tester.pump();
+      expect(saveButton(tester).onPressed, isNull);
+    });
+
+    testWidgets('edit mode derives the initial state from the prefill', (
+      tester,
+    ) async {
+      await tester.pumpWidget(pumpApp(reminder: reminder));
+      await tester.pumpAndSettle();
+
+      expect(saveButton(tester).onPressed, isNotNull);
+
+      await tester.enterText(find.byType(TextFormField).first, '');
+      await tester.pump();
+      expect(saveButton(tester).onPressed, isNull);
+    });
+
+    testWidgets('valid save persists trimmed fields, type and repeat rule', (
+      tester,
+    ) async {
+      when(
+        () => peopleRepository.getFamilyIdsForUser(any()),
+      ).thenAnswer((_) async => ['fam-1']);
+      when(
+        () => createReminderUsecase.call(any(), any()),
+      ).thenAnswer((_) async => const Right('new-id'));
+
+      final service = _FakeNotificationService();
+      final router = buildTestRouter(notificationService: service);
+      final l = await openCreateEditor(
+        tester,
+        router: router,
+        notificationService: service,
+      );
+
+      await tester.enterText(find.byType(TextFormField).first, '  Dentist  ');
+      await tester.enterText(
+        find.byType(TextFormField).at(1),
+        '  Check-up  ',
+      );
+      await tester.ensureVisible(find.text(l.createReminderTypeChores));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l.createReminderTypeChores));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text(l.createReminderRepeatMonthly));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l.createReminderRepeatMonthly));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text(l.createReminderSaveButton));
+      await tester.pumpAndSettle();
+
+      final captured =
+          verify(
+                () => createReminderUsecase.call(captureAny(), any()),
+              ).captured.single
+              as ReminderModel;
+      expect(captured.title, 'Dentist');
+      expect(captured.body, 'Check-up');
+      expect(captured.type, ReminderType.chores);
+      expect(captured.repeatRule, 'monthly');
+      expect(captured.dueDate, '');
+      // Notifications stay off unless the toggle is enabled, but the disabled
+      // preference is still synced for the new reminder.
+      expect(service.scheduled.single.enabled, isFalse);
+    });
+
+    testWidgets('a no-family failure keeps the editor open', (tester) async {
+      when(
+        () => peopleRepository.getFamilyIdsForUser(any()),
+      ).thenAnswer((_) async => <String>[]);
+
+      await tester.pumpWidget(pumpApp());
+      await tester.pumpAndSettle();
+      final l = AppLocalizations.of(
+        tester.element(find.byType(CreateReminderScreen)),
+      )!;
+
+      await tester.enterText(find.byType(TextFormField).first, 'Dentist');
+      await tester.pump();
+      await tester.tap(find.text(l.createReminderSaveButton));
+      await tester.pumpAndSettle();
+
+      expect(find.text(l.createReminderErrorNoFamily), findsOneWidget);
+      expect(find.byType(CreateReminderScreen), findsOneWidget);
+      verifyNever(() => createReminderUsecase.call(any(), any()));
+    });
+
+    testWidgets('save is disabled while the create request is in flight', (
+      tester,
+    ) async {
+      final completer = Completer<Either<Failure, String>>();
+      when(
+        () => peopleRepository.getFamilyIdsForUser(any()),
+      ).thenAnswer((_) async => ['fam-1']);
+      when(
+        () => createReminderUsecase.call(any(), any()),
+      ).thenAnswer((_) => completer.future);
+      addTearDown(() {
+        if (!completer.isCompleted) completer.complete(const Right('new-id'));
+      });
+
+      final service = _FakeNotificationService();
+      final router = buildTestRouter(notificationService: service);
+      final l = await openCreateEditor(
+        tester,
+        router: router,
+        notificationService: service,
+      );
+
+      await tester.enterText(find.byType(TextFormField).first, 'Dentist');
+      await tester.pump();
+      await tester.tap(find.text(l.createReminderSaveButton));
+      await tester.pump();
+
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(saveButton(tester).onPressed, isNull);
+
+      // A second tap during loading must not start another request.
+      await tester.tap(find.byType(SandPrimaryButton), warnIfMissed: false);
+      await tester.pump();
+      verify(() => createReminderUsecase.call(any(), any())).called(1);
+
+      completer.complete(const Right('new-id'));
+      await tester.pumpAndSettle();
+    });
+  });
+
+  group('CreateReminderScreen due date and time', () {
+    testWidgets('date picker writes the selection as day/month/year', (
+      tester,
+    ) async {
+      await tester.pumpWidget(pumpApp());
+      await tester.pumpAndSettle();
+      final now = DateTime.now();
+
+      await tester.ensureVisible(find.byIcon(Icons.calendar_today_rounded));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.calendar_today_rounded));
+      await tester.pumpAndSettle();
+      expect(find.byType(DatePickerDialog), findsOneWidget);
+
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('${now.day}/${now.month}/${now.year}'),
+        findsOneWidget,
+      );
+      // A date without an explicit time still shows the time placeholder.
+      expect(find.text('Time'), findsNWidgets(2));
+    });
+
+    testWidgets('time picker formats the selection and keeps the date', (
+      tester,
+    ) async {
+      await tester.pumpWidget(pumpApp());
+      await tester.pumpAndSettle();
+      final now = DateTime.now();
+
+      await tester.ensureVisible(find.byIcon(Icons.access_time_rounded));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.access_time_rounded));
+      await tester.pumpAndSettle();
+      expect(find.byType(TimePickerDialog), findsOneWidget);
+
+      // The picker opens on the editor default (09:00).
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('9:00 AM'), findsOneWidget);
+      expect(
+        find.text('${now.day}/${now.month}/${now.year}'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('an unparseable stored date leaves both pickers empty', (
+      tester,
+    ) async {
+      const malformed = ReminderEntity(
+        id: 'bad-date',
+        title: 'Malformed due date',
+        body: '',
+        type: ReminderType.custom,
+        dueDate: 'not-a-date',
+        repeatRule: 'never',
+        status: 'pending',
+        createdBy: 'Mom',
+        createdAt: '2026-08-01',
+      );
+
+      await tester.pumpWidget(pumpApp(reminder: malformed));
+      await tester.pumpAndSettle();
+      final l = AppLocalizations.of(
+        tester.element(find.byType(CreateReminderScreen)),
+      )!;
+
+      // Label and placeholder share the same string: no bogus date is shown.
+      expect(find.text(l.createReminderDueDateLabel), findsNWidgets(2));
+      expect(find.text(l.createReminderTimeLabel), findsNWidgets(2));
+      expect(saveButton(tester).onPressed, isNotNull);
+    });
+  });
+
+  group('CreateReminderScreen repeat rule switching', () {
+    testWidgets('moving between rules moves the selected highlight', (
+      tester,
+    ) async {
+      await tester.pumpWidget(pumpApp());
+      await tester.pumpAndSettle();
+      final l = AppLocalizations.of(
+        tester.element(find.byType(CreateReminderScreen)),
+      )!;
+
+      await tester.ensureVisible(find.text(l.createReminderRepeatMonthly));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l.createReminderRepeatMonthly));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester
+            .widget<Text>(find.text(l.createReminderRepeatMonthly))
+            .style
+            ?.color,
+        Colors.white,
+      );
+      expect(
+        tester
+            .widget<Text>(find.text(l.createReminderRepeatNever))
+            .style
+            ?.color,
+        isNot(Colors.white),
+      );
+
+      await tester.tap(find.text(l.createReminderRepeatDaily));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester
+            .widget<Text>(find.text(l.createReminderRepeatDaily))
+            .style
+            ?.color,
+        Colors.white,
+      );
+      expect(
+        tester
+            .widget<Text>(find.text(l.createReminderRepeatMonthly))
+            .style
+            ?.color,
+        isNot(Colors.white),
+      );
+    });
+  });
+
+  group('CreateReminderScreen exact alarm permission', () {
+    testWidgets('tapping the warning action requests the permission', (
+      tester,
+    ) async {
+      final service = _FakeNotificationService()
+        ..systemGranted = true
+        ..exactAlarms = false;
+      await tester.pumpWidget(pumpApp(notificationService: service));
+      await tester.pumpAndSettle();
+      final l = AppLocalizations.of(
+        tester.element(find.byType(CreateReminderScreen)),
+      )!;
+
+      await tester.ensureVisible(find.byType(Switch));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+
+      expect(service.exactRequests, 0);
+      expect(
+        find.text(l.createReminderNotifyExactAlarmMessage),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text(l.createReminderNotifyOpenSettings));
+      await tester.pumpAndSettle();
+      expect(service.exactRequests, 1);
+    });
+
+    testWidgets('allowed exact alarms never shows the warning', (tester) async {
+      final service = _FakeNotificationService()
+        ..systemGranted = true
+        ..exactAlarms = true;
+      await tester.pumpWidget(pumpApp(notificationService: service));
+      await tester.pumpAndSettle();
+      final l = AppLocalizations.of(
+        tester.element(find.byType(CreateReminderScreen)),
+      )!;
+
+      await tester.ensureVisible(find.byType(Switch));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+
+      expect(service.exactChecks, 1);
+      expect(
+        find.text(l.createReminderNotifyExactAlarmMessage),
+        findsNothing,
+      );
+      expect(find.text(l.createReminderNotifyDisabledMessage), findsNothing);
+    });
+
+    testWidgets('denied notifications skip the exact-alarm probe', (
+      tester,
+    ) async {
+      final service = _FakeNotificationService()..systemGranted = false;
+      await tester.pumpWidget(pumpApp(notificationService: service));
+      await tester.pumpAndSettle();
+      final l = AppLocalizations.of(
+        tester.element(find.byType(CreateReminderScreen)),
+      )!;
+
+      await tester.ensureVisible(find.byType(Switch));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+
+      expect(service.permissionChecks, 1);
+      expect(service.permissionRequests, 1);
+      expect(service.exactChecks, 0);
+      expect(
+        find.text(l.createReminderNotifyDisabledMessage),
+        findsOneWidget,
+      );
+      expect(
+        find.text(l.createReminderNotifyExactAlarmMessage),
+        findsNothing,
+      );
     });
   });
 }
