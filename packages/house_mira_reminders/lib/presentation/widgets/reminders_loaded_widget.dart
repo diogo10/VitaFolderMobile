@@ -123,9 +123,9 @@ class RemindersLoadedWidget extends StatelessWidget {
     for (final key in keys) {
       final date = ReminderDateUtils.parseDueDate(key);
       if (date != null) {
-        final label =
-            '${DateFormat('EEEE').format(date)} · '
-            '${DateFormat('MMM d').format(date)}';
+        // [_DayHeader] appends the month/day itself; keep the label to the
+        // weekday so the date is not rendered twice.
+        final label = DateFormat('EEEE').format(date);
         entries
           ..add(
             _ListEntry.header(label, _HeaderType.later, date),
