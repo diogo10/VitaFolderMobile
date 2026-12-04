@@ -24,6 +24,7 @@ import 'package:house_mira_reminders/presentation/cubit/reminders_cubit.dart';
 import 'package:house_mira_reminders/presentation/screens/reminders_view.dart';
 import 'package:house_mira_reminders/presentation/widgets/reminder_widget.dart';
 import 'package:house_mira_reminders/presentation/widgets/reminders_empty_widget.dart';
+import 'package:house_mira_reminders/presentation/widgets/reminders_loaded_widget.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -290,6 +291,104 @@ void main() {
       // The create screen never opens: no editor title appears.
       expect(find.text(l.createReminderTitle), findsNothing);
       verify(() => peopleRepository.getFamilyIdsForUser('user-1')).called(1);
+    });
+
+    testWidgets('shows the empty state when loaded data is empty', (
+      tester,
+    ) async {
+      when(() => authService.isLoggedIn()).thenReturn(true);
+      when(() => authService.currentUserId).thenReturn('user-1');
+      when(
+        () => peopleRepository.getMyFamilyRole(),
+      ).thenAnswer((_) async => <String>[]);
+      when(
+        () => peopleRepository.getFamilyIdsForUser('user-1'),
+      ).thenAnswer((_) async => ['fam-1']);
+      when(
+        () => peopleRepository.getProfilesWithRoleForFamily('fam-1'),
+      ).thenAnswer((_) async => <PersonEntity>[]);
+      when(
+        () => getReminderUsecase('fam-1', type: any(named: 'type')),
+      ).thenAnswer((_) async => const Right([]));
+
+      await tester.pumpWidget(pumpView());
+      await tester.pumpAndSettle();
+
+      expect(find.byType(RemindersEmptyWidget), findsOneWidget);
+      expect(find.byType(RemindersLoadedWidget), findsNothing);
+      expect(find.byType(ReminderWidget), findsNothing);
+    });
+
+    testWidgets('shows the empty state when filters exclude every reminder', (
+      tester,
+    ) async {
+      when(() => authService.isLoggedIn()).thenReturn(true);
+      when(() => authService.currentUserId).thenReturn('user-1');
+      when(
+        () => peopleRepository.getMyFamilyRole(),
+      ).thenAnswer((_) async => <String>[]);
+      when(
+        () => peopleRepository.getFamilyIdsForUser('user-1'),
+      ).thenAnswer((_) async => ['fam-1']);
+      when(
+        () => peopleRepository.getProfilesWithRoleForFamily('fam-1'),
+      ).thenAnswer((_) async => <PersonEntity>[]);
+      when(
+        () => getReminderUsecase('fam-1', type: any(named: 'type')),
+      ).thenAnswer(
+        (_) async => const Right([
+          ReminderEntity(
+            id: 'chore-1',
+            title: 'Chore',
+            body: '',
+            type: ReminderType.chores,
+            dueDate: '',
+            repeatRule: 'never',
+            status: 'pending',
+            createdBy: 'Mom',
+            createdAt: '',
+          ),
+          ReminderEntity(
+            id: 'appt-1',
+            title: 'Appointment',
+            body: '',
+            type: ReminderType.appointment,
+            dueDate: '',
+            repeatRule: 'never',
+            status: 'pending',
+            createdBy: 'Mom',
+            createdAt: '',
+          ),
+        ]),
+      );
+
+      await tester.pumpWidget(pumpView());
+      await tester.pumpAndSettle();
+
+      expect(find.text('Chore'), findsOneWidget);
+      expect(find.text('Appointment'), findsOneWidget);
+
+      final cubit =
+          tester.element(find.byType(RemindersView)).read<RemindersCubit>()
+            ..setFilterTypes({ReminderType.vaccine});
+      await tester.pumpAndSettle();
+
+      expect(find.byType(RemindersEmptyWidget), findsOneWidget);
+      expect(find.byType(RemindersLoadedWidget), findsNothing);
+      expect(find.byType(ReminderWidget), findsNothing);
+
+      cubit.setFilterTypes({ReminderType.chores});
+      await tester.pumpAndSettle();
+
+      expect(find.byType(RemindersEmptyWidget), findsNothing);
+      expect(find.text('Chore'), findsOneWidget);
+      expect(find.text('Appointment'), findsNothing);
+
+      cubit.setFilterTypes({});
+      await tester.pumpAndSettle();
+
+      expect(find.text('Chore'), findsOneWidget);
+      expect(find.text('Appointment'), findsOneWidget);
     });
   });
 }

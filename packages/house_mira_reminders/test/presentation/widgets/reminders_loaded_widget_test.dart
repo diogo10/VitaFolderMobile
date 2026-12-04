@@ -14,6 +14,7 @@ import 'package:house_mira_reminders/domain/entities/reminder_type.dart';
 import 'package:house_mira_reminders/domain/repository/reminder_repository.dart';
 import 'package:house_mira_reminders/domain/usecase/get_reminder_usecase.dart';
 import 'package:house_mira_reminders/presentation/cubit/reminders_cubit.dart';
+import 'package:house_mira_reminders/presentation/widgets/reminder_widget.dart';
 import 'package:house_mira_reminders/presentation/widgets/reminders_loaded_widget.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
 import 'package:mocktail/mocktail.dart';
@@ -188,7 +189,11 @@ void main() {
         'Saturday',
         'Sunday',
       ][later.weekday - 1];
-      expect(find.textContaining(weekday), findsOneWidget);
+      // The weekday label carries the date once (not duplicated).
+      expect(
+        find.text('$weekday · ${_monthDay(later)}'),
+        findsOneWidget,
+      );
       expect(find.text('Reminder 1'), findsOneWidget);
     });
 
@@ -252,6 +257,59 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Reminder 1'), findsOneWidget);
+    });
+
+    testWidgets('renders only the end note when there are no reminders', (
+      tester,
+    ) async {
+      await tester.pumpWidget(pumpApp(const []));
+      final l = AppLocalizations.of(
+        tester.element(find.byType(RemindersLoadedWidget)),
+      )!;
+
+      expect(find.byType(ReminderWidget), findsNothing);
+      expect(find.text(l.remindersAllCaughtUp), findsOneWidget);
+      expect(find.text(l.remindersLoadedSectionToday), findsNothing);
+    });
+
+    testWidgets('renders long content at 320x640 without overflow', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final nowDt = DateTime.now();
+      const longTitle =
+          'A very long reminder title that has to wrap across '
+          'several lines on a narrow phone screen';
+      const longBody =
+          'A long body that also wraps and is clamped to two '
+          'lines so the card stays readable at the smallest supported width.';
+      final reminders = [
+        makeReminder(
+          '1',
+          fmt(nowDt),
+        ).copyWith(title: longTitle, body: longBody),
+        makeReminder('2', ''),
+        makeReminder(
+          '3',
+          fmt(nowDt.add(const Duration(days: 3))),
+        ).copyWith(repeatRule: 'weekly'),
+      ];
+
+      await tester.pumpWidget(pumpApp(reminders));
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(ReminderWidget), findsWidgets);
+      expect(find.text(longTitle), findsOneWidget);
+
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
     });
   });
 }
