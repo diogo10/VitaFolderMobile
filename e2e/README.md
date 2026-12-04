@@ -78,9 +78,10 @@ The note ids are pinned by
 reminder ids by
 `packages/house_mira_reminders/test/presentation/reminders_semantics_test.dart`.
 The bottom-bar ids (`nav-home`, `nav-people`, `nav-notes`, `nav-reminders`,
-`nav-account`) and their `selected` state are pinned by `test/widget_test.dart`,
-which is the contract the performance benchmark times. Moving one fails fast in
-`flutter test` instead of on a device.
+`nav-account`) and their `selected` state are pinned by `test/widget_test.dart`
+and `test/features/shell/main_shell_semantics_test.dart`, which is the contract
+the performance benchmark times. Moving one fails fast in `flutter test`
+instead of on a device.
 
 `pages/people_page.ts` and `pages/paywall_page.ts` cover the ids pinned by
 `packages/house_mira_people/test/presentation/people_semantics_contract_test.dart`
@@ -166,7 +167,13 @@ benchmark.
   with `no node (match count 0)` and a screenshot of the dialog.
 - **The home tab is not reachable by text.** Flutter's `BottomNavigationBar`
   exposes each tab as one node named `Home\nTab 1 of 5`, so the post-onboarding
-  anchor is `getByRole('button', /^Home/)`, not `getByText('Home')`.
+  anchor is `getByRole('button', /^Home/)`, not `getByText('Home')`. Taps go
+  through the `nav-*` id instead: Flutter gives an `identifier` its own node,
+  which sits inside the named button, and the runner refuses to tap a container
+  whose touch points belong to a descendant ("no parent-owned touch point
+  outside its interactive descendants"). `HomeShellPage.openTab` therefore
+  asserts the accessible name and taps `nav-<tab>`, the same node the
+  performance benchmark times.
 
 ## What a green run looks like
 

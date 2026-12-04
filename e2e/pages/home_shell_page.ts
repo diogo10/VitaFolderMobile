@@ -45,9 +45,21 @@ export class HomeShellPage extends BasePage {
     await this.expectVisible(this.tab(tab), timeout);
   }
 
-  /** Taps a destination by its accessible tab name. */
+  /**
+   * Opens a destination: asserts it is announced under its accessible name,
+   * then taps the `nav-*` semantics node the widget test pins.
+   *
+   * The destination's named button is a container, and the identifier lives on
+   * its icon node (Flutter always gives an `identifier` its own node), so the
+   * runner refuses to tap the container itself: "no parent-owned touch point
+   * outside its interactive descendants". Tapping the id lands on the same
+   * `InkResponse`; the name assertion keeps the screen-reader contract, and
+   * `test/features/shell/main_shell_semantics_test.dart` pins that the
+   * destination stays a single, tappable button.
+   */
   async openTab(tab: ShellTab): Promise<void> {
-    await this.role('button', TAB_NAMES[tab]).tap();
+    await this.expectVisible(this.role('button', TAB_NAMES[tab]));
+    await this.tab(tab).tap();
   }
 
   /** Taps a destination by its semantics id (the path the performance test times). */

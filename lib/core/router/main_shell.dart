@@ -43,9 +43,15 @@ class MainShell extends StatelessWidget {
           )
         : icon;
 
+    // `BottomNavigationBar` already wraps every destination in a button node
+    // carrying the label, "Tab n of 5", the selected state and the tap action.
+    // Declaring `button: true` here would nest a second button inside it, which
+    // a device runner cannot tap (the destination's touch points belong to the
+    // nested node) and a screen reader announces twice. The identifier and the
+    // selected state stay on this node: `test/widget_test.dart` and the
+    // performance benchmark time a tab switch by them.
     final semantics = SandSemantics(
       identifier: _tabIdentifiers[index],
-      button: true,
       selected: isSelected,
       child: iconWithBadge,
     );
