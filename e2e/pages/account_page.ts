@@ -50,6 +50,7 @@ export class AccountPage extends BasePage {
   readonly loginError: Locator = this.testId('account-login-error');
   readonly loaded: Locator = this.testId('account-loaded');
   readonly signOutRow: Locator = this.testId('account-sign-out');
+  readonly signedOutNotice: Locator = this.testId('account-signed-out');
 
   private readonly onboarding: OnboardingPage;
   private readonly shell: HomeShellPage;
@@ -118,7 +119,24 @@ export class AccountPage extends BasePage {
     await this.scrollTo(this.signOutRow, { timeout: COLD_START });
     await this.signOutRow.tap();
 
+    // The "You have been signed out." snackbar is pinned above the bottom bar,
+    // right where a viewport scroll gesture starts (agent-device's default
+    // amount puts the finger at 80% of the height). While it is up the drag is
+    // swallowed and scrollUntilVisible fails with ENGINE_FAILURE ("scroll down
+    // moved nothing"), so wait for it to auto-dismiss before scrolling the
+    // form into view. It is a transient node, so look for it first: checking
+    // only that it is gone would pass in the frame before it appears.
+    await this.waitForSignedOutNoticeToClear();
+
     await this.waitForSignedOutForm();
     await this.expectAbsent(this.loaded);
+  }
+
+  /**
+   * Waits for the sign-out confirmation snackbar to appear, then auto-dismiss.
+   */
+  private async waitForSignedOutNoticeToClear(): Promise<void> {
+    await this.expectVisible(this.signedOutNotice, COLD_START);
+    await this.expectAbsent(this.signedOutNotice, COLD_START);
   }
 }

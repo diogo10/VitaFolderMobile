@@ -46,6 +46,7 @@ and `tool/test_check_e2e_page_objects.py` pins the check itself.
 | `account-email-field` / `account-password-field` | `AccountNoAccountAuthWidget` (`SandLabeledField`) |
 | `account-sign-in-button` | `AccountNoAccountAuthWidget` (`SandPrimaryButton`) |
 | `account-login-error` | `AccountView`, on the failed sign-in snackbar |
+| `account-signed-out` | `AccountView`, on the signed-out snackbar |
 | `account-loaded` | `AccountLoadedWidget`, the signed-in anchor |
 | `account-sign-out` | `AccountSettingsWidget`, the sign-out row |
 | `notes-add-button` | `NotesView`, the add FAB |
@@ -72,7 +73,9 @@ The onboarding ids and the three login-form ids are pinned by
 `test/features/onboarding/onboarding_semantics_test.dart` and
 `packages/house_mira_account/test/presentation/views/account_login_semantics_test.dart`;
 `account-sign-out` is pinned by
-`packages/house_mira_account/test/presentation/views/account_settings_widget_test.dart`.
+`packages/house_mira_account/test/presentation/views/account_settings_widget_test.dart`;
+`account-signed-out` is pinned by
+`packages/house_mira_account/test/presentation/views/account_view_test.dart`.
 The note ids are pinned by
 `packages/house_mira_notes/test/presentation/notes_semantics_test.dart` and the
 reminder ids by

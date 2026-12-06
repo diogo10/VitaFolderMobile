@@ -55,7 +55,20 @@ class _AccountViewState extends State<AccountView> {
         if (state is AccountLogoutSuccess) {
           ScaffoldMessenger.of(
             context,
-          ).showSnackBar(SnackBar(content: Text(l.accountSignedOut)));
+          ).showSnackBar(
+            SnackBar(
+              // Stable e2e anchor: the copy is localized, the id is not. The
+              // login suite waits for this snackbar to clear before scrolling
+              // the signed-out form into view, because a fixed snackbar sits
+              // where the synthesized viewport scroll starts and swallows it.
+              content: Semantics(
+                identifier: 'account-signed-out',
+                container: true,
+                liveRegion: true,
+                child: Text(l.accountSignedOut),
+              ),
+            ),
+          );
 
           _refreshAllTabs();
         }
