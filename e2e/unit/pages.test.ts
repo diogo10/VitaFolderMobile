@@ -70,6 +70,7 @@ test('createPages builds every page object and its typed locators', () => {
     'onboarding-cta-finish',
     'account-email-field',
     'account-sign-out',
+    'account-signed-out',
     'notes-add-button',
     'note-editor-save',
     'reminders-add-button',

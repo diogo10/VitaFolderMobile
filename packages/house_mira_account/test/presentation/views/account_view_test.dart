@@ -87,24 +87,35 @@ void main() {
     testWidgets('shows the signed-out snackbar and refreshes the tabs', (
       tester,
     ) async {
-      var refreshes = 0;
-      final cubit = TestAccountCubit()
-        ..forceState(
-          const AccountLoaded(
-            userName: 'Ana',
-            email: 'ana@example.com',
-            familyCode: 'ABC123',
-            myRole: 'member',
-          ),
+      final semantics = tester.ensureSemantics();
+      try {
+        var refreshes = 0;
+        final cubit = TestAccountCubit()
+          ..forceState(
+            const AccountLoaded(
+              userName: 'Ana',
+              email: 'ana@example.com',
+              familyCode: 'ABC123',
+              myRole: 'member',
+            ),
+          );
+        await pumpView(tester, cubit, onAuthChanged: () => refreshes++);
+
+        cubit.forceState(const AccountLogoutSuccess());
+        await pumpBounded(tester);
+
+        expect(find.text(l10n(tester).accountSignedOut), findsOneWidget);
+        // The device login suite waits for this id to clear before scrolling,
+        // so it must stay on the snackbar node.
+        expect(
+          find.bySemanticsIdentifier('account-signed-out'),
+          findsOneWidget,
         );
-      await pumpView(tester, cubit, onAuthChanged: () => refreshes++);
-
-      cubit.forceState(const AccountLogoutSuccess());
-      await pumpBounded(tester);
-
-      expect(find.text(l10n(tester).accountSignedOut), findsOneWidget);
-      expect(refreshes, 1);
-      expect(find.byType(NoAccountView), findsOneWidget);
+        expect(refreshes, 1);
+        expect(find.byType(NoAccountView), findsOneWidget);
+      } finally {
+        semantics.dispose();
+      }
     });
   });
 
