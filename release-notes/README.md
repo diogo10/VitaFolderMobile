@@ -6,9 +6,10 @@ without changing its name.
 
 ```
 release-notes/
-  1.0.7.md   # next release (pubspec.yaml 1.0.7+8)
+  1.0.8.md   # next release (pubspec.yaml 1.0.8+9)
+  1.0.7.md   # in production
   1.0.6.md   # internal testing only
-  1.0.5.md   # in production
+  1.0.5.md   # superseded by 1.0.7
 ```
 
 ## What each file holds
@@ -42,7 +43,8 @@ release-notes/
 
 | Version | Build | Date | Channel | Notes |
 | --- | --- | --- | --- | --- |
-| [1.0.7](1.0.7.md) | 8 | 2026-10-28 | next | First production build since 1.0.5; carries the 1.0.6 fixes |
+| [1.0.8](1.0.8.md) | 9 | 2026-12-08 | next | Sign-up/invite validation, accessibility and sand design refresh, reminders header fix, Android launch-crash fix |
+| [1.0.7](1.0.7.md) | 8 | 2026-10-28 | production | First production build since 1.0.5; carries the 1.0.6 fixes |
 | [1.0.6](1.0.6.md) | 7 | 2026-10-27 | internal | Never promoted; superseded by 1.0.7 |
 | [1.0.5](1.0.5.md) | 6 | 2026-10-22 | production | Sign in with Apple |
 
