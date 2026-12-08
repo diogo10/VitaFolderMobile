@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:house_mira_core/theme/app_constants.dart';
+import 'package:house_mira_core/theme/sand_palette.dart';
 
 /// AppTheme provides light and dark theme configurations with Material 3
 /// support
@@ -42,143 +43,151 @@ class AppTheme {
   // 🌈 COLOR SCHEMES - Material 3 compliant
   // ═══════════════════════════════════════════════════════════════════
 
-  /// Light color scheme
+  /// Light color scheme.
+  ///
+  /// Mirrors `SandPalette` (see `DESIGN.md`): the Material scheme exists so
+  /// framework widgets inherit the sand identity instead of Material's
+  /// baseline purple/gold. Screens still paint `sand50` themselves.
   static ColorScheme lightScheme() {
     return const ColorScheme(
       brightness: Brightness.light,
-      primary: Color(0xFFc2b299),
-      surfaceTint: Color(0xFFc2b299),
-      onPrimary: Color(0xFF000000),
-      primaryContainer: Color(0xFFffffe9),
-      onPrimaryContainer: Color(0xFF9a8a71),
-      secondary: Color(0xFFC2B299),
-      onSecondary: Color(0xFF000000),
-      secondaryContainer: Color(0xFFffffe9),
-      onSecondaryContainer: Color(0xFF9a8a71),
-      tertiary: Color(0xFF539AD5),
-      onTertiary: Color(0xFF000000),
-      tertiaryContainer: Color(0xFFa3eaff),
-      onTertiaryContainer: Color(0xFF2b72ad),
-      error: Color(0xFFBA1A1A),
-      onError: Color(0xFFFFFFFF),
-      errorContainer: Color(0xFFFFDAD6),
-      onErrorContainer: Color(0xFF93000A),
-      surface: Color(0xFFFFFBFE),
-      onSurface: Color(0xFF1C1B1F),
-      onSurfaceVariant: Color(0xFF49454F),
-      outline: Color(0xFF79747E),
-      outlineVariant: Color(0xFFCAC4D0),
-      shadow: Color(0xFF000000),
-      scrim: Color(0xFF000000),
-      inverseSurface: Color(0xFF313033),
-      onInverseSurface: Color(0xFFF4EFF4),
-      inversePrimary: Color(0xFFae9e85),
-      primaryFixed: Color(0xFFffffe9),
-      onPrimaryFixed: Color(0xFF86765d),
-      primaryFixedDim: Color(0xFFfeeed5),
-      onPrimaryFixedVariant: Color(0xFFae9e85),
-      secondaryFixed: Color(0xFFffffe9),
-      onSecondaryFixed: Color(0xFF86765d),
-      secondaryFixedDim: Color(0xFFfeeed5),
-      onSecondaryFixedVariant: Color(0xFFae9e85),
-      tertiaryFixed: Color(0xFFa3eaff),
-      onTertiaryFixed: Color(0xFF175e99),
-      tertiaryFixedDim: Color(0xFF8fd6ff),
-      onTertiaryFixedVariant: Color(0xFF3f86c1),
-      surfaceDim: Color(0xFFE6E0E9),
-      surfaceBright: Color(0xFFFFFBFE),
-      surfaceContainerLowest: Color(0xFFFFFFFF),
-      surfaceContainerLow: Color(0xFFF7F2FA),
-      surfaceContainer: Color(0xFFF3EDF7),
-      surfaceContainerHigh: Color(0xFFECE6F0),
-      surfaceContainerHighest: Color(0xFFE6E0E9),
+      primary: SandPalette.sand500,
+      surfaceTint: SandPalette.sand500,
+      onPrimary: SandPalette.surface,
+      primaryContainer: SandPalette.sand100,
+      onPrimaryContainer: SandPalette.sand700,
+      secondary: SandPalette.sand600,
+      onSecondary: SandPalette.sand50,
+      secondaryContainer: SandPalette.sand100,
+      onSecondaryContainer: SandPalette.sand600,
+      tertiary: SandPalette.sand700,
+      onTertiary: SandPalette.sand50,
+      tertiaryContainer: SandPalette.sand200,
+      onTertiaryContainer: SandPalette.sand700,
+      error: StatusColors.error,
+      onError: SandPalette.surface,
+      errorContainer: StatusColors.errorContainer,
+      onErrorContainer: StatusColors.onErrorContainer,
+      surface: SandPalette.surface,
+      onSurface: SandPalette.sand700,
+      onSurfaceVariant: SandPalette.sand600,
+      outline: SandPalette.sand400,
+      outlineVariant: SandPalette.sand200,
+      shadow: SandPalette.sand600,
+      scrim: SandPalette.scrim,
+      inverseSurface: SandPalette.sand700,
+      onInverseSurface: SandPalette.sand50,
+      inversePrimary: SandPalette.sand300,
+      primaryFixed: SandPalette.sand50,
+      onPrimaryFixed: SandPalette.sand700,
+      primaryFixedDim: SandPalette.sand100,
+      onPrimaryFixedVariant: SandPalette.sand600,
+      secondaryFixed: SandPalette.sand50,
+      onSecondaryFixed: SandPalette.sand700,
+      secondaryFixedDim: SandPalette.sand100,
+      onSecondaryFixedVariant: SandPalette.sand600,
+      tertiaryFixed: SandPalette.sand200,
+      onTertiaryFixed: SandPalette.sand700,
+      tertiaryFixedDim: SandPalette.sand300,
+      onTertiaryFixedVariant: SandPalette.sand600,
+      surfaceDim: SandPalette.sand100,
+      surfaceBright: SandPalette.surface,
+      surfaceContainerLowest: SandPalette.surface,
+      surfaceContainerLow: SandPalette.sand50,
+      surfaceContainer: SandPalette.sand50,
+      surfaceContainerHigh: SandPalette.sand100,
+      surfaceContainerHighest: SandPalette.sand200,
     );
   }
 
-  /// Dark color scheme
+  /// Dark color scheme.
+  ///
+  /// Not wired into `MaterialApp` (the product is light-first by design, see
+  /// `DESIGN.md`), but kept warm and sand-derived so a future dark mode cannot
+  /// start from stale gold values.
   static ColorScheme darkScheme() {
     return const ColorScheme(
       brightness: Brightness.dark,
-      primary: Color(0xFFae9e85),
-      surfaceTint: Color(0xFFae9e85),
-      onPrimary: Color(0xFF000000),
-      primaryContainer: Color(0xFF86765d),
-      onPrimaryContainer: Color(0xFF000000),
-      secondary: Color(0xFFae9e85),
-      onSecondary: Color(0xFF000000),
-      secondaryContainer: Color(0xFF86765d),
-      onSecondaryContainer: Color(0xFF000000),
-      tertiary: Color(0xFF3f86c1),
-      onTertiary: Color(0xFF000000),
-      tertiaryContainer: Color(0xFF175e99),
-      onTertiaryContainer: Color(0xFFFFFFFF),
-      error: Color(0xFFFFB4AB),
-      onError: Color(0xFF000000),
-      errorContainer: Color(0xFF93000A),
-      onErrorContainer: Color(0xFFFFFFFF),
-      surface: Color(0xFF10090D),
-      onSurface: Color(0xFFE6E0E9),
-      onSurfaceVariant: Color(0xFFCAC4D0),
-      outline: Color(0xFF938F99),
-      outlineVariant: Color(0xFF49454F),
-      shadow: Color(0xFF000000),
-      scrim: Color(0xFF000000),
-      inverseSurface: Color(0xFFE6E0E9),
-      onInverseSurface: Color(0xFF313033),
-      inversePrimary: Color(0xFFc2b299),
-      primaryFixed: Color(0xFFffffe9),
-      onPrimaryFixed: Color(0xFF86765d),
-      primaryFixedDim: Color(0xFFfeeed5),
-      onPrimaryFixedVariant: Color(0xFFae9e85),
-      secondaryFixed: Color(0xFFffffe9),
-      onSecondaryFixed: Color(0xFF86765d),
-      secondaryFixedDim: Color(0xFFfeeed5),
-      onSecondaryFixedVariant: Color(0xFFae9e85),
-      tertiaryFixed: Color(0xFFa3eaff),
-      onTertiaryFixed: Color(0xFF175e99),
-      tertiaryFixedDim: Color(0xFF8fd6ff),
-      onTertiaryFixedVariant: Color(0xFF3f86c1),
-      surfaceDim: Color(0xFF10090D),
-      surfaceBright: Color(0xFF362F33),
-      surfaceContainerLowest: Color(0xFF0B0509),
-      surfaceContainerLow: Color(0xFF1D1418),
-      surfaceContainer: Color(0xFF211A1E),
-      surfaceContainerHigh: Color(0xFF2B2329),
-      surfaceContainerHighest: Color(0xFF362F33),
+      primary: SandPalette.sand300,
+      surfaceTint: SandPalette.sand300,
+      onPrimary: SandPalette.sand700,
+      primaryContainer: SandPalette.sand600,
+      onPrimaryContainer: SandPalette.sand50,
+      secondary: SandPalette.sand300,
+      onSecondary: SandPalette.sand700,
+      secondaryContainer: SandPalette.sand600,
+      onSecondaryContainer: SandPalette.sand50,
+      tertiary: SandPalette.sand300,
+      onTertiary: SandPalette.sand700,
+      tertiaryContainer: SandPalette.sand700,
+      onTertiaryContainer: SandPalette.sand50,
+      error: StatusColors.errorDark,
+      onError: SandPalette.sand700,
+      errorContainer: StatusColors.onErrorContainer,
+      onErrorContainer: SandPalette.surface,
+      surface: SandPalette.night900,
+      onSurface: SandPalette.sand100,
+      onSurfaceVariant: SandPalette.sand300,
+      outline: SandPalette.sand400,
+      outlineVariant: SandPalette.sand600,
+      shadow: SandPalette.scrim,
+      scrim: SandPalette.scrim,
+      inverseSurface: SandPalette.sand100,
+      onInverseSurface: SandPalette.sand700,
+      inversePrimary: SandPalette.sand500,
+      primaryFixed: SandPalette.sand50,
+      onPrimaryFixed: SandPalette.sand700,
+      primaryFixedDim: SandPalette.sand100,
+      onPrimaryFixedVariant: SandPalette.sand600,
+      secondaryFixed: SandPalette.sand50,
+      onSecondaryFixed: SandPalette.sand700,
+      secondaryFixedDim: SandPalette.sand100,
+      onSecondaryFixedVariant: SandPalette.sand600,
+      tertiaryFixed: SandPalette.sand200,
+      onTertiaryFixed: SandPalette.sand700,
+      tertiaryFixedDim: SandPalette.sand300,
+      onTertiaryFixedVariant: SandPalette.sand600,
+      surfaceDim: SandPalette.night900,
+      surfaceBright: SandPalette.night500,
+      surfaceContainerLowest: SandPalette.night950,
+      surfaceContainerLow: SandPalette.night800,
+      surfaceContainer: SandPalette.night700,
+      surfaceContainerHigh: SandPalette.night600,
+      surfaceContainerHighest: SandPalette.night500,
     );
   }
 
   /// Light medium contrast color scheme
   static ColorScheme lightMediumContrastScheme() {
     return lightScheme().copyWith(
-      primary: const Color(0xFFb3a38a),
-      surface: const Color(0xFFfaf6f9),
+      primary: SandPalette.sand600,
+      surface: SandPalette.sand50,
     );
   }
 
   /// Light high contrast color scheme
   static ColorScheme lightHighContrastScheme() {
     return lightScheme().copyWith(
-      primary: const Color(0xFFa4947b),
-      surface: const Color(0xFFf5f1f4),
-      outline: const Color(0xff000000),
+      primary: SandPalette.sand700,
+      surface: SandPalette.sand50,
+      outline: SandPalette.scrim,
     );
   }
 
   /// Dark medium contrast color scheme
   static ColorScheme darkMediumContrastScheme() {
     return darkScheme().copyWith(
-      primary: const Color(0xFFbdad94),
-      surface: const Color(0xFF150e12),
+      primary: SandPalette.sand200,
+      surface: SandPalette.night900,
     );
   }
 
   /// Dark high contrast color scheme
   static ColorScheme darkHighContrastScheme() {
     return darkScheme().copyWith(
-      primary: const Color(0xFFccbca3),
-      surface: const Color(0xFF1a1317),
-      outline: const Color(0xffffffff),
+      primary: SandPalette.sand100,
+      surface: SandPalette.night800,
+      outline: SandPalette.surface,
     );
   }
 
@@ -213,8 +222,9 @@ class AppTheme {
       checkboxTheme: _checkboxTheme,
       radioTheme: _radioTheme,
       sliderTheme: _sliderTheme,
-      scaffoldBackgroundColor: colorScheme.surface,
-      canvasColor: colorScheme.surface,
+      // Screens, dialogs and sheets sit on the sand page, not on pure white.
+      scaffoldBackgroundColor: SandPalette.sand50,
+      canvasColor: SandPalette.sand50,
     );
   }
 
@@ -360,18 +370,18 @@ class AppTheme {
           ),
           shape: WidgetStateProperty.all(
             RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppConstants.radiusMD),
+              borderRadius: BorderRadius.circular(AppConstants.radiusLG),
             ),
           ),
           backgroundColor: WidgetStateProperty.resolveWith((states) {
             if (states.contains(WidgetState.disabled)) {
-              return colorScheme.onSurface.withValues(alpha: 0.12);
+              return SandPalette.sand200;
             }
-            return colorScheme.primary;
+            return SandPalette.sand500;
           }),
           foregroundColor: WidgetStateProperty.resolveWith((states) {
             if (states.contains(WidgetState.disabled)) {
-              return colorScheme.onSurface.withValues(alpha: 0.38);
+              return SandPalette.sand600;
             }
             return colorScheme.onPrimary;
           }),
@@ -387,7 +397,7 @@ class AppTheme {
             }
             return null;
           }),
-          shadowColor: WidgetStateProperty.all(colorScheme.shadow),
+          shadowColor: WidgetStateProperty.all(SandPalette.shadowSoft),
         ),
       );
 
@@ -403,18 +413,18 @@ class AppTheme {
           ),
           shape: WidgetStateProperty.all(
             RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppConstants.radiusMD),
+              borderRadius: BorderRadius.circular(AppConstants.radiusLG),
             ),
           ),
           backgroundColor: WidgetStateProperty.resolveWith((states) {
             if (states.contains(WidgetState.disabled)) {
-              return colorScheme.onSurface.withValues(alpha: 0.12);
+              return SandPalette.sand200;
             }
             return colorScheme.secondaryContainer;
           }),
           foregroundColor: WidgetStateProperty.resolveWith((states) {
             if (states.contains(WidgetState.disabled)) {
-              return colorScheme.onSurface.withValues(alpha: 0.38);
+              return SandPalette.sand600;
             }
             return colorScheme.onSecondaryContainer;
           }),
@@ -442,24 +452,24 @@ class AppTheme {
           ),
           shape: WidgetStateProperty.all(
             RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppConstants.radiusMD),
+              borderRadius: BorderRadius.circular(AppConstants.radiusLG),
             ),
           ),
           foregroundColor: WidgetStateProperty.resolveWith((states) {
             if (states.contains(WidgetState.disabled)) {
-              return colorScheme.onSurface.withValues(alpha: 0.38);
+              return SandPalette.sand600;
             }
-            return colorScheme.primary;
+            return SandPalette.sand500;
           }),
           overlayColor: WidgetStateProperty.resolveWith((states) {
             if (states.contains(WidgetState.pressed)) {
-              return colorScheme.primary.withValues(alpha: 0.1);
+              return SandPalette.sand500;
             }
             if (states.contains(WidgetState.hovered)) {
-              return colorScheme.primary.withValues(alpha: 0.08);
+              return SandPalette.sand500;
             }
             if (states.contains(WidgetState.focused)) {
-              return colorScheme.primary.withValues(alpha: 0.1);
+              return SandPalette.sand500;
             }
             return null;
           }),
@@ -478,32 +488,32 @@ class AppTheme {
           ),
           shape: WidgetStateProperty.all(
             RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppConstants.radiusMD),
+              borderRadius: BorderRadius.circular(AppConstants.radiusLG),
             ),
           ),
           side: WidgetStateProperty.resolveWith((states) {
             if (states.contains(WidgetState.disabled)) {
-              return BorderSide(
-                color: colorScheme.onSurface.withValues(alpha: 0.12),
+              return const BorderSide(
+                color: SandPalette.sand200,
               );
             }
             if (states.contains(WidgetState.focused)) {
-              return BorderSide(color: colorScheme.primary);
+              return const BorderSide(color: SandPalette.sand500);
             }
-            return BorderSide(color: colorScheme.outline);
+            return const BorderSide(color: SandPalette.sand400);
           }),
           foregroundColor: WidgetStateProperty.resolveWith((states) {
             if (states.contains(WidgetState.disabled)) {
-              return colorScheme.onSurface.withValues(alpha: 0.38);
+              return SandPalette.sand600;
             }
-            return colorScheme.primary;
+            return SandPalette.sand500;
           }),
           overlayColor: WidgetStateProperty.resolveWith((states) {
             if (states.contains(WidgetState.pressed)) {
-              return colorScheme.primary.withValues(alpha: 0.1);
+              return SandPalette.sand500;
             }
             if (states.contains(WidgetState.hovered)) {
-              return colorScheme.primary.withValues(alpha: 0.08);
+              return SandPalette.sand500;
             }
             return null;
           }),
@@ -516,16 +526,16 @@ class AppTheme {
         style: ButtonStyle(
           foregroundColor: WidgetStateProperty.resolveWith((states) {
             if (states.contains(WidgetState.disabled)) {
-              return colorScheme.onSurface.withValues(alpha: 0.38);
+              return SandPalette.sand600;
             }
-            return colorScheme.onSurfaceVariant;
+            return SandPalette.sand600;
           }),
           overlayColor: WidgetStateProperty.resolveWith((states) {
             if (states.contains(WidgetState.pressed)) {
-              return colorScheme.onSurfaceVariant.withValues(alpha: 0.1);
+              return SandPalette.sand600;
             }
             if (states.contains(WidgetState.hovered)) {
-              return colorScheme.onSurfaceVariant.withValues(alpha: 0.08);
+              return SandPalette.sand600;
             }
             return null;
           }),
@@ -540,16 +550,16 @@ class AppTheme {
           vertical: AppConstants.spacingMD,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppConstants.radiusMD),
+          borderRadius: BorderRadius.circular(AppConstants.radiusLG),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppConstants.radiusMD),
+          borderRadius: BorderRadius.circular(AppConstants.radiusLG),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppConstants.radiusMD),
+          borderRadius: BorderRadius.circular(AppConstants.radiusLG),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppConstants.radiusMD),
+          borderRadius: BorderRadius.circular(AppConstants.radiusLG),
         ),
       );
 
@@ -600,12 +610,20 @@ class AppTheme {
   );
 
   /// Bottom navigation bar theme
-  static const BottomNavigationBarThemeData
-  _bottomNavigationBarTheme = BottomNavigationBarThemeData(
-    type: BottomNavigationBarType.fixed,
-    selectedLabelStyle: TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
-    unselectedLabelStyle: TextStyle(fontWeight: FontWeight.w500, fontSize: 12),
-  );
+  static const BottomNavigationBarThemeData _bottomNavigationBarTheme =
+      BottomNavigationBarThemeData(
+        type: BottomNavigationBarType.fixed,
+        selectedLabelStyle: TextStyle(
+          fontFamily: AppConstants.fontFamily,
+          fontWeight: FontWeight.w700,
+          fontSize: AppConstants.fontSizeBodySmall,
+        ),
+        unselectedLabelStyle: TextStyle(
+          fontFamily: AppConstants.fontFamily,
+          fontWeight: FontWeight.w500,
+          fontSize: AppConstants.fontSizeBodySmall,
+        ),
+      );
 
   /// Tab bar theme
   static const TabBarThemeData _tabBarTheme = TabBarThemeData(
@@ -620,7 +638,7 @@ class AppTheme {
       SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return colorScheme.primary;
+            return SandPalette.sand500;
           }
           return null;
         }),
@@ -649,11 +667,11 @@ class AppTheme {
 /// Custom theme colors extension for additional brand colors
 extension CustomColors on ColorScheme {
   /// Success color for positive actions and states
-  Color get success => const Color(0xFF2E7D32);
+  Color get success => StatusColors.success;
 
   /// Warning color for caution states
-  Color get warning => const Color(0xFFF57C00);
+  Color get warning => StatusColors.warning;
 
   /// Info color for informational states
-  Color get info => const Color(0xFF1976D2);
+  Color get info => StatusColors.info;
 }

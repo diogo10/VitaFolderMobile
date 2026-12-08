@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
 import 'package:house_mira_core/semantics/semantics_identifiers.dart';
+import 'package:house_mira_core/theme/app_constants.dart';
+import 'package:house_mira_core/theme/sand_palette.dart';
+import 'package:house_mira_core/widgets/sand/sand_button_style.dart';
 import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
 
 class InviteCodeCardWidget extends StatelessWidget {
@@ -18,8 +21,8 @@ class InviteCodeCardWidget extends StatelessWidget {
   final VoidCallback? onSharePressed;
   final VoidCallback? onClose;
 
-  static const _cardColor = Color(0xFF9A7D59);
-  static const _softWhite = Color(0xFFFDFBF8);
+  static const _cardColor = SandPalette.sand500;
+  static const _softWhite = SandPalette.sand50;
 
   @override
   Widget build(BuildContext context) {
@@ -32,10 +35,10 @@ class InviteCodeCardWidget extends StatelessWidget {
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
           color: _cardColor,
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(AppConstants.radiusXL),
           boxShadow: const [
             BoxShadow(
-              color: Color(0x1A725C43),
+              color: SandPalette.shadowSoft,
               blurRadius: 14,
               offset: Offset(0, 7),
             ),
@@ -58,7 +61,7 @@ class InviteCodeCardWidget extends StatelessWidget {
                         padding: EdgeInsets.zero,
                         icon: const Icon(
                           Icons.close_rounded,
-                          color: Colors.white,
+                          color: SandPalette.surface,
                           size: 18,
                         ),
                         onPressed: onClose,
@@ -73,9 +76,11 @@ class InviteCodeCardWidget extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
               decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.06),
-                borderRadius: BorderRadius.circular(15),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
+                color: SandPalette.shadowSoft,
+                borderRadius: BorderRadius.circular(AppConstants.radiusLG),
+                border: Border.all(
+                  color: SandPalette.surface.withValues(alpha: 0.07),
+                ),
               ),
               child: Row(
                 children: [
@@ -85,7 +90,7 @@ class InviteCodeCardWidget extends StatelessWidget {
                       maxLines: 1,
                       style: Theme.of(context).textTheme.headlineSmall
                           ?.copyWith(
-                            color: Colors.white,
+                            color: SandPalette.surface,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 5,
                           ),
@@ -98,13 +103,17 @@ class InviteCodeCardWidget extends StatelessWidget {
                       tooltip: l.peopleWidgetsInviteCodeCopyTooltip,
                       onPressed: onCopyPressed,
                       style: IconButton.styleFrom(
-                        backgroundColor: Colors.white.withValues(alpha: 0.15),
-                        foregroundColor: Colors.white,
+                        backgroundColor: SandPalette.surface.withValues(
+                          alpha: 0.15,
+                        ),
+                        foregroundColor: SandPalette.surface,
                         side: BorderSide(
-                          color: Colors.white.withValues(alpha: 0.25),
+                          color: SandPalette.surface.withValues(alpha: 0.25),
                         ),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(
+                            AppConstants.radiusMD,
+                          ),
                         ),
                       ),
                       icon: const Icon(Icons.copy_rounded, size: 19),
@@ -124,8 +133,10 @@ class InviteCodeCardWidget extends StatelessWidget {
             Center(
               child: Text(
                 l.peopleWidgetsInviteCodeExpiresSuffix,
-                style: Theme.of(context).textTheme.labelSmall
-                    ?.copyWith(fontSize: 10, color: _softWhite),
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  fontSize: AppConstants.fontSizeNavLabel,
+                  color: _softWhite,
+                ),
               ),
             ),
           ],
@@ -147,16 +158,20 @@ class _CardLabel extends StatelessWidget {
           width: 28,
           height: 28,
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.25),
-            borderRadius: BorderRadius.circular(8),
+            color: SandPalette.surface.withValues(alpha: 0.25),
+            borderRadius: BorderRadius.circular(AppConstants.radiusSM),
           ),
-          child: const Icon(Icons.key_rounded, color: Colors.white, size: 16),
+          child: const Icon(
+            Icons.key_rounded,
+            color: SandPalette.surface,
+            size: 16,
+          ),
         ),
         const SizedBox(width: 10),
         Text(
           l.peopleWidgetsInviteCodeCardLabel,
           style: Theme.of(context).textTheme.labelLarge?.copyWith(
-            color: Colors.white.withValues(alpha: 0.78),
+            color: SandPalette.surface.withValues(alpha: 0.78),
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -184,14 +199,10 @@ class _InviteActionButton extends StatelessWidget {
       button: true,
       child: FilledButton.icon(
         onPressed: onPressed,
-        style: FilledButton.styleFrom(
-          minimumSize: const Size.fromHeight(48),
+        style: sandSecondaryButtonStyle(
+          radius: AppConstants.radiusMD,
           padding: const EdgeInsets.symmetric(horizontal: 10),
-          backgroundColor: _InviteCodeCardWidgetColors.white,
-          foregroundColor: const Color(0xFF725C43),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(13),
-          ),
+          minimumSize: const Size.fromHeight(48),
         ),
         icon: Icon(icon, size: 17),
         label: FittedBox(
@@ -205,8 +216,4 @@ class _InviteActionButton extends StatelessWidget {
       ),
     );
   }
-}
-
-abstract final class _InviteCodeCardWidgetColors {
-  static const white = Color(0xFFFDFBF8);
 }

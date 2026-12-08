@@ -45,6 +45,20 @@ jobs:
       - name: Test the E2E page-object check
         run: python3 -m unittest tool.test_check_e2e_page_objects -v
 
+      - name: Enforce design tokens
+        # DESIGN.md documents the sand design system. This check keeps the Dart
+        # code on those tokens: no raw hex, no Colors.*, no numeric radii,
+        # font sizes or font families, and layout gaps on the 2px ladder.
+        run: python3 tool/check_design_tokens.py
+
+      - name: Test the design-token check
+        run: python3 -m unittest tool.test_check_design_tokens -v
+
+      - name: Lint the design system
+        # DESIGN.md must stay lint-clean; the warnings are a documented
+        # baseline (disabled controls and decorative icon pairs).
+        run: npx --yes @google/design.md lint DESIGN.md
+
   analyze-and-test:
     needs: [check-no-hardcoded-secrets]
     runs-on: ubuntu-latest

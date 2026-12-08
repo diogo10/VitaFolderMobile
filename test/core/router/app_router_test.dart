@@ -107,12 +107,8 @@ void main() {
     authEvents = StreamController<AuthState>.broadcast();
     getHomeData = _MockGetHomeDataUsecase();
     hasReminders = _MockHasRemindersUsecase();
-    when(
-      () => getHomeData(),
-    ).thenAnswer((_) async => Left(NoDataException()));
-    when(
-      () => hasReminders(),
-    ).thenAnswer((_) async => const Right(false));
+    when(() => getHomeData()).thenAnswer((_) async => Left(NoDataException()));
+    when(() => hasReminders()).thenAnswer((_) async => const Right(false));
   });
 
   tearDown(() async {
@@ -154,16 +150,13 @@ void main() {
       ),
     );
     final peopleRepository = _MockPeopleRepository();
-    when(
-      () => peopleRepository.getFamilyIdsForUser(any()),
-    ).thenAnswer((_) async => ['fake-family']);
-    when(
-      () => peopleRepository.getMyFamilyRole(),
-    ).thenAnswer((_) async => ['member']);
+    when(() => peopleRepository.getFamilyIdsForUser(any()))
+        .thenAnswer((_) async => ['fake-family']);
+    when(() => peopleRepository.getMyFamilyRole())
+        .thenAnswer((_) async => ['member']);
     final getReminderUsecase = _MockGetReminderUsecase();
-    when(
-      () => getReminderUsecase(any(), type: any(named: 'type')),
-    ).thenAnswer((_) async => const Right([]));
+    when(() => getReminderUsecase(any(), type: any(named: 'type')))
+        .thenAnswer((_) async => const Right([]));
     final homeCubit = HomeCubit(
       getHomeDataUsecase: getHomeData,
       hasRemindersUsecase: hasReminders,
@@ -276,9 +269,7 @@ void main() {
       expect(resolved, ['home']);
     });
 
-    testWidgets('one-shot editors get a fresh cubit per visit', (
-      tester,
-    ) async {
+    testWidgets('one-shot editors get a fresh cubit per visit', (tester) async {
       final notifier = AuthStateNotifier();
       addTearDown(notifier.dispose);
       final authService = _MockAuthService();
@@ -299,10 +290,7 @@ void main() {
         return cubit;
       }
 
-      final router = buildRouter(
-        notifier: notifier,
-        authService: authService,
-      );
+      final router = buildRouter(notifier: notifier, authService: authService);
       // Swap in the counting fresh factory: create-owned routes must call it
       // on every visit (never reuse a closed instance). Tab factories stay
       // shared per the factory contract: same instance on every call,
@@ -668,9 +656,7 @@ void main() {
     testWidgets(
       'holds splash until the initial session is recovered (no FOUNC)',
       (tester) async {
-        final notifier = AuthStateNotifier(
-          authStateStream: authEvents.stream,
-        );
+        final notifier = AuthStateNotifier(authStateStream: authEvents.stream);
         addTearDown(notifier.dispose);
         final router = buildRouter(notifier: notifier);
 
@@ -695,9 +681,7 @@ void main() {
     );
 
     testWidgets('recovers an existing session upon restart', (tester) async {
-      final notifier = AuthStateNotifier(
-        authStateStream: authEvents.stream,
-      );
+      final notifier = AuthStateNotifier(authStateStream: authEvents.stream);
       addTearDown(notifier.dispose);
       final router = buildRouter(notifier: notifier);
 
@@ -719,9 +703,7 @@ void main() {
     testWidgets('routes to onboarding after recovery when not completed', (
       tester,
     ) async {
-      final notifier = AuthStateNotifier(
-        authStateStream: authEvents.stream,
-      );
+      final notifier = AuthStateNotifier(authStateStream: authEvents.stream);
       addTearDown(notifier.dispose);
       final router = buildRouter(
         notifier: notifier,
@@ -743,9 +725,7 @@ void main() {
     testWidgets('onboarding route forwards the injected logger', (
       tester,
     ) async {
-      final notifier = AuthStateNotifier(
-        authStateStream: authEvents.stream,
-      );
+      final notifier = AuthStateNotifier(authStateStream: authEvents.stream);
       addTearDown(notifier.dispose);
       final datasource = _MockOnboardingDatasource();
       when(datasource.completeOnboarding).thenThrow(Exception('disk full'));
@@ -785,9 +765,7 @@ void main() {
     });
 
     testWidgets('redirects signed-in users away from sign-up', (tester) async {
-      final notifier = AuthStateNotifier(
-        authStateStream: authEvents.stream,
-      );
+      final notifier = AuthStateNotifier(authStateStream: authEvents.stream);
       addTearDown(notifier.dispose);
       final router = buildRouter(notifier: notifier);
 
@@ -811,9 +789,7 @@ void main() {
     });
 
     testWidgets('allows guests on sign-up while signed out', (tester) async {
-      final notifier = AuthStateNotifier(
-        authStateStream: authEvents.stream,
-      );
+      final notifier = AuthStateNotifier(authStateStream: authEvents.stream);
       addTearDown(notifier.dispose);
       final router = buildRouter(notifier: notifier);
 
@@ -835,9 +811,7 @@ void main() {
     testWidgets('sign-out keeps guests on home and re-enables sign-up', (
       tester,
     ) async {
-      final notifier = AuthStateNotifier(
-        authStateStream: authEvents.stream,
-      );
+      final notifier = AuthStateNotifier(authStateStream: authEvents.stream);
       addTearDown(notifier.dispose);
       final router = buildRouter(notifier: notifier);
 
@@ -850,10 +824,7 @@ void main() {
 
       // Sign out while on home: guest browsing is allowed, no forced
       // navigation, but the notifier reflects the signed-out state.
-      await emitAuth(
-        tester,
-        const AuthState(AuthChangeEvent.signedOut, null),
-      );
+      await emitAuth(tester, const AuthState(AuthChangeEvent.signedOut, null));
       expect(notifier.isAuthenticated, isFalse);
       expect(router.state.uri.path, '/home');
 

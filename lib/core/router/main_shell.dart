@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
+import 'package:house_mira_core/theme/sand_palette.dart';
 import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
 
 class MainShell extends StatelessWidget {
@@ -32,11 +33,12 @@ class MainShell extends StatelessWidget {
     final icon = Icon(
       _tabIcons[index],
       size: 24,
-      color: isSelected ? Colors.white : const Color(0xFFC2B299),
+      color: isSelected ? SandPalette.sand50 : SandPalette.sand600,
     );
     final iconWithBadge = index == 3
         ? Badge(
-            backgroundColor: const Color(0xFFC2B299),
+            // Amber notification dot, per the navigation mock.
+            backgroundColor: ReminderTypeColors.chores400,
             smallSize: 7,
             offset: const Offset(5, -3),
             child: icon,
@@ -63,7 +65,7 @@ class MainShell extends StatelessWidget {
       height: 52,
       alignment: Alignment.center,
       decoration: const BoxDecoration(
-        color: Color(0xFF9A8262),
+        color: SandPalette.sand500,
         shape: BoxShape.circle,
       ),
       child: semantics,
@@ -77,14 +79,14 @@ class MainShell extends StatelessWidget {
       body: navigationShell,
       bottomNavigationBar: DecoratedBox(
         decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: Color(0xFFE8DFD3))),
+          border: Border(top: BorderSide(color: SandPalette.sand200)),
         ),
         child: BottomNavigationBar(
           type: BottomNavigationBarType.fixed,
           elevation: 0,
-          backgroundColor: const Color(0xFFFFFBF7),
-          selectedItemColor: const Color(0xFF8B7558),
-          unselectedItemColor: const Color(0xFFC2B299),
+          backgroundColor: SandPalette.sand50,
+          selectedItemColor: SandPalette.sand700,
+          unselectedItemColor: SandPalette.sand600,
           selectedFontSize: 12,
           currentIndex: navigationShell.currentIndex,
           onTap: (index) => navigationShell.goBranch(

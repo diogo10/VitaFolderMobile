@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:house_mira_core/theme/app_constants.dart';
 import 'package:house_mira_core/theme/sand_palette.dart';
 
 /// Shared navigation header matching `CreateReminderScreen._buildHeader`.
@@ -9,9 +10,9 @@ import 'package:house_mira_core/theme/sand_palette.dart';
 /// [SandPalette.sand700] title, trailing spacer (56px) for optical centering
 /// unless a [trailing] action is provided.
 class SandHeader extends StatelessWidget {
-
   const SandHeader({
-    required this.title, super.key,
+    required this.title,
+    super.key,
     this.trailing,
     this.onBack,
   });
@@ -23,13 +24,13 @@ class SandHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         color: SandPalette.sand50,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
+            color: SandPalette.shadowSoft,
             blurRadius: 8,
-            offset: const Offset(0, 2),
+            offset: Offset(0, 2),
           ),
         ],
       ),
@@ -38,14 +39,14 @@ class SandHeader extends StatelessWidget {
           Material(
             color: Colors.transparent,
             child: InkWell(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(AppConstants.radiusLG),
               onTap: onBack ?? () => context.pop(),
               child: Container(
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
+                  color: SandPalette.surface,
+                  borderRadius: BorderRadius.circular(AppConstants.radiusLG),
                   border: Border.all(color: SandPalette.sand200),
                 ),
                 child: const Icon(
@@ -62,7 +63,7 @@ class SandHeader extends StatelessWidget {
               title,
               style: const TextStyle(
                 fontWeight: FontWeight.bold,
-                fontSize: 20,
+                fontSize: AppConstants.fontSizeSectionTitle,
                 color: SandPalette.sand700,
               ),
             ),

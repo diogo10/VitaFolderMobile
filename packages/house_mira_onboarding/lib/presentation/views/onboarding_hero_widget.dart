@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:house_mira_core/config/build_flags.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
+import 'package:house_mira_core/theme/app_constants.dart';
 import 'package:house_mira_core/theme/sand_palette.dart';
 
 class OnboardingFamilyHeroWidget extends StatelessWidget {
@@ -32,14 +33,14 @@ class OnboardingFamilyHeroWidget extends StatelessWidget {
                   width: 192,
                   height: 192,
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: Colors.white, width: 4),
-                    boxShadow: [
+                    color: SandPalette.surface,
+                    borderRadius: BorderRadius.circular(AppConstants.radiusXL),
+                    border: Border.all(color: SandPalette.surface, width: 4),
+                    boxShadow: const [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.18),
+                        color: SandPalette.shadowMedium,
                         blurRadius: 32,
-                        offset: const Offset(0, 18),
+                        offset: Offset(0, 18),
                       ),
                     ],
                   ),
@@ -57,8 +58,8 @@ class OnboardingFamilyHeroWidget extends StatelessWidget {
             right: 6,
             child: _TagBadge(
               label: l.onboardingAtHome,
-              background: const Color(0xFFDCFCE7),
-              foreground: const Color(0xFF15803D),
+              background: AccentColors.greenTile,
+              foreground: StatusColors.success,
             ),
           ),
           Positioned(
@@ -66,8 +67,8 @@ class OnboardingFamilyHeroWidget extends StatelessWidget {
             left: 2,
             child: _TagBadge(
               label: l.onboardingAtWork,
-              background: const Color(0xFFDBEAFE),
-              foreground: const Color(0xFF1D4ED8),
+              background: AccentColors.blueTile,
+              foreground: AccentColors.blueInk,
             ),
           ),
         ],
@@ -98,8 +99,8 @@ class OnboardingRemindersHeroWidget extends StatelessWidget {
                 child: _FloatAnimation(
                   child: _ReminderCard(
                     icon: Icons.medication_rounded,
-                    iconBackground: const Color(0xFFFEF2F2),
-                    iconColor: const Color(0xFFEF4444),
+                    iconBackground: StatusColors.errorSoft,
+                    iconColor: StatusColors.error,
                     title: l.onboardingReminderMedicineTitle,
                     subtitle: l.onboardingReminderMedicineTime,
                   ),
@@ -115,7 +116,7 @@ class OnboardingRemindersHeroWidget extends StatelessWidget {
               child: _ReminderCard(
                 icon: Icons.notifications_rounded,
                 iconBackground: SandPalette.sand500,
-                iconColor: Colors.white,
+                iconColor: SandPalette.surface,
                 title: l.onboardingReminderGroceryTitle,
                 subtitle: l.onboardingReminderGroceryTime,
                 avatars: const [
@@ -149,12 +150,12 @@ class OnboardingSecurityHeroWidget extends StatelessWidget {
               height: 160,
               decoration: BoxDecoration(
                 color: SandPalette.sand500,
-                borderRadius: BorderRadius.circular(40),
-                boxShadow: [
+                borderRadius: BorderRadius.circular(AppConstants.radiusArt),
+                boxShadow: const [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.18),
+                    color: SandPalette.shadowMedium,
                     blurRadius: 32,
-                    offset: const Offset(0, 18),
+                    offset: Offset(0, 18),
                   ),
                 ],
               ),
@@ -168,14 +169,14 @@ class OnboardingSecurityHeroWidget extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
+                color: SandPalette.surface,
+                borderRadius: BorderRadius.circular(AppConstants.radiusLG),
                 border: Border.all(color: SandPalette.sand100),
-                boxShadow: [
+                boxShadow: const [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.08),
+                    color: SandPalette.shadowMedium,
                     blurRadius: 16,
-                    offset: const Offset(0, 8),
+                    offset: Offset(0, 8),
                   ),
                 ],
               ),
@@ -224,13 +225,13 @@ class _TagBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(AppConstants.radiusFull),
         border: Border.all(color: foreground.withValues(alpha: 0.25)),
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
+            color: SandPalette.shadowSoft,
             blurRadius: 4,
-            offset: const Offset(0, 2),
+            offset: Offset(0, 2),
           ),
         ],
       ),
@@ -239,7 +240,7 @@ class _TagBadge extends StatelessWidget {
         style: TextStyle(
           color: foreground,
           fontWeight: FontWeight.w700,
-          fontSize: 12,
+          fontSize: AppConstants.fontSizeBodySmall,
         ),
       ),
     );
@@ -268,14 +269,14 @@ class _ReminderCard extends StatelessWidget {
       width: 280,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        color: SandPalette.surface,
+        borderRadius: BorderRadius.circular(AppConstants.radiusLG),
         border: Border.all(color: SandPalette.sand100),
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.12),
+            color: SandPalette.shadowMedium,
             blurRadius: 24,
-            offset: const Offset(0, 12),
+            offset: Offset(0, 12),
           ),
         ],
       ),
@@ -286,7 +287,7 @@ class _ReminderCard extends StatelessWidget {
             height: 40,
             decoration: BoxDecoration(
               color: iconBackground,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppConstants.radiusMD),
             ),
             child: Icon(icon, size: 20, color: iconColor),
           ),
@@ -327,7 +328,10 @@ class _ReminderCard extends StatelessWidget {
                         height: 24,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 2),
+                          border: Border.all(
+                            color: SandPalette.surface,
+                            width: 2,
+                          ),
                         ),
                         clipBehavior: Clip.antiAlias,
                         child: Image.asset(avatars![i], fit: BoxFit.cover),

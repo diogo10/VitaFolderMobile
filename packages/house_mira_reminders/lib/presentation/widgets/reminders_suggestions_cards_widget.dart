@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:house_mira_core/auth/auth_service.dart';
 import 'package:house_mira_core/semantics/semantics_identifiers.dart';
+import 'package:house_mira_core/theme/app_constants.dart';
+import 'package:house_mira_core/theme/sand_palette.dart';
 import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
 import 'package:house_mira_reminders/navigation/create_reminder_route.dart';
 import 'package:house_mira_reminders/domain/entities/reminder_type.dart';
@@ -34,11 +36,11 @@ class RemindersSuggestionsCardsWidget extends StatelessWidget {
         children: [
           _ReminderSuggestionCard(
             icon: Icons.cleaning_services_rounded,
-            iconBackground: const Color(0xFFFAE4B5),
-            iconColor: const Color(0xFFB68C3B),
+            iconBackground: AccentColors.amberTile,
+            iconColor: AccentColors.amberInk,
             title: l.remindersSuggestionsChoresTitle,
             subtitle: l.remindersSuggestionsChoresSubtitle,
-            buttonColor: const Color(0xFFB68C3B),
+            buttonColor: AccentColors.amberInk,
             buttonLabel: l.remindersSuggestionsAddButton,
             reminderType: ReminderType.chores,
             onPressed: () =>
@@ -47,11 +49,11 @@ class RemindersSuggestionsCardsWidget extends StatelessWidget {
           const SizedBox(height: 12),
           _ReminderSuggestionCard(
             icon: Icons.event_rounded,
-            iconBackground: const Color(0xFFD8EBFF),
-            iconColor: const Color(0xFF4076C3),
+            iconBackground: AccentColors.blueTile,
+            iconColor: AccentColors.blueInk,
             title: l.remindersSuggestionsAppointmentsTitle,
             subtitle: l.remindersSuggestionsAppointmentsSubtitle,
-            buttonColor: const Color(0xFF4076C3),
+            buttonColor: AccentColors.blueInk,
             buttonLabel: l.remindersSuggestionsAddButton,
             reminderType: ReminderType.appointment,
             onPressed: () =>
@@ -60,11 +62,11 @@ class RemindersSuggestionsCardsWidget extends StatelessWidget {
           const SizedBox(height: 12),
           _ReminderSuggestionCard(
             icon: Icons.cake_rounded,
-            iconBackground: const Color(0xFFFCDDE6),
-            iconColor: const Color(0xFFD46D8B),
+            iconBackground: AccentColors.roseSoft,
+            iconColor: AccentColors.roseInk,
             title: l.remindersSuggestionsBirthdaysTitle,
             subtitle: l.remindersSuggestionsBirthdaysSubtitle,
-            buttonColor: const Color(0xFFD46D8B),
+            buttonColor: AccentColors.roseInk,
             buttonLabel: l.remindersSuggestionsAddButton,
             reminderType: ReminderType.birthday,
             onPressed: () =>
@@ -104,13 +106,13 @@ class _ReminderSuggestionCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
       decoration: BoxDecoration(
-        color: context.colorScheme.surface,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
+        color: SandPalette.surface,
+        borderRadius: BorderRadius.circular(AppConstants.radiusSheet),
+        boxShadow: const [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
+            color: SandPalette.shadowSoft,
             blurRadius: 12,
-            offset: const Offset(0, 4),
+            offset: Offset(0, 4),
           ),
         ],
       ),
@@ -121,7 +123,7 @@ class _ReminderSuggestionCard extends StatelessWidget {
             height: 54,
             decoration: BoxDecoration(
               color: iconBackground,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(AppConstants.radiusLG),
             ),
             child: Icon(icon, color: iconColor, size: 26),
           ),
@@ -134,14 +136,14 @@ class _ReminderSuggestionCard extends StatelessWidget {
                   title,
                   style: context.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
-                    color: context.colorScheme.onSurface,
+                    color: SandPalette.sand700,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   subtitle,
                   style: context.textTheme.bodySmall?.copyWith(
-                    color: context.colorScheme.onSurface.withValues(alpha: 0.7),
+                    color: SandPalette.sand600,
                   ),
                 ),
               ],
@@ -152,7 +154,7 @@ class _ReminderSuggestionCard extends StatelessWidget {
             child: Container(
               decoration: BoxDecoration(
                 color: buttonColor.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(AppConstants.radiusLG),
               ),
               child: SandSemantics(
                 identifier: RemindersSemanticsIds.suggestionAdd(

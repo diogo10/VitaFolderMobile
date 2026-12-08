@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:house_mira_core/local_storage/local_storage_datasource.dart';
 import 'package:house_mira_core/router/app_routes.dart';
 import 'package:house_mira_core/semantics/semantics_identifiers.dart';
+import 'package:house_mira_core/theme/sand_palette.dart';
 import 'package:house_mira_people/domain/entities/person_entity.dart';
 import 'package:house_mira_people/presentation/cubit/people_cubit.dart';
 import 'package:house_mira_people/presentation/widgets/add_family_member_card_widget.dart';
@@ -74,10 +75,10 @@ class _PeopleLoadedWidgetState extends State<PeopleLoadedWidget> {
 
   List<Widget> _buildMemberCards(AppLocalizations l) {
     final colors = <FamilyMemberRole, Color>{
-      FamilyMemberRole.admin: const Color(0xFF70969A),
-      FamilyMemberRole.parent: const Color(0xFF3D76A8),
-      FamilyMemberRole.child: const Color(0xFFB47D88),
-      FamilyMemberRole.member: const Color(0xFF8A7592),
+      FamilyMemberRole.admin: RoleColors.adminAvatar,
+      FamilyMemberRole.parent: RoleColors.parentAvatar,
+      FamilyMemberRole.child: RoleColors.childAvatar,
+      FamilyMemberRole.member: RoleColors.memberAvatar,
     };
 
     final cards = <Widget>[];
@@ -148,7 +149,7 @@ class _PeopleLoadedWidgetState extends State<PeopleLoadedWidget> {
       identifier: PeopleSemanticsIds.loaded,
       container: true,
       child: ColoredBox(
-        color: const Color(0xFFFFFCF8),
+        color: SandPalette.sand50,
         child: SafeArea(
           child: RefreshIndicator(
             onRefresh: () =>
@@ -162,7 +163,7 @@ class _PeopleLoadedWidgetState extends State<PeopleLoadedWidget> {
                 Text(
                   l.peopleLoadedTheCircle,
                   style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    color: const Color(0xFF604B38),
+                    color: SandPalette.sand700,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.5,
                   ),
@@ -174,7 +175,7 @@ class _PeopleLoadedWidgetState extends State<PeopleLoadedWidget> {
                     widget.familyName,
                   ),
                   style: Theme.of(context).textTheme.bodyMedium
-                      ?.copyWith(color: const Color(0xFFB0906C)),
+                      ?.copyWith(color: SandPalette.sand400),
                 ),
                 if (_showInviteCodeCard)
                   Padding(
@@ -204,7 +205,7 @@ class _PeopleLoadedWidgetState extends State<PeopleLoadedWidget> {
                           l.peopleLoadedMembersTitle,
                           style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(
-                                color: const Color(0xFF604B38),
+                                color: SandPalette.sand700,
                                 fontWeight: FontWeight.w800,
                               ),
                         ),

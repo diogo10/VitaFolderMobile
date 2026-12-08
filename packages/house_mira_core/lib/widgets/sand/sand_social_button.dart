@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:house_mira_core/theme/app_constants.dart';
 import 'package:house_mira_core/theme/sand_palette.dart';
 
 class SandSocialButton extends StatelessWidget {
@@ -16,14 +17,14 @@ class SandSocialButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        color: SandPalette.surface,
+        borderRadius: BorderRadius.circular(AppConstants.radiusLG),
         border: Border.all(color: SandPalette.sand200),
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
-            color: SandPalette.sand500.withValues(alpha: 0.08),
+            color: SandPalette.shadowSoft,
             blurRadius: 12,
-            offset: const Offset(0, 2),
+            offset: Offset(0, 2),
           ),
         ],
       ),
@@ -31,7 +32,7 @@ class SandSocialButton extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppConstants.radiusLG),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 16),
             child: Row(

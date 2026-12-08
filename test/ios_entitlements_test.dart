@@ -13,10 +13,7 @@ void main() {
   test('declares the invite Associated Domain', () {
     final entitlements = File(entitlementsPath).readAsStringSync();
 
-    expect(
-      entitlements,
-      contains('com.apple.developer.associated-domains'),
-    );
+    expect(entitlements, contains('com.apple.developer.associated-domains'));
     expect(entitlements, contains('applinks:housemira.com'));
   });
 

@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:house_mira_core/theme/app_constants.dart';
+import 'package:house_mira_core/widgets/sand/sand_button_style.dart';
 import 'package:house_mira_reminders/domain/entities/reminder_type.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
 import 'package:house_mira_core/semantics/semantics_identifiers.dart';
@@ -115,7 +117,9 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
       ),
       decoration: const BoxDecoration(
         color: SandPalette.sand50,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppConstants.radiusXL),
+        ),
       ),
       child: SafeArea(
         top: false,
@@ -128,7 +132,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
               margin: const EdgeInsets.only(top: 12, bottom: 24),
               decoration: BoxDecoration(
                 color: SandPalette.sand300,
-                borderRadius: BorderRadius.circular(2),
+                borderRadius: BorderRadius.circular(AppConstants.radiusXS),
               ),
             ),
             Padding(
@@ -180,14 +184,9 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                   button: true,
                   child: ElevatedButton(
                     onPressed: () => widget.onApply(_selectedTypes),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: SandPalette.sand500,
-                      foregroundColor: SandPalette.sand50,
+                    style: sandPrimaryButtonStyle(
+                      radius: AppConstants.radiusXL,
                       padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(24),
-                      ),
-                      elevation: 0,
                     ),
                     child: Text(
                       l.remindersFilterApply,
@@ -245,12 +244,12 @@ class _FilterCheckboxTile extends StatelessWidget {
       identifier: RemindersSemanticsIds.filterOption(option.type.name),
       selected: isSelected,
       onTap: () => onChanged(!isSelected),
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(AppConstants.radiusSheet),
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: SandPalette.sand100,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(AppConstants.radiusSheet),
           border: Border.all(color: SandPalette.sand200),
         ),
         child: Row(
@@ -260,7 +259,7 @@ class _FilterCheckboxTile extends StatelessWidget {
               onChanged: onChanged,
               activeColor: option.iconColor,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(4),
+                borderRadius: BorderRadius.circular(AppConstants.radiusXS),
               ),
               materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
@@ -270,7 +269,7 @@ class _FilterCheckboxTile extends StatelessWidget {
               height: 40,
               decoration: BoxDecoration(
                 color: option.iconBgColor,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(AppConstants.radiusLG),
               ),
               child: Icon(option.icon, size: 20, color: option.iconColor),
             ),
@@ -288,14 +287,14 @@ class _FilterCheckboxTile extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
                 color: option.countBgColor,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(AppConstants.radiusLG),
               ),
               child: Text(
                 '${option.count}',
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
                   fontWeight: FontWeight.w600,
                   color: option.countColor,
-                  fontSize: 11,
+                  fontSize: AppConstants.fontSizeLabelSmall,
                 ),
               ),
             ),
@@ -328,7 +327,7 @@ class FilterBottomSheetOverlay extends StatelessWidget {
       child: GestureDetector(
         onTap: onDismiss,
         child: ColoredBox(
-          color: Colors.black.withValues(alpha: isOpen ? 0.3 : 0.0),
+          color: SandPalette.scrim.withValues(alpha: isOpen ? 0.3 : 0.0),
           child: child,
         ),
       ),
@@ -347,7 +346,7 @@ void showFilterBottomSheet({
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.3),
+      barrierColor: SandPalette.scrim.withValues(alpha: 0.3),
       builder: (context) => FilterBottomSheet(
         selectedTypes: selectedTypes,
         typeCounts: typeCounts,

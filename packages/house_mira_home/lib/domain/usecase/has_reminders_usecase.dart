@@ -5,7 +5,6 @@ import 'package:house_mira_people/domain/repository/people_repository.dart';
 import 'package:house_mira_reminders/domain/repository/reminder_repository.dart';
 
 class HasRemindersUsecase {
-
   HasRemindersUsecase({
     required this.authService,
     required this.peopleRepository,

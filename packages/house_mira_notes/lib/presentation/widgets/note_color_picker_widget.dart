@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:house_mira_core/semantics/semantics_identifiers.dart';
+import 'package:house_mira_core/theme/app_constants.dart';
 import 'package:house_mira_core/theme/sand_palette.dart';
 import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
 import 'package:house_mira_notes/domain/entities/note_color.dart';
@@ -58,7 +59,7 @@ class _Swatch extends StatelessWidget {
           height: 64,
           decoration: BoxDecoration(
             color: noteColorPalette[name] ?? SandPalette.sand200,
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(AppConstants.radiusXL),
             border: Border.all(
               color: selected
                   ? SandPalette.sand500
@@ -67,8 +68,8 @@ class _Swatch extends StatelessWidget {
             ),
             boxShadow: selected
                 ? [
-                    BoxShadow(
-                      color: SandPalette.sand500.withValues(alpha: 0.18),
+                    const BoxShadow(
+                      color: SandPalette.shadowMedium,
                       spreadRadius: 2,
                     ),
                   ]

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:house_mira_core/config/build_flags.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
+import 'package:house_mira_core/theme/app_constants.dart';
 import 'package:house_mira_core/theme/sand_palette.dart';
 import 'package:house_mira_core/widgets/sand/sand_brand_mark.dart';
 
@@ -20,7 +21,7 @@ class AccountNoAccountHeaderWidget extends StatelessWidget {
         Text.rich(
           TextSpan(
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-              fontSize: 28,
+              fontSize: AppConstants.fontSizeHeadlineMedium,
               height: 1.18,
               fontWeight: FontWeight.w700,
             ),
@@ -59,26 +60,26 @@ class AccountNoAccountHeaderWidget extends StatelessWidget {
             _AccountNoAccountChip(
               label: l.accountNoAccountChipChores,
               icon: Icons.cleaning_services_rounded,
-              background: const Color(0xFFFFFBEB),
-              foreground: const Color(0xFFB45309),
-              border: const Color(0xFFFDE68A),
-              iconColor: const Color(0xFFF59E0B),
+              background: AccentColors.amberSoft,
+              foreground: AccentColors.amberInk,
+              border: AccentColors.amberBorder,
+              iconColor: AccentColors.amberIcon,
             ),
             _AccountNoAccountChip(
               label: l.accountNoAccountChipAppointments,
               icon: Icons.event_available_rounded,
-              background: const Color(0xFFEFF6FF),
-              foreground: const Color(0xFF1D4ED8),
-              border: const Color(0xFFBFDBFE),
-              iconColor: const Color(0xFF60A5FA),
+              background: AccentColors.blueSoft,
+              foreground: AccentColors.blueInk,
+              border: AccentColors.blueBorder,
+              iconColor: AccentColors.blueIcon,
             ),
             _AccountNoAccountChip(
               label: l.accountNoAccountChipFamilyCircle,
               icon: Icons.groups_rounded,
-              background: const Color(0xFFFFF1F2),
-              foreground: const Color(0xFFE11D48),
-              border: const Color(0xFFFECDD3),
-              iconColor: const Color(0xFFFB7185),
+              background: AccentColors.roseSoft,
+              foreground: AccentColors.roseInk,
+              border: AccentColors.roseBorder,
+              iconColor: AccentColors.roseIcon,
             ),
           ],
         ),
@@ -120,12 +121,12 @@ class _AccountNoAccountHeroWidget extends StatelessWidget {
               height: 80,
               decoration: BoxDecoration(
                 color: SandPalette.sand500,
-                borderRadius: BorderRadius.circular(24),
-                boxShadow: [
+                borderRadius: BorderRadius.circular(AppConstants.radiusXL),
+                boxShadow: const [
                   BoxShadow(
-                    color: SandPalette.sand500.withValues(alpha: 0.32),
+                    color: SandPalette.shadowStrong,
                     blurRadius: 32,
-                    offset: const Offset(0, 12),
+                    offset: Offset(0, 12),
                   ),
                 ],
               ),
@@ -183,14 +184,14 @@ class _AccountNoAccountHeroWidget extends StatelessWidget {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
+                color: SandPalette.surface,
+                borderRadius: BorderRadius.circular(AppConstants.radiusLG),
                 border: Border.all(color: SandPalette.sand100),
-                boxShadow: [
+                boxShadow: const [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.06),
+                    color: SandPalette.shadowSoft,
                     blurRadius: 8,
-                    offset: const Offset(0, 4),
+                    offset: Offset(0, 4),
                   ),
                 ],
               ),
@@ -208,7 +209,6 @@ class _AccountNoAccountHeroWidget extends StatelessWidget {
 }
 
 class _HeroAvatar extends StatelessWidget {
-
   const _HeroAvatar({required this.image, required this.left});
   final String image;
   final double left;
@@ -232,7 +232,6 @@ class _HeroAvatar extends StatelessWidget {
 }
 
 class _AccountNoAccountChip extends StatelessWidget {
-
   const _AccountNoAccountChip({
     required this.label,
     required this.icon,
@@ -254,7 +253,7 @@ class _AccountNoAccountChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(AppConstants.radiusFull),
         border: Border.all(color: border),
       ),
       child: Row(
@@ -276,7 +275,6 @@ class _AccountNoAccountChip extends StatelessWidget {
 }
 
 class _FloatAnimation extends StatefulWidget {
-
   const _FloatAnimation({required this.child});
   final Widget child;
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:house_mira_core/theme/sand_palette.dart';
 import 'package:house_mira_people/presentation/widgets/family_header_widget.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
 import 'package:intl/intl.dart';
@@ -27,7 +28,7 @@ class HomeSuccessHeaderWidget extends StatelessWidget {
         Text(
           DateFormat('EEEE, MMMM d', l.localeName).format(DateTime.now()),
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: const Color(0xFFB0906C),
+            color: SandPalette.sand400,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -35,7 +36,7 @@ class HomeSuccessHeaderWidget extends StatelessWidget {
         Text(
           _greeting(l),
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            color: const Color(0xFF604B38),
+            color: SandPalette.sand700,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -43,7 +44,7 @@ class HomeSuccessHeaderWidget extends StatelessWidget {
           Text(
             familyName,
             style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-              color: const Color(0xFF604B38),
+              color: SandPalette.sand700,
               fontWeight: FontWeight.w800,
               letterSpacing: -0.5,
             ),
@@ -53,7 +54,7 @@ class HomeSuccessHeaderWidget extends StatelessWidget {
           l.homeSuccessActiveMembers(activeMembers, pendingReminders),
           style: Theme.of(
             context,
-          ).textTheme.bodyMedium?.copyWith(color: Colors.grey[600]),
+          ).textTheme.bodyMedium?.copyWith(color: SandPalette.sand600),
         ),
       ],
     );

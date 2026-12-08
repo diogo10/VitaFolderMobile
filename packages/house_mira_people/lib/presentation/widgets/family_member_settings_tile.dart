@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:house_mira_core/semantics/semantics_identifiers.dart';
+import 'package:house_mira_core/theme/app_constants.dart';
 import 'package:house_mira_core/theme/sand_palette.dart';
 import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
 import 'package:house_mira_people/domain/entities/person_entity.dart';
@@ -33,14 +34,14 @@ class FamilyMemberSettingsTile extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        color: SandPalette.surface,
+        borderRadius: BorderRadius.circular(AppConstants.radiusLG),
         border: Border.all(color: SandPalette.sand100),
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
-            color: SandPalette.sand500.withValues(alpha: 0.07),
+            color: SandPalette.shadowSoft,
             blurRadius: 8,
-            offset: const Offset(0, 2),
+            offset: Offset(0, 2),
           ),
         ],
       ),
@@ -55,9 +56,9 @@ class FamilyMemberSettingsTile extends StatelessWidget {
               child: Text(
                 _initials(person.name ?? ''),
                 style: const TextStyle(
-                  color: Colors.white,
+                  color: SandPalette.surface,
                   fontWeight: FontWeight.bold,
-                  fontSize: 12,
+                  fontSize: AppConstants.fontSizeBodySmall,
                 ),
               ),
             ),
@@ -78,7 +79,7 @@ class FamilyMemberSettingsTile extends StatelessWidget {
                               ?.copyWith(
                                 color: SandPalette.sand700,
                                 fontWeight: FontWeight.w700,
-                                fontSize: 13,
+                                fontSize: AppConstants.fontSizeBodySmall,
                               ),
                         ),
                       ),
@@ -91,13 +92,15 @@ class FamilyMemberSettingsTile extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             color: SandPalette.sand100,
-                            borderRadius: BorderRadius.circular(99),
+                            borderRadius: BorderRadius.circular(
+                              AppConstants.radiusFull,
+                            ),
                           ),
                           child: Text(
                             l.youBadge,
                             style: const TextStyle(
                               color: SandPalette.sand400,
-                              fontSize: 8,
+                              fontSize: AppConstants.fontSizeNavLabel,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -110,13 +113,15 @@ class FamilyMemberSettingsTile extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             color: roleColor.$1,
-                            borderRadius: BorderRadius.circular(99),
+                            borderRadius: BorderRadius.circular(
+                              AppConstants.radiusFull,
+                            ),
                           ),
                           child: Text(
                             _roleLabel(role, l),
                             style: TextStyle(
                               color: roleColor.$2,
-                              fontSize: 8,
+                              fontSize: AppConstants.fontSizeNavLabel,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -137,17 +142,19 @@ class FamilyMemberSettingsTile extends StatelessWidget {
                   color: Colors.transparent,
                   child: InkWell(
                     onTap: isRemoving ? null : onRemove,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppConstants.radiusMD),
                     child: Container(
                       width: 36,
                       height: 36,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFDF2F2),
-                        borderRadius: BorderRadius.circular(12),
+                        color: StatusColors.errorSoft,
+                        borderRadius: BorderRadius.circular(
+                          AppConstants.radiusMD,
+                        ),
                       ),
                       child: const Icon(
                         Icons.person_remove_rounded,
-                        color: Color(0xFFF47174),
+                        color: StatusColors.error,
                         size: 16,
                       ),
                     ),
@@ -177,23 +184,23 @@ class FamilyMemberSettingsTile extends StatelessWidget {
     switch (role) {
       case FamilyMemberRole.admin:
         return (
-          const Color(0xFF70969A),
-          (const Color(0xFFF6D584), const Color(0xFF9B6500)),
+          RoleColors.adminAvatar,
+          (RoleColors.adminBackground, RoleColors.adminInk),
         );
       case FamilyMemberRole.parent:
         return (
-          const Color(0xFF3D76A8),
-          (const Color(0xFFD9E8FF), const Color(0xFF3974C9)),
+          RoleColors.parentAvatar,
+          (RoleColors.parentBackground, RoleColors.parentInk),
         );
       case FamilyMemberRole.child:
         return (
-          const Color(0xFFB47D88),
-          (const Color(0xFFE8DFFF), const Color(0xFF6D4BD2)),
+          RoleColors.childAvatar,
+          (RoleColors.childBackground, RoleColors.childInk),
         );
       case FamilyMemberRole.member:
         return (
-          const Color(0xFF8A7592),
-          (const Color(0xFFD9F5EA), const Color(0xFF27835F)),
+          RoleColors.memberAvatar,
+          (RoleColors.memberBackground, RoleColors.memberInk),
         );
     }
   }

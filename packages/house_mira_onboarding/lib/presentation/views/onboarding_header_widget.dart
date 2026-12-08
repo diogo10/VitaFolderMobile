@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
+import 'package:house_mira_core/theme/app_constants.dart';
 import 'package:house_mira_core/theme/sand_palette.dart';
 import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
 
@@ -18,7 +19,7 @@ class OnboardingHeaderWidget extends StatelessWidget {
             height: 40,
             decoration: BoxDecoration(
               color: SandPalette.sand500,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppConstants.radiusMD),
             ),
             child: const Icon(
               Icons.home_rounded,

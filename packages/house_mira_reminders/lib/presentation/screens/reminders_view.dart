@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:house_mira_core/router/app_routes.dart';
+import 'package:house_mira_core/theme/sand_palette.dart';
 import 'package:house_mira_reminders/navigation/create_reminder_route.dart';
 import 'package:house_mira_core/subscriptions/usage_limits.dart';
 import 'package:house_mira_reminders/domain/entities/reminder_entity.dart';
@@ -99,7 +100,7 @@ class _RemindersViewState extends State<RemindersView> {
     final cubit = context.read<RemindersCubit>();
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF9F7F4),
+      backgroundColor: SandPalette.sand50,
       body: SafeArea(
         child: BlocBuilder<RemindersCubit, RemindersState>(
           builder: (context, state) {

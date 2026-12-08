@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:house_mira_core/router/app_routes.dart';
 import 'package:house_mira_core/semantics/semantics_identifiers.dart';
+import 'package:house_mira_core/theme/app_constants.dart';
 import 'package:house_mira_core/widgets/sand/sand_header.dart';
 import 'package:house_mira_core/widgets/sand/sand_primary_button.dart';
 import 'package:house_mira_core/widgets/sand/sand_text_field.dart';
@@ -283,11 +284,14 @@ class _FamilySettingsScreenState extends State<FamilySettingsScreen> {
           context: context,
           builder: (dialogContext) => AlertDialog(
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(AppConstants.radiusSheet),
             ),
             title: Text(
               l.removeMemberConfirm(memberName, familyName),
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              style: const TextStyle(
+                fontSize: AppConstants.fontSizeBodyLarge,
+                fontWeight: FontWeight.w600,
+              ),
             ),
             actions: [
               SandSemantics(
@@ -310,7 +314,9 @@ class _FamilySettingsScreenState extends State<FamilySettingsScreen> {
                     Navigator.of(dialogContext).pop();
                     cubit.queueMemberRemoval(memberId);
                   },
-                  style: TextButton.styleFrom(foregroundColor: Colors.red),
+                  style: TextButton.styleFrom(
+                    foregroundColor: StatusColors.error,
+                  ),
                   child: Text(l.removeMemberConfirmButton),
                 ),
               ),
@@ -330,19 +336,22 @@ class _FamilySettingsScreenState extends State<FamilySettingsScreen> {
         context: context,
         builder: (dialogContext) => AlertDialog(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(AppConstants.radiusSheet),
           ),
           title: Text(
             l.deleteFamilyTitle,
             style: const TextStyle(
-              fontSize: 16,
+              fontSize: AppConstants.fontSizeBodyLarge,
               fontWeight: FontWeight.w600,
-              color: Colors.red,
+              color: StatusColors.error,
             ),
           ),
           content: Text(
             l.deleteFamilyDescription,
-            style: TextStyle(fontSize: 13, color: Colors.grey[700]),
+            style: const TextStyle(
+              fontSize: AppConstants.fontSizeBodySmall,
+              color: SandPalette.sand600,
+            ),
           ),
           actions: [
             SandSemantics(
@@ -361,7 +370,9 @@ class _FamilySettingsScreenState extends State<FamilySettingsScreen> {
                   Navigator.of(dialogContext).pop();
                   await cubit.deleteFamily();
                 },
-                style: TextButton.styleFrom(foregroundColor: Colors.red),
+                style: TextButton.styleFrom(
+                  foregroundColor: StatusColors.error,
+                ),
                 child: Text(l.deleteFamilyButton),
               ),
             ),
@@ -380,19 +391,22 @@ class _FamilySettingsScreenState extends State<FamilySettingsScreen> {
         context: context,
         builder: (dialogContext) => AlertDialog(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(AppConstants.radiusSheet),
           ),
           title: Text(
             l.leaveFamilyConfirmTitle,
             style: const TextStyle(
-              fontSize: 16,
+              fontSize: AppConstants.fontSizeBodyLarge,
               fontWeight: FontWeight.w600,
-              color: Colors.red,
+              color: StatusColors.error,
             ),
           ),
           content: Text(
             l.leaveFamilyConfirmMessage(familyName),
-            style: TextStyle(fontSize: 13, color: Colors.grey[700]),
+            style: const TextStyle(
+              fontSize: AppConstants.fontSizeBodySmall,
+              color: SandPalette.sand600,
+            ),
           ),
           actions: [
             SandSemantics(
@@ -411,7 +425,9 @@ class _FamilySettingsScreenState extends State<FamilySettingsScreen> {
                   Navigator.of(dialogContext).pop();
                   await cubit.leaveFamily();
                 },
-                style: TextButton.styleFrom(foregroundColor: Colors.red),
+                style: TextButton.styleFrom(
+                  foregroundColor: StatusColors.error,
+                ),
                 child: Text(l.leaveFamilyButton),
               ),
             ),
@@ -466,10 +482,10 @@ class _FamilyNameSectionState extends State<_FamilyNameSection> {
         Text(
           widget.label,
           style: const TextStyle(
-            fontFamily: 'Outfit',
+            fontFamily: AppConstants.fontFamilyDisplay,
             fontWeight: FontWeight.w600,
             color: SandPalette.sand500,
-            fontSize: 10,
+            fontSize: AppConstants.fontSizeNavLabel,
             letterSpacing: 0.5,
           ),
         ),
@@ -519,19 +535,19 @@ class _ManageMembersSection extends StatelessWidget {
             Text(
               l.manageMembersTitle,
               style: const TextStyle(
-                fontFamily: 'Outfit',
+                fontFamily: AppConstants.fontFamilyDisplay,
                 fontWeight: FontWeight.bold,
                 color: SandPalette.sand700,
-                fontSize: 14,
+                fontSize: AppConstants.fontSizeBodyMedium,
               ),
             ),
             Text(
               l.memberCount(memberCount),
               style: const TextStyle(
-                fontFamily: 'Figtree',
+                fontFamily: AppConstants.fontFamily,
                 fontWeight: FontWeight.w500,
                 color: SandPalette.sand300,
-                fontSize: 10,
+                fontSize: AppConstants.fontSizeNavLabel,
               ),
             ),
           ],
@@ -597,18 +613,18 @@ class _DangerZoneSection extends StatelessWidget {
         Text(
           l.dangerZoneTitle,
           style: const TextStyle(
-            fontFamily: 'Outfit',
+            fontFamily: AppConstants.fontFamilyDisplay,
             fontWeight: FontWeight.bold,
-            color: Colors.red,
-            fontSize: 11,
+            color: StatusColors.error,
+            fontSize: AppConstants.fontSizeLabelSmall,
           ),
         ),
         const SizedBox(height: 10),
         Container(
           decoration: BoxDecoration(
-            color: const Color(0xFFFDF2F2),
-            border: Border.all(color: const Color(0xFFFAD1D1)),
-            borderRadius: BorderRadius.circular(20),
+            color: StatusColors.errorSoft,
+            border: Border.all(color: StatusColors.errorBorder),
+            borderRadius: BorderRadius.circular(AppConstants.radiusSheet),
           ),
           padding: const EdgeInsets.all(14),
           child: Column(
@@ -617,19 +633,19 @@ class _DangerZoneSection extends StatelessWidget {
               Text(
                 l.deleteFamilyTitle,
                 style: const TextStyle(
-                  fontFamily: 'Outfit',
+                  fontFamily: AppConstants.fontFamilyDisplay,
                   fontWeight: FontWeight.bold,
-                  color: Colors.red,
-                  fontSize: 11,
+                  color: StatusColors.error,
+                  fontSize: AppConstants.fontSizeLabelSmall,
                 ),
               ),
               const SizedBox(height: 6),
               Text(
                 l.deleteFamilyDescription,
                 style: const TextStyle(
-                  fontFamily: 'Figtree',
-                  color: Color(0xFFF47174),
-                  fontSize: 10,
+                  fontFamily: AppConstants.fontFamily,
+                  color: StatusColors.error,
+                  fontSize: AppConstants.fontSizeNavLabel,
                   height: 1.5,
                 ),
               ),
@@ -642,20 +658,22 @@ class _DangerZoneSection extends StatelessWidget {
                   child: OutlinedButton(
                     onPressed: isDeleting ? null : onDeletePressed,
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.red,
-                      side: const BorderSide(color: Color(0xFFFAD1D1)),
+                      foregroundColor: StatusColors.error,
+                      side: const BorderSide(color: StatusColors.errorBorder),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(
+                          AppConstants.radiusLG,
+                        ),
                       ),
-                      backgroundColor: Colors.white,
+                      backgroundColor: SandPalette.surface,
                     ),
                     child: Text(
                       l.deleteFamilyButton,
                       style: const TextStyle(
-                        fontFamily: 'Outfit',
+                        fontFamily: AppConstants.fontFamilyDisplay,
                         fontWeight: FontWeight.w600,
-                        fontSize: 10,
+                        fontSize: AppConstants.fontSizeNavLabel,
                       ),
                     ),
                   ),
@@ -686,9 +704,9 @@ class _LeaveFamilySection extends StatelessWidget {
       children: [
         Container(
           decoration: BoxDecoration(
-            color: const Color(0xFFFDF2F2),
-            border: Border.all(color: const Color(0xFFFAD1D1)),
-            borderRadius: BorderRadius.circular(20),
+            color: StatusColors.errorSoft,
+            border: Border.all(color: StatusColors.errorBorder),
+            borderRadius: BorderRadius.circular(AppConstants.radiusSheet),
           ),
           padding: const EdgeInsets.all(14),
           child: Column(
@@ -697,19 +715,19 @@ class _LeaveFamilySection extends StatelessWidget {
               Text(
                 l.leaveFamilyTitle,
                 style: const TextStyle(
-                  fontFamily: 'Outfit',
+                  fontFamily: AppConstants.fontFamilyDisplay,
                   fontWeight: FontWeight.bold,
-                  color: Colors.red,
-                  fontSize: 11,
+                  color: StatusColors.error,
+                  fontSize: AppConstants.fontSizeLabelSmall,
                 ),
               ),
               const SizedBox(height: 6),
               Text(
                 l.leaveFamilyDescription,
                 style: const TextStyle(
-                  fontFamily: 'Figtree',
-                  color: Color(0xFFF47174),
-                  fontSize: 10,
+                  fontFamily: AppConstants.fontFamily,
+                  color: StatusColors.error,
+                  fontSize: AppConstants.fontSizeNavLabel,
                   height: 1.5,
                 ),
               ),
@@ -722,20 +740,22 @@ class _LeaveFamilySection extends StatelessWidget {
                   child: OutlinedButton(
                     onPressed: isLeaving ? null : onLeavePressed,
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.red,
-                      side: const BorderSide(color: Color(0xFFFAD1D1)),
+                      foregroundColor: StatusColors.error,
+                      side: const BorderSide(color: StatusColors.errorBorder),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(
+                          AppConstants.radiusLG,
+                        ),
                       ),
-                      backgroundColor: Colors.white,
+                      backgroundColor: SandPalette.surface,
                     ),
                     child: Text(
                       l.leaveFamilyButton,
                       style: const TextStyle(
-                        fontFamily: 'Outfit',
+                        fontFamily: AppConstants.fontFamilyDisplay,
                         fontWeight: FontWeight.w600,
-                        fontSize: 10,
+                        fontSize: AppConstants.fontSizeNavLabel,
                       ),
                     ),
                   ),

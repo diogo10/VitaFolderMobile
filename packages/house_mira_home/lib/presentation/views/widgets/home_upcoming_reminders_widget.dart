@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:house_mira_core/theme/sand_palette.dart';
 import 'package:house_mira_home/presentation/views/widgets/home_reminder_tile_widget.dart';
 import 'package:house_mira_reminders/domain/entities/reminder_entity.dart';
 import 'package:house_mira_reminders/domain/utils/reminder_date_utils.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
 
 class HomeUpcomingRemindersWidget extends StatelessWidget {
-
   const HomeUpcomingRemindersWidget({
-    required this.reminders, super.key,
+    required this.reminders,
+    super.key,
     this.onAddPressed,
   });
   final List<ReminderEntity> reminders;
@@ -37,7 +38,7 @@ class HomeUpcomingRemindersWidget extends StatelessWidget {
                 icon: const Icon(Icons.add_rounded, size: 18),
                 label: Text(l.homeSuccessRemindersAdd),
                 style: TextButton.styleFrom(
-                  foregroundColor: Theme.of(context).colorScheme.primary,
+                  foregroundColor: SandPalette.sand500,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
                     vertical: 6,
@@ -56,7 +57,7 @@ class HomeUpcomingRemindersWidget extends StatelessWidget {
             child: Text(
               group.label,
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                color: Colors.grey[600],
+                color: SandPalette.sand600,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -126,7 +127,6 @@ class HomeUpcomingRemindersWidget extends StatelessWidget {
 }
 
 class _ReminderGroup {
-
   const _ReminderGroup({required this.label, required this.reminders});
   final String label;
   final List<ReminderEntity> reminders;

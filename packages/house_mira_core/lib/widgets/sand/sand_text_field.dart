@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:house_mira_core/theme/app_constants.dart';
 import 'package:house_mira_core/theme/sand_palette.dart';
 
 InputDecoration sandInputDecoration({
@@ -12,13 +13,16 @@ InputDecoration sandInputDecoration({
     hintText: hint,
     hintStyle:
         theme?.bodyMedium?.copyWith(color: SandPalette.sand300) ??
-        const TextStyle(color: SandPalette.sand300, fontSize: 14),
+        const TextStyle(
+          color: SandPalette.sand300,
+          fontSize: AppConstants.fontSizeBodyMedium,
+        ),
     prefixIcon: Icon(prefixIcon, size: 18, color: SandPalette.sand400),
     suffixIcon: suffixIcon,
     prefixIconConstraints: const BoxConstraints(minWidth: 48),
     suffixIconConstraints: const BoxConstraints(minWidth: 48),
     filled: true,
-    fillColor: Colors.white,
+    fillColor: SandPalette.surface,
     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
     border: _outlineBorder(),
     enabledBorder: _outlineBorder(),
@@ -28,7 +32,7 @@ InputDecoration sandInputDecoration({
 
 OutlineInputBorder _outlineBorder({double width = 1}) {
   return OutlineInputBorder(
-    borderRadius: BorderRadius.circular(16),
+    borderRadius: BorderRadius.circular(AppConstants.radiusLG),
     borderSide: BorderSide(color: SandPalette.sand200, width: width),
   );
 }
@@ -138,7 +142,7 @@ class _SandLabeledFieldState extends State<SandLabeledField> {
               widget.helperText!,
               style: theme.bodySmall?.copyWith(
                 color: SandPalette.sand400,
-                fontSize: 10,
+                fontSize: AppConstants.fontSizeNavLabel,
               ),
             ),
           ),

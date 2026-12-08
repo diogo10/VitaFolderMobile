@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:house_mira_core/auth/apple_sign_in_handler.dart';
 import 'package:house_mira_core/router/app_routes.dart';
+import 'package:house_mira_core/theme/app_constants.dart';
 import 'package:house_mira_core/widgets/sand/google_g_icon.dart';
 import 'package:house_mira_core/widgets/sand/sand_brand_mark.dart';
 import 'package:house_mira_core/widgets/sand/sand_primary_button.dart';
@@ -306,7 +307,7 @@ class _SignUpViewState extends State<SignUpView> {
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.bodyMedium
                               ?.copyWith(
-                                color: Theme.of(context).colorScheme.error,
+                                color: StatusColors.error,
                               ),
                         ),
                       ),
@@ -351,7 +352,7 @@ class _SignUpViewState extends State<SignUpView> {
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(
                                 color: SandPalette.sand400,
-                                fontSize: 10,
+                                fontSize: AppConstants.fontSizeNavLabel,
                                 height: 1.5,
                               ),
                           children: [

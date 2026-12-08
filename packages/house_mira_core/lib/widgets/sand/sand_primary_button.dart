@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:house_mira_core/theme/app_constants.dart';
 import 'package:house_mira_core/theme/sand_palette.dart';
 import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
 
@@ -31,7 +32,7 @@ class SandPrimaryButton extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: isLoading ? null : onPressed,
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(AppConstants.radiusPill),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           width: double.infinity,
@@ -42,14 +43,14 @@ class SandPrimaryButton extends StatelessWidget {
                 : isDisabled
                 ? SandPalette.sand300
                 : SandPalette.sand500,
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.circular(AppConstants.radiusPill),
             boxShadow: showDimmed
                 ? null
                 : [
-                    BoxShadow(
-                      color: SandPalette.sand500.withValues(alpha: 0.3),
+                    const BoxShadow(
+                      color: SandPalette.shadowStrong,
                       blurRadius: 20,
-                      offset: const Offset(0, 8),
+                      offset: Offset(0, 8),
                     ),
                   ],
           ),
@@ -62,11 +63,13 @@ class SandPrimaryButton extends StatelessWidget {
                   height: 20,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      SandPalette.surface,
+                    ),
                   ),
                 )
               else ...[
-                Icon(icon, color: Colors.white, size: 22),
+                Icon(icon, color: SandPalette.surface, size: 22),
                 const SizedBox(width: 10),
                 Flexible(
                   child: Text(
@@ -76,8 +79,8 @@ class SandPrimaryButton extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                      color: Colors.white,
+                      fontSize: AppConstants.fontSizeBodyLarge,
+                      color: SandPalette.surface,
                     ),
                   ),
                 ),

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:house_mira_core/theme/app_constants.dart';
 import 'package:house_mira_reminders/navigation/create_reminder_route.dart';
 import 'package:house_mira_reminders/domain/entities/reminder_entity.dart';
 import 'package:house_mira_reminders/domain/entities/reminder_type.dart';
@@ -39,106 +40,106 @@ class _ReminderWidgetState extends State<ReminderWidget> {
     final repeatLabel = _repeatLabel(reminder.repeatRule, l);
     final description = _buildDescription(repeatLabel, timeLabel, l);
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
-        side: BorderSide(color: _getBorderColor()),
-      ),
-      elevation: 0,
-      shadowColor: SandPalette.sand500.withValues(alpha: 0.10),
-      surfaceTintColor: Colors.transparent,
-      margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 6),
-      child: SandSemantics(
-        identifier: RemindersSemanticsIds.card(reminder.id),
-        button: true,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(24),
-          onTap: () => _showMenu(context),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 150),
-            curve: Curves.easeOut,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(24),
-              boxShadow: [
-                BoxShadow(
-                  color: SandPalette.sand500.withValues(alpha: 0.10),
-                  blurRadius: 18,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _IconContainer(
-                    icon: iconData,
-                    iconColor: typeColors.iconColor,
-                    bgColor: typeColors.bgColor,
-                    borderColor: typeColors.borderColor,
-                    badgeIcon: _typeBadgeIcon(reminder.type),
-                    badgeColor: typeColors.badgeColor,
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          reminder.title,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: SandPalette.sand700,
-                            height: 1.3,
-                          ),
-                        ),
-                        if (description.isNotEmpty) ...[
-                          const SizedBox(height: 4),
-                          Text(
-                            description,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: SandPalette.sand400,
-                              height: 1.4,
-                            ),
-                          ),
-                        ],
-                        if (reminder.body.isNotEmpty) ...[
-                          const SizedBox(height: 4),
-                          Text(
-                            reminder.body,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: SandPalette.sand400,
-                              height: 1.4,
-                            ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                        const SizedBox(height: 12),
-                        _AssigneeRow(
-                          assigneeName: reminder.createdBy,
-                          assigneeColor: _getAssigneeColor(reminder.type),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  _TrailingSection(
-                    timeLabel: timeLabel,
-                    allDayLabel: l.remindersLoadedSectionAllDay,
-                    noDateLabel: l.remindersLoadedSectionNoDate,
-                    hasDueDate: hasDueDate,
-                    typeColors: typeColors,
-                    menuIdentifier: RemindersSemanticsIds.menu(reminder.id),
-                    onMenuPressed: () => _showMenu(context),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 6),
+      child: Material(
+        clipBehavior: Clip.antiAlias,
+        color: SandPalette.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppConstants.radiusXL),
+          side: BorderSide(color: _getBorderColor()),
+        ),
+        child: SandSemantics(
+          identifier: RemindersSemanticsIds.card(reminder.id),
+          button: true,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(AppConstants.radiusXL),
+            onTap: () => _showMenu(context),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 150),
+              curve: Curves.easeOut,
+              decoration: BoxDecoration(
+                color: SandPalette.surface,
+                borderRadius: BorderRadius.circular(AppConstants.radiusXL),
+                boxShadow: const [
+                  BoxShadow(
+                    color: SandPalette.shadowSoft,
+                    blurRadius: 18,
+                    offset: Offset(0, 4),
                   ),
                 ],
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _IconContainer(
+                      icon: iconData,
+                      iconColor: typeColors.iconColor,
+                      bgColor: typeColors.bgColor,
+                      borderColor: typeColors.borderColor,
+                      badgeIcon: _typeBadgeIcon(reminder.type),
+                      badgeColor: typeColors.badgeColor,
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            reminder.title,
+                            style: const TextStyle(
+                              fontSize: AppConstants.fontSizeBodyMedium,
+                              fontWeight: FontWeight.w700,
+                              color: SandPalette.sand700,
+                              height: 1.3,
+                            ),
+                          ),
+                          if (description.isNotEmpty) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              description,
+                              style: const TextStyle(
+                                fontSize: AppConstants.fontSizeBodySmall,
+                                color: SandPalette.sand400,
+                                height: 1.4,
+                              ),
+                            ),
+                          ],
+                          if (reminder.body.isNotEmpty) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              reminder.body,
+                              style: const TextStyle(
+                                fontSize: AppConstants.fontSizeBodySmall,
+                                color: SandPalette.sand400,
+                                height: 1.4,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                          const SizedBox(height: 12),
+                          _AssigneeRow(
+                            assigneeName: reminder.createdBy,
+                            assigneeColor: _getAssigneeColor(reminder.type),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    _TrailingSection(
+                      timeLabel: timeLabel,
+                      allDayLabel: l.remindersLoadedSectionAllDay,
+                      noDateLabel: l.remindersLoadedSectionNoDate,
+                      hasDueDate: hasDueDate,
+                      typeColors: typeColors,
+                      menuIdentifier: RemindersSemanticsIds.menu(reminder.id),
+                      onMenuPressed: () => _showMenu(context),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -236,40 +237,39 @@ class _ReminderWidgetState extends State<ReminderWidget> {
         );
       case ReminderType.renewal:
         return const _TypeColors(
-          iconColor: Color(0xFF4087C3),
-          bgColor: Color(0xFFE3F2FD),
-          borderColor: Color(0xFFBBDEFB),
-          badgeColor: Color(0xFF42A5F5),
-          chipBgColor: Color(0xFFBBDEFB),
-          chipTextColor: Color(0xFF1E88E5),
+          iconColor: ReminderTypeColors.renewal400,
+          bgColor: ReminderTypeColors.renewal50,
+          borderColor: ReminderTypeColors.renewal100,
+          badgeColor: ReminderTypeColors.renewal400,
+          chipBgColor: ReminderTypeColors.renewal100,
+          chipTextColor: ReminderTypeColors.renewal600,
         );
       case ReminderType.vaccine:
         return const _TypeColors(
-          iconColor: Color(0xFF6C63B8),
-          bgColor: Color(0xFFEDE7F6),
-          borderColor: Color(0xFFD1C4E9),
-          badgeColor: Color(0xFF7E57C2),
-          chipBgColor: Color(0xFFD1C4E9),
-          chipTextColor: Color(0xFF5E35B1),
+          iconColor: ReminderTypeColors.vaccine400,
+          bgColor: ReminderTypeColors.vaccine50,
+          borderColor: ReminderTypeColors.vaccine100,
+          badgeColor: ReminderTypeColors.vaccine400,
+          chipBgColor: ReminderTypeColors.vaccine100,
+          chipTextColor: ReminderTypeColors.vaccine600,
         );
       case ReminderType.reimbursement:
         return const _TypeColors(
-          iconColor: Color(0xFF4CAF7D),
-          bgColor: Color(0xFFE8F5E9),
-          borderColor: Color(0xFFC8E6C9),
-          badgeColor: Color(0xFF66BB6A),
-          chipBgColor: Color(0xFFC8E6C9),
-          chipTextColor: Color(0xFF388E3C),
+          iconColor: ReminderTypeColors.reimb400,
+          bgColor: ReminderTypeColors.reimb50,
+          borderColor: ReminderTypeColors.reimb100,
+          badgeColor: ReminderTypeColors.reimb400,
+          chipBgColor: ReminderTypeColors.reimb100,
+          chipTextColor: ReminderTypeColors.reimb600,
         );
       case ReminderType.custom:
-        final primary = Theme.of(context).colorScheme.primary;
-        return _TypeColors(
-          iconColor: primary,
-          bgColor: primary.withValues(alpha: 0.16),
-          borderColor: primary.withValues(alpha: 0.3),
-          badgeColor: primary,
-          chipBgColor: primary.withValues(alpha: 0.16),
-          chipTextColor: primary,
+        return const _TypeColors(
+          iconColor: ReminderTypeColors.custom400,
+          bgColor: ReminderTypeColors.custom50,
+          borderColor: ReminderTypeColors.custom100,
+          badgeColor: ReminderTypeColors.custom400,
+          chipBgColor: ReminderTypeColors.custom100,
+          chipTextColor: ReminderTypeColors.custom600,
         );
     }
   }
@@ -403,7 +403,7 @@ class _IconContainer extends StatelessWidget {
             height: 56,
             decoration: BoxDecoration(
               color: bgColor,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(AppConstants.radiusLG),
               border: Border.all(color: borderColor),
             ),
             child: Center(child: Icon(icon, size: 28, color: iconColor)),
@@ -417,10 +417,10 @@ class _IconContainer extends StatelessWidget {
               decoration: BoxDecoration(
                 color: badgeColor,
                 shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 2),
+                border: Border.all(color: SandPalette.surface, width: 2),
               ),
               child: Center(
-                child: Icon(badgeIcon, size: 10, color: Colors.white),
+                child: Icon(badgeIcon, size: 10, color: SandPalette.surface),
               ),
             ),
           ),
@@ -445,7 +445,7 @@ class _AssigneeRow extends StatelessWidget {
           child: Text(
             assigneeName.isNotEmpty ? assigneeName[0].toUpperCase() : '?',
             style: const TextStyle(
-              fontSize: 8,
+              fontSize: AppConstants.fontSizeNavLabel,
               fontWeight: FontWeight.w600,
               color: SandPalette.sand600,
             ),
@@ -455,7 +455,7 @@ class _AssigneeRow extends StatelessWidget {
         Text(
           assigneeName,
           style: TextStyle(
-            fontSize: 10,
+            fontSize: AppConstants.fontSizeNavLabel,
             fontWeight: FontWeight.w500,
             color: assigneeColor,
           ),
@@ -498,12 +498,12 @@ class _TrailingSection extends StatelessWidget {
             border: Border.all(
               color: isAllDay ? typeColors.borderColor : typeColors.borderColor,
             ),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppConstants.radiusLG),
           ),
           child: Text(
             displayTime,
             style: TextStyle(
-              fontSize: 10,
+              fontSize: AppConstants.fontSizeNavLabel,
               fontWeight: FontWeight.w700,
               color: typeColors.chipTextColor,
             ),
@@ -513,13 +513,13 @@ class _TrailingSection extends StatelessWidget {
         SandTappable(
           identifier: menuIdentifier,
           onTap: onMenuPressed,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppConstants.radiusMD),
           child: Container(
             width: 40,
             height: 40,
             decoration: BoxDecoration(
               color: SandPalette.sand100,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppConstants.radiusMD),
             ),
             child: const Center(
               child: Icon(
@@ -554,7 +554,9 @@ class _ReminderMenuSheet extends StatelessWidget {
     return Container(
       decoration: const BoxDecoration(
         color: SandPalette.sand50,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppConstants.radiusXL),
+        ),
       ),
       child: SafeArea(
         top: false,
@@ -567,7 +569,7 @@ class _ReminderMenuSheet extends StatelessWidget {
               margin: const EdgeInsets.only(top: 12, bottom: 24),
               decoration: BoxDecoration(
                 color: SandPalette.sand300,
-                borderRadius: BorderRadius.circular(2),
+                borderRadius: BorderRadius.circular(AppConstants.radiusXS),
               ),
             ),
             Padding(
@@ -619,9 +621,9 @@ class _MenuItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isDestructive ? const Color(0xFFD46D8B) : SandPalette.sand700;
+    final color = isDestructive ? StatusColors.error : SandPalette.sand700;
     final bgColor = isDestructive
-        ? const Color(0xFFFCE4EC)
+        ? ReminderTypeColors.bday50
         : SandPalette.sand100;
 
     return SandTappable(
@@ -637,7 +639,7 @@ class _MenuItem extends StatelessWidget {
               height: 40,
               decoration: BoxDecoration(
                 color: bgColor,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppConstants.radiusMD),
               ),
               child: Center(child: Icon(icon, size: 20, color: color)),
             ),

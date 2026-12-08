@@ -552,7 +552,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count} members · {family}'**
-  String peopleLoadedMembersCount(int count, Object family);
+  String peopleLoadedMembersCount(int count, String family);
 
   /// No description provided for @peopleLoadedInviteCodeCopied.
   ///

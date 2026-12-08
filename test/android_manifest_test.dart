@@ -26,23 +26,14 @@ void main() {
     final manifest = File(manifestPath).readAsStringSync();
 
     expect(manifest, contains(bootReceiver));
-    expect(
-      manifest,
-      contains('android.permission.RECEIVE_BOOT_COMPLETED'),
-    );
+    expect(manifest, contains('android.permission.RECEIVE_BOOT_COMPLETED'));
   });
 
   test('declares notification and exact-alarm permissions', () {
     final manifest = File(manifestPath).readAsStringSync();
 
-    expect(
-      manifest,
-      contains('android.permission.POST_NOTIFICATIONS'),
-    );
-    expect(
-      manifest,
-      contains('android.permission.SCHEDULE_EXACT_ALARM'),
-    );
+    expect(manifest, contains('android.permission.POST_NOTIFICATIONS'));
+    expect(manifest, contains('android.permission.SCHEDULE_EXACT_ALARM'));
   });
 
   test('declares the family-invite App Link', () {
@@ -65,9 +56,9 @@ void main() {
     /// name such as `@drawable/ic_notification` resolves to 0 and makes
     /// `initialize()` fail with `invalid_icon`, which leaves the default
     /// small icon unresolved and drops every reminder notification.
-    final iconName = RegExp(
-      r"AndroidInitializationSettings\('([^']+)'\)",
-    ).firstMatch(File(servicePath).readAsStringSync())?.group(1);
+    final iconName = RegExp(r"AndroidInitializationSettings\('([^']+)'\)")
+        .firstMatch(File(servicePath).readAsStringSync())
+        ?.group(1);
 
     test('the service passes a bare drawable resource name', () {
       expect(iconName, isNotNull);

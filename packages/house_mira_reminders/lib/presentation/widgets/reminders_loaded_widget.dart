@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:house_mira_core/theme/app_constants.dart';
 import 'package:house_mira_reminders/domain/entities/reminder_entity.dart';
 import 'package:house_mira_reminders/domain/utils/reminder_date_utils.dart';
 import 'package:house_mira_reminders/presentation/widgets/reminder_widget.dart';
@@ -225,7 +226,7 @@ class _DayHeader extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
               color: bgColor,
-              borderRadius: BorderRadius.circular(100),
+              borderRadius: BorderRadius.circular(AppConstants.radiusFull),
               border: Border.all(color: borderColor),
             ),
             child: Row(
@@ -236,7 +237,7 @@ class _DayHeader extends StatelessWidget {
                 Text(
                   fullLabel,
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: AppConstants.fontSizeLabelSmall,
                     fontWeight: FontWeight.w700,
                     color: textColor,
                     letterSpacing: 0.5,
@@ -272,7 +273,10 @@ class _EndNoteWidget extends StatelessWidget {
           const SizedBox(width: 12),
           Text(
             l.remindersAllCaughtUp,
-            style: const TextStyle(fontSize: 11, color: SandPalette.sand300),
+            style: const TextStyle(
+              fontSize: AppConstants.fontSizeLabelSmall,
+              color: SandPalette.sand300,
+            ),
           ),
           const SizedBox(width: 12),
           const Expanded(

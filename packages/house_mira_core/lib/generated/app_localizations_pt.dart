@@ -252,7 +252,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get peopleLoadedTheCircle => 'O Círculo';
 
   @override
-  String peopleLoadedMembersCount(int count, Object family) {
+  String peopleLoadedMembersCount(int count, String family) {
     return '$count membros · $family';
   }
 

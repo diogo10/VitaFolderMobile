@@ -88,9 +88,8 @@ class ServiceLocator {
 
     ReminderServiceLocator(slInstance).init();
 
-    HomeServiceLocator(
-      slInstance,
-    ).init(slInstance(instanceName: 'authService'));
+    HomeServiceLocator(slInstance)
+        .init(slInstance(instanceName: 'authService'));
 
     AccountServiceLocator(slInstance).init();
 

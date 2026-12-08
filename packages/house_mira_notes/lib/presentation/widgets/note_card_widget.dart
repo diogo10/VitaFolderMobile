@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:house_mira_core/theme/app_constants.dart';
 import 'package:house_mira_notes/domain/entities/note_entity.dart';
 import 'package:house_mira_notes/presentation/utils/note_color_palette.dart';
 import 'package:house_mira_notes/presentation/utils/note_time_ago.dart';
@@ -19,7 +20,7 @@ class NoteMarkdownText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const base = TextStyle(
-      fontSize: 12,
+      fontSize: AppConstants.fontSizeBodySmall,
       color: SandPalette.sand600,
       height: 1.5,
     );
@@ -75,7 +76,7 @@ class NoteCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final background = noteColorPalette[note.color] ?? Colors.white;
+    final background = noteColorPalette[note.color] ?? SandPalette.surface;
     final tile = noteColorTilePalette[note.color] ?? SandPalette.sand100;
     final iconColor = noteColorIconPalette[note.color] ?? SandPalette.sand500;
     final isFresh =
@@ -86,26 +87,24 @@ class NoteCardWidget extends StatelessWidget {
     return SandSemantics(
       identifier: NotesSemanticsIds.card(note.id),
       button: true,
-      child: Card(
+      child: Material(
         clipBehavior: Clip.antiAlias,
-        elevation: 0,
-        margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(AppConstants.radiusXL),
           side: const BorderSide(color: SandPalette.sand100),
         ),
         color: background,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(AppConstants.radiusXL),
           child: Container(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(24),
-              boxShadow: [
+              borderRadius: BorderRadius.circular(AppConstants.radiusXL),
+              boxShadow: const [
                 BoxShadow(
-                  color: SandPalette.sand500.withValues(alpha: 0.10),
+                  color: SandPalette.shadowSoft,
                   blurRadius: 18,
-                  offset: const Offset(0, 4),
+                  offset: Offset(0, 4),
                 ),
               ],
             ),
@@ -122,7 +121,9 @@ class NoteCardWidget extends StatelessWidget {
                       height: 44,
                       decoration: BoxDecoration(
                         color: tile,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(
+                          AppConstants.radiusLG,
+                        ),
                       ),
                       child: Center(
                         child: Icon(
@@ -139,10 +140,10 @@ class NoteCardWidget extends StatelessWidget {
                         child: Text(
                           formatNoteTimeAgo(context, note.createdAt),
                           style: TextStyle(
-                            fontSize: 10,
+                            fontSize: AppConstants.fontSizeNavLabel,
                             fontWeight: FontWeight.w600,
                             color: isFresh
-                                ? const Color(0xFFD97706)
+                                ? AccentColors.amberIcon
                                 : SandPalette.sand400,
                           ),
                         ),
@@ -156,8 +157,8 @@ class NoteCardWidget extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontFamily: 'Outfit',
-                    fontSize: 14,
+                    fontFamily: AppConstants.fontFamilyDisplay,
+                    fontSize: AppConstants.fontSizeBodyMedium,
                     fontWeight: FontWeight.w700,
                     color: SandPalette.sand700,
                     height: 1.3,
@@ -174,7 +175,7 @@ class NoteCardWidget extends StatelessWidget {
                       child: Text(
                         author.isNotEmpty ? author[0].toUpperCase() : '?',
                         style: const TextStyle(
-                          fontSize: 8,
+                          fontSize: AppConstants.fontSizeNavLabel,
                           fontWeight: FontWeight.w600,
                           color: SandPalette.sand600,
                         ),
@@ -187,7 +188,7 @@ class NoteCardWidget extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 10,
+                          fontSize: AppConstants.fontSizeNavLabel,
                           fontWeight: FontWeight.w500,
                           color: SandPalette.sand400,
                         ),

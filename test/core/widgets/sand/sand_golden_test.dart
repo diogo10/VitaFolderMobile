@@ -133,10 +133,7 @@ void main() {
 
   group('SandHeader', () {
     testWidgets('default golden', (tester) async {
-      await pumpSized(
-        tester,
-        SandHeader(title: 'Reminders', onBack: () {}),
-      );
+      await pumpSized(tester, SandHeader(title: 'Reminders', onBack: () {}));
 
       await expectLater(
         find.byType(SandHeader),

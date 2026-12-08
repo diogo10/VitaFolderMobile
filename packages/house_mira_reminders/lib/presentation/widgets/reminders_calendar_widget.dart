@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:house_mira_core/theme/app_constants.dart';
 import 'package:house_mira_reminders/domain/entities/reminder_entity.dart';
 import 'package:house_mira_reminders/domain/utils/reminder_date_utils.dart';
 import 'package:house_mira_reminders/presentation/widgets/reminder_widget.dart';
@@ -95,14 +96,14 @@ class _RemindersCalendarWidgetState extends State<RemindersCalendarWidget> {
       child: Container(
         constraints: const BoxConstraints(maxWidth: 382),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(32),
+          color: SandPalette.surface,
+          borderRadius: BorderRadius.circular(AppConstants.radiusXL),
           border: Border.all(color: SandPalette.sand100),
-          boxShadow: [
+          boxShadow: const [
             BoxShadow(
-              color: SandPalette.sand500.withValues(alpha: 0.12),
+              color: SandPalette.shadowMedium,
               blurRadius: 8,
-              offset: const Offset(0, 2),
+              offset: Offset(0, 2),
             ),
           ],
         ),
@@ -349,7 +350,7 @@ class _DayCell extends StatelessWidget {
     const double borderRadius = 12;
 
     if (isSelected) {
-      textColor = Colors.white;
+      textColor = SandPalette.surface;
       backgroundColor = SandPalette.sand500;
     } else if (isToday) {
       textColor = SandPalette.sand500;
@@ -392,7 +393,7 @@ class _DayCell extends StatelessWidget {
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: textColor,
                     fontWeight: fontWeight,
-                    fontSize: 14,
+                    fontSize: AppConstants.fontSizeBodyMedium,
                   ),
                 ),
               ),
@@ -417,7 +418,7 @@ class _DayCell extends StatelessWidget {
                     width: 4,
                     height: 4,
                     decoration: const BoxDecoration(
-                      color: Colors.white,
+                      color: SandPalette.surface,
                       shape: BoxShape.circle,
                     ),
                   ),

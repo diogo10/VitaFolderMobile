@@ -2,7 +2,6 @@ import 'package:fpdart/fpdart.dart';
 import 'package:house_mira_people/domain/repository/people_repository.dart';
 
 class GetMyFamilyIdUsecase {
-
   GetMyFamilyIdUsecase({required this.repository});
   final PeopleRepository repository;
 

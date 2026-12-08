@@ -190,10 +190,10 @@ class InAppWebViewScreenState extends State<InAppWebViewScreen> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(
+                            const Icon(
                               Icons.error_outline_rounded,
                               size: 64,
-                              color: Theme.of(context).colorScheme.error,
+                              color: StatusColors.error,
                             ),
                             const SizedBox(height: 16),
                             Text(

@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:house_mira_account/presentation/cubit/account_cubit.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
 import 'package:house_mira_core/router/app_routes.dart';
+import 'package:house_mira_core/theme/app_constants.dart';
+import 'package:house_mira_core/theme/sand_palette.dart';
 import 'package:house_mira_core/theme/theme_extensions.dart';
 import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
 
@@ -139,7 +141,7 @@ class AccountSettingsWidget extends StatelessWidget {
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
             style: TextButton.styleFrom(
-              foregroundColor: Theme.of(dialogContext).colorScheme.error,
+              foregroundColor: StatusColors.error,
             ),
             child: Text(l.accountDeleteDialogConfirm),
           ),
@@ -167,7 +169,7 @@ class _AccountSettingsSection extends StatelessWidget {
           title,
           style: context.textTheme.labelMedium?.copyWith(
             fontWeight: FontWeight.bold,
-            color: context.colorScheme.onSurface.withValues(alpha: 0.8),
+            color: SandPalette.sand600,
             letterSpacing: 1.2,
           ),
         ),
@@ -177,18 +179,18 @@ class _AccountSettingsSection extends StatelessWidget {
         // DecoratedBox between a ListTile and its Material hides them).
         Container(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(28),
-            boxShadow: [
+            borderRadius: BorderRadius.circular(AppConstants.radiusPill),
+            boxShadow: const [
               BoxShadow(
-                color: context.colorScheme.shadow.withValues(alpha: 0.06),
+                color: SandPalette.shadowSoft,
                 blurRadius: 16,
-                offset: const Offset(0, 8),
+                offset: Offset(0, 8),
               ),
             ],
           ),
           child: Material(
-            color: context.colorScheme.surface,
-            borderRadius: BorderRadius.circular(28),
+            color: SandPalette.surface,
+            borderRadius: BorderRadius.circular(AppConstants.radiusPill),
             clipBehavior: Clip.antiAlias,
             child: Column(
               children: items
@@ -234,14 +236,10 @@ class _AccountSettingsItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final iconBackground = data.accent
-        ? context.colorScheme.error.withValues(alpha: 0.16)
-        : context.colorScheme.primary.withValues(alpha: 0.12);
-    final iconColor = data.accent
-        ? context.colorScheme.error
-        : context.colorScheme.primary;
-    final titleColor = data.accent
-        ? context.colorScheme.error
-        : context.colorScheme.onSurface;
+        ? StatusColors.error
+        : SandPalette.sand500;
+    final iconColor = data.accent ? StatusColors.error : SandPalette.sand500;
+    final titleColor = data.accent ? StatusColors.error : SandPalette.sand700;
 
     return Column(
       children: [
@@ -258,7 +256,7 @@ class _AccountSettingsItem extends StatelessWidget {
               height: 48,
               decoration: BoxDecoration(
                 color: iconBackground,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(AppConstants.radiusLG),
               ),
               child: Icon(data.icon, color: iconColor, size: 22),
             ),
@@ -272,7 +270,7 @@ class _AccountSettingsItem extends StatelessWidget {
             subtitle: Text(
               data.subtitle,
               style: context.textTheme.bodySmall?.copyWith(
-                color: context.colorScheme.onSurface.withValues(alpha: 0.7),
+                color: SandPalette.sand600,
               ),
             ),
             trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 18),

@@ -21,9 +21,9 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   Future<List<Map<String, dynamic>>> fontFamily(String family) async {
-    final manifest =
-        json.decode(await rootBundle.loadString('FontManifest.json'))
-            as List<dynamic>;
+    final manifest = json.decode(
+      await rootBundle.loadString('FontManifest.json'),
+    ) as List<dynamic>;
     final families = manifest.cast<Map<String, dynamic>>();
     final matches = families
         .where((entry) => entry['family'] == family)

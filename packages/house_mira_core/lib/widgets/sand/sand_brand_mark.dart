@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
+import 'package:house_mira_core/theme/app_constants.dart';
 import 'package:house_mira_core/theme/sand_palette.dart';
 
 class SandBrandMark extends StatelessWidget {
@@ -15,12 +16,12 @@ class SandBrandMark extends StatelessWidget {
           height: 40,
           decoration: BoxDecoration(
             color: SandPalette.sand500,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [
+            borderRadius: BorderRadius.circular(AppConstants.radiusLG),
+            boxShadow: const [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.08),
+                color: SandPalette.shadowMedium,
                 blurRadius: 8,
-                offset: const Offset(0, 4),
+                offset: Offset(0, 4),
               ),
             ],
           ),

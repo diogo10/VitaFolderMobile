@@ -5,12 +5,16 @@ import 'package:house_mira_core/theme/app_constants.dart';
 ///
 /// This file provides convenient extensions to make theme usage easier and
 /// more intuitive.
-/// Instead of writing Theme.of(context).colorScheme.primary, you can simply
-/// use context.colorScheme.primary
+/// Instead of writing SandPalette.sand500, you can simply
+/// use SandPalette.sand500
 ///
 /// Generated with Flutter Theme Generator for maximum developer experience.
 
-/// Theme access extensions
+/// Theme access extensions.
+///
+/// `colorScheme` exposes the Material scheme that mirrors the sand palette for
+/// framework widgets. Feature UI uses the `SandPalette` tokens directly (see
+/// `DESIGN.md`), never an M3 role.
 extension ThemeExtensions on BuildContext {
   /// Get the current theme data
   ThemeData get theme => Theme.of(this);
@@ -128,9 +132,6 @@ extension BorderRadiusExtensions on BuildContext {
 
   /// Full border radius (circular) - For avatars, pills, circular buttons
   BorderRadius get radiusFull => BorderRadius.circular(AppConstants.radiusFull);
-
-  /// Custom radius with specific value
-  BorderRadius radius(double value) => BorderRadius.circular(value);
 }
 
 /// Responsive extensions

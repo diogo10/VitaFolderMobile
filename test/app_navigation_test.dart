@@ -153,15 +153,12 @@ void main() {
 
     when(() => authService.isLoggedIn()).thenReturn(true);
     when(() => authService.currentUserId).thenReturn('fake-user');
-    when(
-      () => peopleRepository.getFamilyIdsForUser(any()),
-    ).thenAnswer((_) async => ['fake-family']);
-    when(
-      () => peopleRepository.getMyFamilyRole(),
-    ).thenAnswer((_) async => ['member']);
-    when(
-      () => getReminderUsecase(any(), type: any(named: 'type')),
-    ).thenAnswer((_) async => const Right([]));
+    when(() => peopleRepository.getFamilyIdsForUser(any()))
+        .thenAnswer((_) async => ['fake-family']);
+    when(() => peopleRepository.getMyFamilyRole())
+        .thenAnswer((_) async => ['member']);
+    when(() => getReminderUsecase(any(), type: any(named: 'type')))
+        .thenAnswer((_) async => const Right([]));
     when(() => getPeopleUsecase()).thenAnswer(
       (_) async => Right(
         PeopleData(
@@ -184,12 +181,8 @@ void main() {
   }) {
     final getHomeData = _MockGetHomeDataUsecase();
     final hasReminders = _MockHasRemindersUsecase();
-    when(
-      () => getHomeData(),
-    ).thenAnswer((_) async => Left(NoDataException()));
-    when(
-      () => hasReminders(),
-    ).thenAnswer((_) async => const Right(false));
+    when(() => getHomeData()).thenAnswer((_) async => Left(NoDataException()));
+    when(() => hasReminders()).thenAnswer((_) async => const Right(false));
     // Route-scoped cubits: only the visited route's factory is resolved,
     // so untouched tabs stay unbuilt until first navigation.
     final homeCubit = HomeCubit(
@@ -333,10 +326,7 @@ void main() {
       addTearDown(notifier.dispose);
 
       await tester.pumpWidget(
-        pumpApp(
-          authStateNotifier: notifier,
-          initialLocation: '/invite/ABC123',
-        ),
+        pumpApp(authStateNotifier: notifier, initialLocation: '/invite/ABC123'),
       );
       await settle(tester);
 
@@ -349,9 +339,7 @@ void main() {
     ) async {
       final authEvents = StreamController<AuthState>.broadcast();
       addTearDown(authEvents.close);
-      final notifier = AuthStateNotifier(
-        authStateStream: authEvents.stream,
-      );
+      final notifier = AuthStateNotifier(authStateStream: authEvents.stream);
       addTearDown(notifier.dispose);
 
       await tester.pumpWidget(pumpApp(authStateNotifier: notifier));

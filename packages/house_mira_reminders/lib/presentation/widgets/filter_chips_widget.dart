@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:house_mira_core/theme/app_constants.dart';
 import 'package:house_mira_reminders/domain/entities/reminder_type.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
 import 'package:house_mira_core/semantics/semantics_identifiers.dart';
@@ -36,7 +37,7 @@ class FilterChipsWidget extends StatelessWidget {
         borderColor: ReminderTypeColors.chores100,
         textColor: ReminderTypeColors.chores600,
         activeBgColor: ReminderTypeColors.chores500,
-        activeTextColor: Colors.white,
+        activeTextColor: SandPalette.surface,
       ),
       _FilterChipData(
         type: ReminderType.appointment,
@@ -46,7 +47,7 @@ class FilterChipsWidget extends StatelessWidget {
         borderColor: ReminderTypeColors.appts100,
         textColor: ReminderTypeColors.appts600,
         activeBgColor: ReminderTypeColors.appts500,
-        activeTextColor: Colors.white,
+        activeTextColor: SandPalette.surface,
       ),
       _FilterChipData(
         type: ReminderType.birthday,
@@ -56,7 +57,7 @@ class FilterChipsWidget extends StatelessWidget {
         borderColor: ReminderTypeColors.bday100,
         textColor: ReminderTypeColors.bday600,
         activeBgColor: ReminderTypeColors.bday500,
-        activeTextColor: Colors.white,
+        activeTextColor: SandPalette.surface,
       ),
       _FilterChipData(
         type: ReminderType.renewal,
@@ -66,7 +67,7 @@ class FilterChipsWidget extends StatelessWidget {
         borderColor: ReminderTypeColors.renewal100,
         textColor: ReminderTypeColors.renewal600,
         activeBgColor: ReminderTypeColors.renewal500,
-        activeTextColor: Colors.white,
+        activeTextColor: SandPalette.surface,
       ),
       _FilterChipData(
         type: ReminderType.vaccine,
@@ -76,7 +77,7 @@ class FilterChipsWidget extends StatelessWidget {
         borderColor: ReminderTypeColors.vaccine100,
         textColor: ReminderTypeColors.vaccine600,
         activeBgColor: ReminderTypeColors.vaccine500,
-        activeTextColor: Colors.white,
+        activeTextColor: SandPalette.surface,
       ),
       _FilterChipData(
         type: ReminderType.reimbursement,
@@ -86,7 +87,7 @@ class FilterChipsWidget extends StatelessWidget {
         borderColor: ReminderTypeColors.reimb100,
         textColor: ReminderTypeColors.reimb600,
         activeBgColor: ReminderTypeColors.reimb500,
-        activeTextColor: Colors.white,
+        activeTextColor: SandPalette.surface,
       ),
       _FilterChipData(
         type: ReminderType.custom,
@@ -96,7 +97,7 @@ class FilterChipsWidget extends StatelessWidget {
         borderColor: ReminderTypeColors.custom100,
         textColor: ReminderTypeColors.custom600,
         activeBgColor: ReminderTypeColors.custom500,
-        activeTextColor: Colors.white,
+        activeTextColor: SandPalette.surface,
       ),
     ];
 
@@ -162,14 +163,14 @@ class _FilterChip extends StatelessWidget {
         identifier: identifier,
         selected: isSelected,
         onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(AppConstants.radiusSheet),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           curve: Curves.easeInOut,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           decoration: BoxDecoration(
             color: isSelected ? data.activeBgColor : data.bgColor,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(AppConstants.radiusSheet),
             border: Border.all(
               color: isSelected ? data.activeBgColor : data.borderColor,
             ),
@@ -188,7 +189,7 @@ class _FilterChip extends StatelessWidget {
               Text(
                 data.label,
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: AppConstants.fontSizeBodySmall,
                   fontWeight: FontWeight.w600,
                   color: isSelected ? data.activeTextColor : data.textColor,
                 ),

@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:house_mira_core/theme/sand_palette.dart';
 import 'package:house_mira_people/domain/entities/person_entity.dart';
 import 'package:house_mira_people/presentation/widgets/family_member_card_widget.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
 
 class HomeCircleWidget extends StatelessWidget {
-
   const HomeCircleWidget({
-    required this.people, super.key,
+    required this.people,
+    super.key,
     this.onManagePressed,
   });
   final List<PersonEntity> people;
@@ -32,7 +33,7 @@ class HomeCircleWidget extends StatelessWidget {
               TextButton(
                 onPressed: onManagePressed,
                 style: TextButton.styleFrom(
-                  foregroundColor: const Color(0xFF604B38),
+                  foregroundColor: SandPalette.sand700,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 8,
                     vertical: 4,
@@ -46,7 +47,7 @@ class HomeCircleWidget extends StatelessWidget {
                     Text(
                       l.homeSuccessCircleManage,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: const Color(0xFF604B38),
+                        color: SandPalette.sand700,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -54,7 +55,7 @@ class HomeCircleWidget extends StatelessWidget {
                     const Icon(
                       Icons.arrow_forward_ios_rounded,
                       size: 14,
-                      color: Color(0xFF604B38),
+                      color: SandPalette.sand700,
                     ),
                   ],
                 ),
@@ -97,7 +98,6 @@ class HomeCircleWidget extends StatelessWidget {
 }
 
 class _CircleAvatarItem extends StatelessWidget {
-
   const _CircleAvatarItem({required this.person, required this.role});
   final PersonEntity person;
   final FamilyMemberRole role;
@@ -128,7 +128,7 @@ class _CircleAvatarItem extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Colors.grey[700],
+              color: SandPalette.sand600,
               fontWeight: FontWeight.w600,
             ),
           ),

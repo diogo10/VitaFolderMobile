@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
+import 'package:house_mira_core/theme/app_constants.dart';
 import 'package:house_mira_core/theme/sand_palette.dart';
 import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
 
@@ -22,12 +23,12 @@ class OnboardingFooterWidget extends StatelessWidget {
           end: Alignment.bottomRight,
           colors: [SandPalette.sand500, SandPalette.sand600],
         ),
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
+        borderRadius: BorderRadius.circular(AppConstants.radiusLG),
+        boxShadow: const [
           BoxShadow(
-            color: SandPalette.sand500.withValues(alpha: 0.25),
+            color: SandPalette.shadowStrong,
             blurRadius: 16,
-            offset: const Offset(0, 8),
+            offset: Offset(0, 8),
           ),
         ],
       ),
@@ -35,7 +36,7 @@ class OnboardingFooterWidget extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onNext,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppConstants.radiusLG),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
             child: Row(
@@ -44,7 +45,7 @@ class OnboardingFooterWidget extends StatelessWidget {
                 Text(
                   isLastPage ? l.onboardingGetStarted : l.onboardingNextStep,
                   style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: Colors.white,
+                    color: SandPalette.surface,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -54,7 +55,7 @@ class OnboardingFooterWidget extends StatelessWidget {
                       ? Icons.auto_awesome_rounded
                       : Icons.chevron_right_rounded,
                   size: 18,
-                  color: Colors.white,
+                  color: SandPalette.surface,
                 ),
               ],
             ),

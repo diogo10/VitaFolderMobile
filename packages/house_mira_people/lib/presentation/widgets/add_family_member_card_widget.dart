@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
 import 'package:house_mira_core/semantics/semantics_identifiers.dart';
+import 'package:house_mira_core/theme/app_constants.dart';
+import 'package:house_mira_core/theme/sand_palette.dart';
 import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
 
 class AddFamilyMemberCardWidget extends StatelessWidget {
@@ -14,14 +16,14 @@ class AddFamilyMemberCardWidget extends StatelessWidget {
       identifier: PeopleSemanticsIds.addMember,
       button: true,
       child: Material(
-        color: const Color(0xFFFFFCF8),
+        color: SandPalette.sand50,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: const BorderSide(color: Color(0xFFD3B487), width: 1.5),
+          borderRadius: BorderRadius.circular(AppConstants.radiusSheet),
+          side: const BorderSide(color: SandPalette.sand400, width: 1.5),
         ),
         child: InkWell(
           onTap: onPressed,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(AppConstants.radiusSheet),
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Row(
@@ -30,13 +32,13 @@ class AddFamilyMemberCardWidget extends StatelessWidget {
                   width: 52,
                   height: 52,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF4EFE7),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: const Color(0xFFE7DDD0)),
+                    color: SandPalette.sand100,
+                    borderRadius: BorderRadius.circular(AppConstants.radiusLG),
+                    border: Border.all(color: SandPalette.sand200),
                   ),
                   child: const Icon(
                     Icons.person_add_alt_1_rounded,
-                    color: Color(0xFFB79872),
+                    color: SandPalette.sand400,
                     size: 22,
                   ),
                 ),
@@ -48,16 +50,16 @@ class AddFamilyMemberCardWidget extends StatelessWidget {
                       Text(
                         l.peopleWidgetsAddFamilyMemberTitle,
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          color: const Color(0xFFB0906C),
+                          color: SandPalette.sand400,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      const SizedBox(height: 3),
+                      const SizedBox(height: 4),
                       Text(
                         l.peopleWidgetsAddFamilyMemberSubtitle,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: const Color(0xFFC5AD91),
-                          fontSize: 11,
+                          color: SandPalette.sand300,
+                          fontSize: AppConstants.fontSizeLabelSmall,
                         ),
                       ),
                     ],
@@ -67,12 +69,12 @@ class AddFamilyMemberCardWidget extends StatelessWidget {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF4EFE7),
-                    borderRadius: BorderRadius.circular(11),
+                    color: SandPalette.sand100,
+                    borderRadius: BorderRadius.circular(AppConstants.radiusMD),
                   ),
                   child: const Icon(
                     Icons.add_rounded,
-                    color: Color(0xFFC0A789),
+                    color: SandPalette.sand300,
                     size: 20,
                   ),
                 ),

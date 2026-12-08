@@ -250,9 +250,7 @@ void main() {
       expect(authService.googleSignInCalls, 1);
     });
 
-    testWidgets('delegates to Apple sign-in from Apple button', (
-      tester,
-    ) async {
+    testWidgets('delegates to Apple sign-in from Apple button', (tester) async {
       await onIosPlatform(() async {
         await pumpNoAccount(tester, buildCubit(), showAppleLogin: true);
 

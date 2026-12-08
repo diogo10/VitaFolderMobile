@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
+import 'package:house_mira_core/theme/app_constants.dart';
+import 'package:house_mira_core/theme/sand_palette.dart';
 import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
 
 enum FamilyMemberRole {
-  admin(Color(0xFFF6D584), Color(0xFF9B6500)),
-  parent(Color(0xFFD9E8FF), Color(0xFF3974C9)),
-  child(Color(0xFFE8DFFF), Color(0xFF6D4BD2)),
-  member(Color(0xFFD9F5EA), Color(0xFF27835F));
+  admin(RoleColors.adminBackground, RoleColors.adminInk),
+  parent(RoleColors.parentBackground, RoleColors.parentInk),
+  child(RoleColors.childBackground, RoleColors.childInk),
+  member(RoleColors.memberBackground, RoleColors.memberInk);
 
   const FamilyMemberRole(this.backgroundColor, this.foregroundColor);
 
@@ -46,16 +48,16 @@ class FamilyMemberCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const brown = Color(0xFF604B38);
+    const brown = SandPalette.sand700;
     final l = AppLocalizations.of(context)!;
 
     return SandSemantics(
       identifier: identifier,
       child: Material(
-        color: const Color(0xFFF4EFE7),
+        color: SandPalette.sand100,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: const BorderSide(color: Color(0xFFE7DDD0)),
+          borderRadius: BorderRadius.circular(AppConstants.radiusSheet),
+          side: const BorderSide(color: SandPalette.sand200),
         ),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
@@ -70,7 +72,7 @@ class FamilyMemberCardWidget extends StatelessWidget {
                     child: Text(
                       _initials(name),
                       style: const TextStyle(
-                        color: Colors.white,
+                        color: SandPalette.surface,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -96,35 +98,37 @@ class FamilyMemberCardWidget extends StatelessWidget {
                                 ),
                           ),
                         ),
-                        const SizedBox(width: 7),
+                        const SizedBox(width: 8),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 7,
-                            vertical: 3,
+                            horizontal: 8,
+                            vertical: 4,
                           ),
                           decoration: BoxDecoration(
                             color: role.backgroundColor,
-                            borderRadius: BorderRadius.circular(99),
+                            borderRadius: BorderRadius.circular(
+                              AppConstants.radiusFull,
+                            ),
                           ),
                           child: Text(
                             role.localizedLabel(l),
                             style: TextStyle(
                               color: role.foregroundColor,
-                              fontSize: 9,
+                              fontSize: AppConstants.fontSizeNavLabel,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 3),
+                    const SizedBox(height: 4),
                     Text(
                       '$relationship · $detail',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: const Color(0xFFA98B6B),
-                        fontSize: 11,
+                        color: SandPalette.sand400,
+                        fontSize: AppConstants.fontSizeLabelSmall,
                       ),
                     ),
                   ],

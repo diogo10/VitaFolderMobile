@@ -3,6 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:house_mira_core/auth/auth_service.dart';
 import 'package:house_mira_core/router/app_routes.dart';
+import 'package:house_mira_core/theme/app_constants.dart';
+import 'package:house_mira_core/theme/sand_palette.dart';
+import 'package:house_mira_core/widgets/sand/sand_button_style.dart';
 import 'package:house_mira_reminders/navigation/create_reminder_route.dart';
 import 'package:house_mira_reminders/presentation/cubit/reminders_cubit.dart';
 import 'package:house_mira_reminders/presentation/widgets/reminders_suggestions_cards_widget.dart';
@@ -41,8 +44,8 @@ class RemindersEmptyWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primaryColor = context.colorScheme.primary;
-    final onSurface = context.colorScheme.onSurface;
+    final primaryColor = SandPalette.sand500;
+    final onSurface = SandPalette.sand700;
     final l = AppLocalizations.of(context)!;
 
     return Stack(
@@ -60,8 +63,10 @@ class RemindersEmptyWidget extends StatelessWidget {
                     vertical: 32,
                   ),
                   decoration: BoxDecoration(
-                    color: context.colorScheme.surface,
-                    borderRadius: BorderRadius.circular(28),
+                    color: SandPalette.surface,
+                    borderRadius: BorderRadius.circular(
+                      AppConstants.radiusPill,
+                    ),
                     border: Border.all(
                       color: onSurface.withValues(alpha: 0.08),
                     ),
@@ -74,7 +79,9 @@ class RemindersEmptyWidget extends StatelessWidget {
                         height: 72,
                         decoration: BoxDecoration(
                           color: primaryColor.withValues(alpha: 0.16),
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(
+                            AppConstants.radiusSheet,
+                          ),
                         ),
                         child: Icon(
                           Icons.notifications_rounded,
@@ -110,14 +117,9 @@ class RemindersEmptyWidget extends StatelessWidget {
                                 _handleCreateReminderPressed(context),
                             icon: const Icon(Icons.add_rounded, size: 18),
                             label: Text(l.remindersEmptyCreateButton),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: primaryColor,
-                              foregroundColor: Colors.white,
+                            style: sandPrimaryButtonStyle(
+                              radius: AppConstants.radiusSheet,
                               padding: const EdgeInsets.symmetric(vertical: 16),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(18),
-                              ),
-                              elevation: 0,
                             ),
                           ),
                         ),

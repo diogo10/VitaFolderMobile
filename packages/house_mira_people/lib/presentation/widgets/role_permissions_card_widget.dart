@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
+import 'package:house_mira_core/theme/app_constants.dart';
+import 'package:house_mira_core/theme/sand_palette.dart';
 
 class RolePermissionsCardWidget extends StatelessWidget {
-
   const RolePermissionsCardWidget({super.key, this.onLearnMorePressed});
   final VoidCallback? onLearnMorePressed;
 
@@ -13,18 +14,22 @@ class RolePermissionsCardWidget extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFF4EFE7),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE2D5C5)),
+        color: SandPalette.sand100,
+        borderRadius: BorderRadius.circular(AppConstants.radiusLG),
+        border: Border.all(color: SandPalette.sand200),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Padding(
             padding: EdgeInsets.only(top: 2),
-            child: Icon(Icons.info_rounded, size: 17, color: Color(0xFFB79872)),
+            child: Icon(
+              Icons.info_rounded,
+              size: 17,
+              color: SandPalette.sand400,
+            ),
           ),
-          const SizedBox(width: 11),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -32,24 +37,24 @@ class RolePermissionsCardWidget extends StatelessWidget {
                 Text(
                   l.peopleWidgetsRolePermissionsTitle,
                   style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: const Color(0xFF725C43),
+                    color: SandPalette.sand600,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                const SizedBox(height: 5),
+                const SizedBox(height: 4),
                 Text(
                   l.peopleWidgetsRolePermissionsDescription,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: const Color(0xFFA98B6B),
-                    fontSize: 11,
+                    color: SandPalette.sand400,
+                    fontSize: AppConstants.fontSizeLabelSmall,
                     height: 1.45,
                   ),
                 ),
-                const SizedBox(height: 5),
+                const SizedBox(height: 4),
                 TextButton(
                   onPressed: onLearnMorePressed,
                   style: TextButton.styleFrom(
-                    foregroundColor: const Color(0xFF725C43),
+                    foregroundColor: SandPalette.sand600,
                     padding: EdgeInsets.zero,
                     minimumSize: const Size(0, 30),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -57,7 +62,7 @@ class RolePermissionsCardWidget extends StatelessWidget {
                   child: Text(
                     l.peopleWidgetsRolePermissionsLearnMore,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      fontSize: 11,
+                      fontSize: AppConstants.fontSizeLabelSmall,
                       fontWeight: FontWeight.w700,
                       decoration: TextDecoration.underline,
                     ),

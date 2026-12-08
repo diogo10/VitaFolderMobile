@@ -277,10 +277,7 @@ class _FakeAnalyticsService extends Fake implements AnalyticsService {
 /// an extra frame or two after the first build. Uses explicit pumps instead
 /// of [WidgetTester.pumpAndSettle] because the splash progress indicator
 /// animates indefinitely.
-Future<void> _pumpAndResolveAuthGate(
-  WidgetTester tester,
-  Widget widget,
-) async {
+Future<void> _pumpAndResolveAuthGate(WidgetTester tester, Widget widget) async {
   await tester.pumpWidget(widget);
   await tester.pump();
   // Lets the splash-to-content route transition finish so gestures hit

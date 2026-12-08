@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
 import 'package:house_mira_core/semantics/semantics_identifiers.dart';
+import 'package:house_mira_core/theme/app_constants.dart';
 import 'package:house_mira_core/theme/sand_palette.dart';
+import 'package:house_mira_core/widgets/sand/sand_button_style.dart';
 import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
 
 /// Empty-list state per `designs/html/01-FamilyAdmin - Notes (Empty).html`:
@@ -26,13 +28,13 @@ class NotesEmptyWidget extends StatelessWidget {
             width: 190,
             height: 190,
             decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(52),
-              boxShadow: [
+              color: SandPalette.surface,
+              borderRadius: BorderRadius.circular(AppConstants.radiusArt),
+              boxShadow: const [
                 BoxShadow(
-                  color: SandPalette.sand500.withValues(alpha: 0.14),
+                  color: SandPalette.shadowMedium,
                   blurRadius: 48,
-                  offset: const Offset(0, 18),
+                  offset: Offset(0, 18),
                 ),
               ],
             ),
@@ -43,8 +45,8 @@ class NotesEmptyWidget extends StatelessWidget {
                   width: 76,
                   height: 88,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFECE5D8),
-                    borderRadius: BorderRadius.circular(12),
+                    color: SandPalette.sand200,
+                    borderRadius: BorderRadius.circular(AppConstants.radiusMD),
                   ),
                   child: Stack(
                     children: [
@@ -55,9 +57,9 @@ class NotesEmptyWidget extends StatelessWidget {
                           width: 28,
                           height: 28,
                           decoration: const BoxDecoration(
-                            color: Colors.white,
+                            color: SandPalette.surface,
                             borderRadius: BorderRadius.only(
-                              topLeft: Radius.circular(10),
+                              topLeft: Radius.circular(AppConstants.radiusSM),
                             ),
                           ),
                         ),
@@ -70,7 +72,7 @@ class NotesEmptyWidget extends StatelessWidget {
                           child: Container(
                             width: 28,
                             height: 28,
-                            color: const Color(0xFFE0D6C2),
+                            color: SandPalette.sand300,
                           ),
                         ),
                       ),
@@ -84,13 +86,14 @@ class NotesEmptyWidget extends StatelessWidget {
                     width: 52,
                     height: 52,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFFFBEB),
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: const Color(0xFFFEF3C7)),
+                      color: AccentColors.amberSoft,
+                      borderRadius: BorderRadius.circular(
+                        AppConstants.radiusSheet,
+                      ),
+                      border: Border.all(color: AccentColors.amberTile),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFFD97706)
-                              .withValues(alpha: 0.18),
+                          color: AccentColors.amberIcon.withValues(alpha: 0.18),
                           blurRadius: 18,
                           offset: const Offset(0, 6),
                         ),
@@ -100,7 +103,7 @@ class NotesEmptyWidget extends StatelessWidget {
                       child: Icon(
                         Icons.add_rounded,
                         size: 22,
-                        color: Color(0xFFF59E0B),
+                        color: AccentColors.amberIcon,
                       ),
                     ),
                   ),
@@ -113,8 +116,8 @@ class NotesEmptyWidget extends StatelessWidget {
             l.notesEmptyTitle,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontFamily: 'Outfit',
-              fontSize: 27,
+              fontFamily: AppConstants.fontFamilyDisplay,
+              fontSize: AppConstants.fontSizeScreenTitle,
               fontWeight: FontWeight.w700,
               color: SandPalette.sand700,
               height: 1.2,
@@ -127,7 +130,7 @@ class NotesEmptyWidget extends StatelessWidget {
               l.notesEmptyMessage,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                fontSize: 15,
+                fontSize: AppConstants.fontSizeBodyMedium,
                 color: SandPalette.sand400,
                 height: 1.5,
               ),
@@ -147,13 +150,9 @@ class NotesEmptyWidget extends StatelessWidget {
                   button: true,
                   child: FilledButton(
                     onPressed: onCreate,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: SandPalette.sand500,
-                      foregroundColor: SandPalette.sand50,
+                    style: sandPrimaryButtonStyle(
+                      radius: AppConstants.radiusLG,
                       padding: const EdgeInsets.symmetric(horizontal: 32),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -161,8 +160,8 @@ class NotesEmptyWidget extends StatelessWidget {
                         Text(
                           l.notesEmptyCreateButton,
                           style: const TextStyle(
-                            fontFamily: 'Outfit',
-                            fontSize: 16,
+                            fontFamily: AppConstants.fontFamilyDisplay,
+                            fontSize: AppConstants.fontSizeBodyLarge,
                             fontWeight: FontWeight.w600,
                           ),
                         ),

@@ -126,9 +126,8 @@ void main() {
         'remoteConfigService': () => slInstance<RemoteConfigService>(
           instanceName: 'remoteConfigService',
         ),
-        'peopleRepositoryImpl': () => slInstance<PeopleRepository>(
-          instanceName: 'peopleRepositoryImpl',
-        ),
+        'peopleRepositoryImpl': () =>
+            slInstance<PeopleRepository>(instanceName: 'peopleRepositoryImpl'),
         'getPeopleUsecase': () =>
             slInstance<GetPeopleUsecase>(instanceName: 'getPeopleUsecase'),
         'getMyFamilyIdUsecase': () => slInstance<GetMyFamilyIdUsecase>(
@@ -168,9 +167,8 @@ void main() {
         'reminderRepositoryImpl': () => slInstance<ReminderRepository>(
           instanceName: 'reminderRepositoryImpl',
         ),
-        'getReminderUsecase': () => slInstance<GetReminderUsecase>(
-          instanceName: 'getReminderUsecase',
-        ),
+        'getReminderUsecase': () =>
+            slInstance<GetReminderUsecase>(instanceName: 'getReminderUsecase'),
         'createReminderUsecase': () => slInstance<CreateReminderUsecase>(
           instanceName: 'createReminderUsecase',
         ),
@@ -180,9 +178,8 @@ void main() {
         'isAtReminderLimitUsecase': () => slInstance<IsAtReminderLimitUsecase>(
           instanceName: 'isAtReminderLimitUsecase',
         ),
-        'getHomeDataUsecase': () => slInstance<GetHomeDataUsecase>(
-          instanceName: 'getHomeDataUsecase',
-        ),
+        'getHomeDataUsecase': () =>
+            slInstance<GetHomeDataUsecase>(instanceName: 'getHomeDataUsecase'),
         'hasRemindersUsecase': () => slInstance<HasRemindersUsecase>(
           instanceName: 'hasRemindersUsecase',
         ),
@@ -235,9 +232,7 @@ void main() {
         isTrue,
       );
       expect(
-        slInstance.isRegistered<RemindersCubit>(
-          instanceName: 'remindersCubit',
-        ),
+        slInstance.isRegistered<RemindersCubit>(instanceName: 'remindersCubit'),
         isTrue,
       );
       expect(

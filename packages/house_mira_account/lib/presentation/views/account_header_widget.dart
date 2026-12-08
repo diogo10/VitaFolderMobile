@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:house_mira_core/theme/sand_palette.dart';
 import 'package:house_mira_core/theme/theme_extensions.dart';
 
 class AccountHeaderWidget extends StatelessWidget {
@@ -12,11 +13,11 @@ class AccountHeaderWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final onSurface = context.colorScheme.onSurface;
+    final onSurface = SandPalette.sand700;
 
     return Container(
       width: double.infinity,
-      color: context.colorScheme.surface,
+      color: SandPalette.surface,
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
       child: Column(
         children: [

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
+import 'package:house_mira_core/theme/app_constants.dart';
+import 'package:house_mira_core/theme/sand_palette.dart';
 import 'package:house_mira_core/theme/theme_extensions.dart';
+import 'package:house_mira_core/widgets/sand/sand_button_style.dart';
 
 class HomeEmptyInviteCardWidget extends StatelessWidget {
   const HomeEmptyInviteCardWidget({
@@ -18,12 +21,12 @@ class HomeEmptyInviteCardWidget extends StatelessWidget {
           width: 52,
           height: 52,
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.18),
-            borderRadius: BorderRadius.circular(16),
+            color: SandPalette.surface.withValues(alpha: 0.18),
+            borderRadius: BorderRadius.circular(AppConstants.radiusLG),
           ),
           child: const Icon(
             Icons.person_add_alt_1_rounded,
-            color: Colors.white,
+            color: SandPalette.surface,
             size: 26,
           ),
         ),
@@ -36,7 +39,7 @@ class HomeEmptyInviteCardWidget extends StatelessWidget {
                 l.homeEmptyInviteInviteParentTitle,
                 overflow: TextOverflow.ellipsis,
                 style: context.textTheme.titleMedium?.copyWith(
-                  color: Colors.white,
+                  color: SandPalette.surface,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -44,7 +47,7 @@ class HomeEmptyInviteCardWidget extends StatelessWidget {
               Text(
                 l.homeEmptyInviteInviteParentSubtitle,
                 style: context.textTheme.bodySmall?.copyWith(
-                  color: Colors.white70,
+                  color: SandPalette.surface.withValues(alpha: 0.7),
                 ),
               ),
             ],
@@ -59,25 +62,20 @@ class HomeEmptyInviteCardWidget extends StatelessWidget {
         size: 18,
       ),
       label: Text(l.homeEmptyInviteShareButton),
-      style: ElevatedButton.styleFrom(
-        backgroundColor: Colors.white,
-        foregroundColor: context.colorScheme.primary,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-        ),
+      style: sandSecondaryButtonStyle(
+        radius: AppConstants.radiusSheet,
         padding: const EdgeInsets.symmetric(
           horizontal: 18,
           vertical: 12,
         ),
-        elevation: 0,
       ),
     );
 
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: context.colorScheme.primary,
-        borderRadius: BorderRadius.circular(24),
+        color: SandPalette.sand500,
+        borderRadius: BorderRadius.circular(AppConstants.radiusXL),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
       // Narrow phones cannot fit the icon, copy and share button on one

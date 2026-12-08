@@ -187,7 +187,7 @@ class AuthService {
         error: e,
         stackTrace: stackTrace,
       );
-      throw AuthException('Google sign-in failed. Please try again.');
+      throw const AuthException('Google sign-in failed. Please try again.');
     }
 
     if (tokens == null) {
@@ -218,7 +218,7 @@ class AuthService {
         error: e,
         stackTrace: stackTrace,
       );
-      throw AuthException('Google sign-in failed. Please try again.');
+      throw const AuthException('Google sign-in failed. Please try again.');
     }
 
     if (response.user == null) {

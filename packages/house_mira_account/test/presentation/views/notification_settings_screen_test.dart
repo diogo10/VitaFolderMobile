@@ -11,8 +11,7 @@ import 'package:mocktail/mocktail.dart';
 
 class _MockStorage extends Mock implements LocalStorageDatasource {}
 
-class _MockNotificationService extends Mock
-    implements NotificationSender {}
+class _MockNotificationService extends Mock implements NotificationSender {}
 
 class _FakePermissionService extends NotificationPermissionService {
   @override

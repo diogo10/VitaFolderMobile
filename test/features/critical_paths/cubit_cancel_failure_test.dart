@@ -73,10 +73,7 @@ class _FakeAuthService extends AuthService {
   bool isLoggedIn() => stubUserId != null;
 
   @override
-  Future<void> signIn({
-    required String email,
-    required String password,
-  }) async {
+  Future<void> signIn({required String email, required String password}) async {
     signInCalls++;
   }
 
@@ -95,10 +92,7 @@ class _FakeAccountAuth extends AuthService {
   int signInCalls = 0;
 
   @override
-  Future<void> signIn({
-    required String email,
-    required String password,
-  }) async {
+  Future<void> signIn({required String email, required String password}) async {
     signInCalls++;
   }
 
@@ -226,9 +220,7 @@ void main() {
     setUp(() {
       getHomeData = _MockGetHomeData();
       hasReminders = _MockHasReminders();
-      when(
-        () => hasReminders(),
-      ).thenAnswer((_) async => const Right(false));
+      when(() => hasReminders()).thenAnswer((_) async => const Right(false));
     });
 
     HomeCubit build() => HomeCubit(
@@ -240,9 +232,8 @@ void main() {
       'refresh success emits Loaded without Loading',
       build: build,
       setUp: () {
-        when(
-          () => getHomeData(),
-        ).thenAnswer((_) async => const Right(_homeEntity));
+        when(() => getHomeData())
+            .thenAnswer((_) async => const Right(_homeEntity));
       },
       act: (cubit) => cubit.getHomeData(isRefresh: true),
       expect: () => [isA<HomeLoaded>()],
@@ -252,9 +243,8 @@ void main() {
       'refresh with NoData emits Empty without Loading',
       build: build,
       setUp: () {
-        when(
-          () => getHomeData(),
-        ).thenAnswer((_) async => Left(NoDataException()));
+        when(() => getHomeData())
+            .thenAnswer((_) async => Left(NoDataException()));
       },
       act: (cubit) => cubit.getHomeData(isRefresh: true),
       expect: () => [isA<HomeEmpty>()],
@@ -264,9 +254,8 @@ void main() {
       'refresh failure emits Error without Loading',
       build: build,
       setUp: () {
-        when(
-          () => getHomeData(),
-        ).thenAnswer((_) async => Left(Failure(message: 'boom')));
+        when(() => getHomeData())
+            .thenAnswer((_) async => Left(Failure(message: 'boom')));
       },
       act: (cubit) => cubit.getHomeData(isRefresh: true),
       expect: () => [isA<HomeError>()],
@@ -276,12 +265,9 @@ void main() {
       'empty carries the reminders flag when reminders exist',
       build: build,
       setUp: () {
-        when(
-          () => getHomeData(),
-        ).thenAnswer((_) async => Left(NoDataException()));
-        when(
-          () => hasReminders(),
-        ).thenAnswer((_) async => const Right(true));
+        when(() => getHomeData())
+            .thenAnswer((_) async => Left(NoDataException()));
+        when(() => hasReminders()).thenAnswer((_) async => const Right(true));
       },
       act: (cubit) => cubit.getHomeData(),
       expect: () => [
@@ -360,9 +346,8 @@ void main() {
       updateName = _MockUpdateFamilyName();
       removeMember = _MockRemoveMember();
       deleteFamily = _MockDeleteFamily();
-      when(
-        () => getPeople(),
-      ).thenAnswer((_) async => Right<Exception, PeopleData>(_adminData()));
+      when(() => getPeople())
+          .thenAnswer((_) async => Right<Exception, PeopleData>(_adminData()));
     });
 
     FamilySettingsCubit build() => FamilySettingsCubit(
@@ -398,12 +383,9 @@ void main() {
       'deleteFamily emits error when the delete usecase throws',
       build: build,
       setUp: () {
-        when(
-          () => getFamilyId(),
-        ).thenAnswer((_) async => const Right<Exception, String?>('f1'));
-        when(
-          () => deleteFamily(familyId: 'f1'),
-        ).thenThrow(Exception('boom'));
+        when(() => getFamilyId())
+            .thenAnswer((_) async => const Right<Exception, String?>('f1'));
+        when(() => deleteFamily(familyId: 'f1')).thenThrow(Exception('boom'));
       },
       act: (cubit) async {
         await cubit.loadSettings();
@@ -431,12 +413,9 @@ void main() {
       getReminders = _MockGetReminder();
       repository = _MockReminderRepository();
       notifications = _MockNotifications();
-      when(
-        () => notifications.rescheduleAll(any()),
-      ).thenAnswer((_) async {});
-      when(
-        () => notifications.cancelReminderNotification(any()),
-      ).thenAnswer((_) async {});
+      when(() => notifications.rescheduleAll(any())).thenAnswer((_) async {});
+      when(() => notifications.cancelReminderNotification(any()))
+          .thenAnswer((_) async {});
     });
 
     RemindersCubit build() => RemindersCubit(
@@ -465,9 +444,8 @@ void main() {
       'emits Error when the fetch fails',
       build: build,
       setUp: () {
-        when(
-          () => getReminders.call(any(), type: any(named: 'type')),
-        ).thenAnswer((_) async => Left(Failure(message: 'boom')));
+        when(() => getReminders.call(any(), type: any(named: 'type')))
+            .thenAnswer((_) async => Left(Failure(message: 'boom')));
       },
       act: (cubit) => cubit.getReminders(),
       expect: () => [isA<RemindersLoading>(), isA<ReminderError>()],
@@ -477,12 +455,10 @@ void main() {
       'removeReminder failure keeps the visible list',
       build: build,
       setUp: () {
-        when(
-          () => getReminders.call(any(), type: any(named: 'type')),
-        ).thenAnswer((_) async => Right([_reminder('1')]));
-        when(
-          () => repository.removeReminder('1'),
-        ).thenAnswer((_) async => Left(Failure(message: 'boom')));
+        when(() => getReminders.call(any(), type: any(named: 'type')))
+            .thenAnswer((_) async => Right([_reminder('1')]));
+        when(() => repository.removeReminder('1'))
+            .thenAnswer((_) async => Left(Failure(message: 'boom')));
       },
       act: (cubit) async {
         await cubit.getReminders();
@@ -491,11 +467,7 @@ void main() {
       expect: () => [
         isA<RemindersLoading>(),
         isA<LoadedReminders>(),
-        isA<LoadedReminders>().having(
-          (s) => s.reminders.length,
-          'length',
-          1,
-        ),
+        isA<LoadedReminders>().having((s) => s.reminders.length, 'length', 1),
       ],
     );
 
@@ -526,9 +498,8 @@ void main() {
     test('toggleViewMode preserves the loaded list', () async {
       final cubit = build();
       addTearDown(cubit.close);
-      when(
-        () => getReminders.call(any(), type: any(named: 'type')),
-      ).thenAnswer((_) async => Right([_reminder('1')]));
+      when(() => getReminders.call(any(), type: any(named: 'type')))
+          .thenAnswer((_) async => Right([_reminder('1')]));
       await cubit.getReminders();
       expect(cubit.viewMode, RemindersViewMode.list);
 
@@ -577,12 +548,10 @@ void main() {
           repeatRule: any(named: 'repeatRule'),
         ),
       ).thenAnswer((_) async => true);
-      when(
-        () => notifications.hasSystemPermission(),
-      ).thenAnswer((_) async => true);
-      when(
-        () => notifications.canScheduleExactAlarms(),
-      ).thenAnswer((_) async => true);
+      when(() => notifications.hasSystemPermission())
+          .thenAnswer((_) async => true);
+      when(() => notifications.canScheduleExactAlarms())
+          .thenAnswer((_) async => true);
     });
 
     CreateReminderCubit build() => CreateReminderCubit(
@@ -600,21 +569,16 @@ void main() {
     test('permission helpers degrade to safe defaults on throw', () async {
       final cubit = build();
       addTearDown(cubit.close);
-      when(
-        () => notifications.hasSystemPermission(),
-      ).thenThrow(Exception('os'));
-      when(
-        () => notifications.canScheduleExactAlarms(),
-      ).thenThrow(Exception('os'));
-      when(
-        () => notifications.requestSystemPermission(),
-      ).thenThrow(Exception('os'));
-      when(
-        () => notifications.requestExactAlarmPermission(),
-      ).thenThrow(Exception('os'));
-      when(
-        () => notifications.getReminderNotification(any()),
-      ).thenThrow(Exception('db'));
+      when(() => notifications.hasSystemPermission())
+          .thenThrow(Exception('os'));
+      when(() => notifications.canScheduleExactAlarms())
+          .thenThrow(Exception('os'));
+      when(() => notifications.requestSystemPermission())
+          .thenThrow(Exception('os'));
+      when(() => notifications.requestExactAlarmPermission())
+          .thenThrow(Exception('os'));
+      when(() => notifications.getReminderNotification(any()))
+          .thenThrow(Exception('db'));
 
       expect(await cubit.hasSystemPermission(), isFalse);
       expect(await cubit.canScheduleExactAlarms(), isTrue);

@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:house_mira_core/auth/auth_service.dart';
+import 'package:house_mira_core/theme/sand_palette.dart';
 import 'package:house_mira_core/subscriptions/subscription_service.dart';
 import 'package:house_mira_people/domain/repository/people_repository.dart';
 import 'package:house_mira_reminders/application/is_at_reminder_limit_usecase.dart';
@@ -154,10 +155,7 @@ void main() {
       expect(find.textContaining('Yearly'), findsOneWidget);
 
       await tester.pumpWidget(
-        buildTestWidget(
-          reminderOverride: yearly,
-          locale: const Locale('pt'),
-        ),
+        buildTestWidget(reminderOverride: yearly, locale: const Locale('pt')),
       );
       await tester.pumpAndSettle();
       expect(find.textContaining('Anual'), findsOneWidget);
@@ -171,10 +169,18 @@ void main() {
       expect(titleWidget.style?.fontSize, 14);
     });
 
-    testWidgets('renders inside a Card widget', (tester) async {
+    testWidgets('renders on a sand surface, not a Material Card', (
+      tester,
+    ) async {
       await tester.pumpWidget(buildTestWidget());
 
-      expect(find.byType(Card), findsOneWidget);
+      expect(find.byType(Card), findsNothing);
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is Material && widget.color == SandPalette.surface,
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('does not render type chip', (tester) async {
@@ -194,9 +200,8 @@ void main() {
       tester,
     ) async {
       final peopleRepository = _FakePeopleRepository();
-      when(
-        peopleRepository.getMyFamilyRole,
-      ).thenAnswer((_) async => <String>[]);
+      when(peopleRepository.getMyFamilyRole)
+          .thenAnswer((_) async => <String>[]);
 
       final cubit = RemindersCubit(
         getReminderUsecase: _FakeGetReminderUsecase(),
@@ -228,12 +233,10 @@ void main() {
     ) async {
       final repository = _FakeReminderRepository();
       final peopleRepository = _FakePeopleRepository();
-      when(
-        () => repository.removeReminder(reminder.id),
-      ).thenAnswer((_) async => const Right(true));
-      when(
-        peopleRepository.getMyFamilyRole,
-      ).thenAnswer((_) async => <String>[]);
+      when(() => repository.removeReminder(reminder.id))
+          .thenAnswer((_) async => const Right(true));
+      when(peopleRepository.getMyFamilyRole)
+          .thenAnswer((_) async => <String>[]);
 
       final cubit = RemindersCubit(
         getReminderUsecase: _FakeGetReminderUsecase(),

@@ -4,7 +4,8 @@ Family management app. Flutter 3.47.8 via FVM, Supabase backend,
 flutter_bloc Cubits, GetIt DI, go_router. Keep it clean, small, and tested.
 
 References: [architecture](.agents/references/architecture.md) ·
-[cubit](.agents/references/cubit.md) · [testing](.agents/references/testing.md) ·
+[design system](DESIGN.md) · [cubit](.agents/references/cubit.md) ·
+[testing](.agents/references/testing.md) ·
 [supabase](.agents/references/supabase.md) · [fonts](.agents/references/fonts.md)
 
 ## Commands (always use fvm, never bare flutter or dart)
@@ -63,6 +64,10 @@ After a change, run in order and expect:
    animation/transition timing and deterministic native input.`
 6. `python3 tool/check_e2e_page_objects.py` → `E2E locators are encapsulated
    in page objects under e2e/pages/.` (run when touching `e2e/`).
+7. `python3 tool/check_design_tokens.py` → `Design tokens hold` (no raw hex,
+   no `Colors.*`, no numeric radii/type/font family, even layout gaps).
+8. `npx @google/design.md lint DESIGN.md` → `"errors": 0` (run when touching
+   `DESIGN.md` or the theme tokens it documents).
 
 CI (`.github/workflows/ci.yml`) runs the same steps with bare flutter/dart
 because the runner pre-installs Flutter — locally always use the fvm
@@ -79,6 +84,9 @@ bash tool/check_e2e_mode_usage.sh
 python3 -m unittest tool.test_check_e2e_mode_usage -v
 python3 tool/check_e2e_page_objects.py
 python3 -m unittest tool.test_check_e2e_page_objects -v
+python3 tool/check_design_tokens.py
+python3 -m unittest tool.test_check_design_tokens -v
+npx --yes @google/design.md lint DESIGN.md
 ```
 
 The lint set is very_good_analysis with public_member_api_docs off —
@@ -110,6 +118,8 @@ fix lints, do not add ignore comments.
 - Displayed text via AppLocalizations backed by
   `packages/house_mira_core/lib/l10n/app_en.arb`
   (and `packages/house_mira_core/lib/l10n/app_pt.arb`) — never hardcode user-visible strings.
+- UI: build every screen, view and widget from the design system — read
+  [UI & design system](#ui--design-system) below and `DESIGN.md` first.
 - Naming: suffix View, Widget, Cubit, State, Usecase, Entity, Repository,
   Service, ServiceLocator; files are snake_case.
 - Async: await inside async functions; sync callbacks either become async
@@ -118,6 +128,34 @@ fix lints, do not add ignore comments.
 - Fonts ship in the bundle (never reintroduce a runtime font fetch) and Android
   notification icons use bare drawable names.
   See [fonts](.agents/references/fonts.md).
+
+## UI & design system
+
+[`DESIGN.md`](DESIGN.md) is the design system: colors, typography, spacing,
+radii, elevation, motion, voice and component tokens, each tied to the Dart
+symbol that implements it. **Read it before building or restyling any widget,
+view or screen** — including empty, loading and error states — and follow it
+instead of inventing a look.
+
+- Tokens come from code: `SandPalette` and `AppConstants`
+  (`packages/house_mira_core/lib/theme/`) plus the sand widget kit
+  (`packages/house_mira_core/lib/widgets/sand/`). Reach for those before
+  writing a literal hex, radius or font size. `DESIGN.md` mirrors the code: if
+  they disagree, the code wins and the doc gets fixed in the same change.
+- Compose from the kit: `SandHeader`, `SandPrimaryButton`, `SandLabeledField` /
+  `sandInputDecoration()`, `SandSocialButton`, `SandTappable`, keeping the
+  `SandSemantics` identifiers the e2e suite depends on.
+- Don't use Material defaults on a sand surface (Material `Card`,
+  `colorScheme.primary`, `Colors.black54`), don't add a font family, and don't
+  add a second primary button style — see DESIGN.md "Do's and Don'ts".
+- Reminder types and note tints already have ramps; reuse the same ramp rather
+  than picking a new shade.
+- New UI copy ships in both `app_en.arb` and `app_pt.arb`, and the Portuguese
+  string must still fit at 320dp.
+- When a screen needs something the system lacks, extend `DESIGN.md` and the
+  tokens/kit together — never a one-off literal.
+- Editing `DESIGN.md`: `npx @google/design.md lint DESIGN.md` must report
+  **0 errors**; a new warning outside the documented baseline means drift.
 
 ## Error handling — never fake data
 

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:house_mira_core/theme/app_constants.dart';
 import 'package:house_mira_people/presentation/widgets/family_header_widget.dart';
 import 'package:house_mira_reminders/domain/entities/reminder_type.dart';
 import 'package:house_mira_reminders/presentation/cubit/reminders_view_mode.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
 import 'package:house_mira_core/semantics/semantics_identifiers.dart';
 import 'package:house_mira_core/theme/sand_palette.dart';
-import 'package:house_mira_core/theme/theme_extensions.dart';
 import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
 
 class RemindersHeaderWidget extends StatefulWidget {
@@ -43,8 +43,8 @@ class _RemindersHeaderWidgetState extends State<RemindersHeaderWidget> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final textColor = context.colorScheme.onSurface;
-    final background = context.colorScheme.surface;
+    final textColor = SandPalette.sand700;
+    final background = SandPalette.surface;
 
     return Padding(
       padding: const EdgeInsets.only(top: 20),
@@ -78,7 +78,9 @@ class _RemindersHeaderWidgetState extends State<RemindersHeaderWidget> {
                     Container(
                       decoration: BoxDecoration(
                         color: background,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(
+                          AppConstants.radiusLG,
+                        ),
                       ),
                       child: SandSemantics(
                         identifier: RemindersSemanticsIds.viewToggle,
@@ -101,7 +103,9 @@ class _RemindersHeaderWidgetState extends State<RemindersHeaderWidget> {
                     Container(
                       decoration: BoxDecoration(
                         color: background,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(
+                          AppConstants.radiusLG,
+                        ),
                       ),
                       child: SandSemantics(
                         identifier: RemindersSemanticsIds.addButton,
@@ -116,7 +120,9 @@ class _RemindersHeaderWidgetState extends State<RemindersHeaderWidget> {
                     Container(
                       decoration: BoxDecoration(
                         color: background,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(
+                          AppConstants.radiusLG,
+                        ),
                       ),
                       child: Stack(
                         children: [

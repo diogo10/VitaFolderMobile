@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
 import 'package:house_mira_core/semantics/semantics_identifiers.dart';
+import 'package:house_mira_core/theme/app_constants.dart';
 import 'package:house_mira_core/theme/sand_palette.dart';
 import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
 import 'package:house_mira_paywall/domain/entities/paywall_plan_entity.dart';
@@ -32,21 +33,21 @@ class PaywallPlanTileWidget extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onSelected,
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(AppConstants.radiusFull),
           child: Container(
             decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(999),
+              color: SandPalette.surface,
+              borderRadius: BorderRadius.circular(AppConstants.radiusFull),
               border: Border.all(
                 color: selected ? SandPalette.sand500 : SandPalette.sand100,
                 width: selected ? 2 : 1,
               ),
               boxShadow: [
                 if (selected)
-                  BoxShadow(
-                    color: SandPalette.sand500.withValues(alpha: 0.12),
+                  const BoxShadow(
+                    color: SandPalette.shadowMedium,
                     blurRadius: 18,
-                    offset: const Offset(0, 4),
+                    offset: Offset(0, 4),
                   ),
               ],
             ),
@@ -97,10 +98,10 @@ class PaywallPlanTileWidget extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                fontFamily: 'Outfit',
+                                fontFamily: AppConstants.fontFamilyDisplay,
                                 fontWeight: FontWeight.w700,
                                 color: SandPalette.sand700,
-                                fontSize: 14,
+                                fontSize: AppConstants.fontSizeBodyMedium,
                               ),
                             ),
                             if (plan.savePercent != null)
@@ -110,16 +111,18 @@ class PaywallPlanTileWidget extends StatelessWidget {
                                   vertical: 2,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFD9F5EA),
-                                  borderRadius: BorderRadius.circular(6),
+                                  color: StatusColors.successSoft,
+                                  borderRadius: BorderRadius.circular(
+                                    AppConstants.radiusSM,
+                                  ),
                                 ),
                                 child: Text(
                                   l.paywallSaveBadge(plan.savePercent!),
                                   style: const TextStyle(
-                                    fontFamily: 'Figtree',
+                                    fontFamily: AppConstants.fontFamily,
                                     fontWeight: FontWeight.w700,
-                                    color: Color(0xFF27835F),
-                                    fontSize: 9,
+                                    color: StatusColors.successInk,
+                                    fontSize: AppConstants.fontSizeNavLabel,
                                   ),
                                 ),
                               ),
@@ -129,9 +132,9 @@ class PaywallPlanTileWidget extends StatelessWidget {
                         Text(
                           _noteFor(plan, l),
                           style: const TextStyle(
-                            fontFamily: 'Figtree',
+                            fontFamily: AppConstants.fontFamily,
                             color: SandPalette.sand300,
-                            fontSize: 12,
+                            fontSize: AppConstants.fontSizeBodySmall,
                           ),
                         ),
                       ],
@@ -144,19 +147,19 @@ class PaywallPlanTileWidget extends StatelessWidget {
                       Text(
                         plan.monthlyPriceLabel,
                         style: const TextStyle(
-                          fontFamily: 'Outfit',
+                          fontFamily: AppConstants.fontFamilyDisplay,
                           fontWeight: FontWeight.w700,
                           color: SandPalette.sand700,
-                          fontSize: 18,
+                          fontSize: AppConstants.fontSizeSectionTitle,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         l.paywallPerMonth,
                         style: const TextStyle(
-                          fontFamily: 'Figtree',
+                          fontFamily: AppConstants.fontFamily,
                           color: SandPalette.sand300,
-                          fontSize: 12,
+                          fontSize: AppConstants.fontSizeBodySmall,
                         ),
                       ),
                     ],

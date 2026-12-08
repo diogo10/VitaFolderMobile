@@ -20,7 +20,6 @@ class RemindersLoading extends RemindersState {
 }
 
 class LoadedReminders extends RemindersState {
-
   LoadedReminders({
     required this.reminders,
     this.type,
@@ -34,7 +33,6 @@ class LoadedReminders extends RemindersState {
 }
 
 class EmptyReminders extends RemindersState {
-
   EmptyReminders({
     this.type,
     this.isLoading = false,

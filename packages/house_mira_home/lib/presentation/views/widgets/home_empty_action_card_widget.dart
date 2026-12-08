@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:house_mira_core/theme/app_constants.dart';
+import 'package:house_mira_core/theme/sand_palette.dart';
 import 'package:house_mira_core/theme/theme_extensions.dart';
+import 'package:house_mira_core/widgets/sand/sand_button_style.dart';
 
 class HomeEmptyActionCardWidget extends StatelessWidget {
   const HomeEmptyActionCardWidget({
@@ -18,11 +21,11 @@ class HomeEmptyActionCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      color: context.colorScheme.surface,
+    return Material(
+      color: SandPalette.surface,
       elevation: 1,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(AppConstants.radiusXL),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(
@@ -38,13 +41,13 @@ class HomeEmptyActionCardWidget extends StatelessWidget {
                   width: 52,
                   height: 52,
                   decoration: BoxDecoration(
-                    color: context.colorScheme.primary.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(16),
+                    color: SandPalette.sand500,
+                    borderRadius: BorderRadius.circular(AppConstants.radiusLG),
                   ),
                   child: Icon(
                     icon,
                     size: 24,
-                    color: context.colorScheme.primary,
+                    color: SandPalette.sand500,
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -56,14 +59,14 @@ class HomeEmptyActionCardWidget extends StatelessWidget {
                         title,
                         style: context.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.bold,
-                          color: Colors.black87,
+                          color: SandPalette.sand700,
                         ),
                       ),
                       const SizedBox(height: 6),
                       Text(
                         subtitle,
                         style: context.textTheme.bodySmall?.copyWith(
-                          color: Colors.grey[600],
+                          color: SandPalette.sand600,
                         ),
                       ),
                     ],
@@ -74,17 +77,14 @@ class HomeEmptyActionCardWidget extends StatelessWidget {
             const SizedBox(height: 16),
             ElevatedButton(
               onPressed: onPressed,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: context.colorScheme.primary,
+              style: sandPrimaryButtonStyle(
+                radius: AppConstants.radiusSheet,
                 minimumSize: const Size(0, 44),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(18),
-                ),
               ),
               child: Text(
                 buttonLabel,
                 style: context.textTheme.labelLarge?.copyWith(
-                  color: Colors.white,
+                  color: SandPalette.surface,
                   fontWeight: FontWeight.bold,
                 ),
               ),

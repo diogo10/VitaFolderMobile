@@ -67,9 +67,7 @@ void main() {
 
     testWidgets(
       'next moves the slide identifier and flips the CTA at the end',
-      (
-        tester,
-      ) async {
+      (tester) async {
         await withSemantics(tester, () async {
           await pumpOnboarding(tester);
 

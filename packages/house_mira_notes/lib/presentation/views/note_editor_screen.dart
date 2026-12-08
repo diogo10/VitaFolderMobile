@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:house_mira_core/router/app_routes.dart';
 import 'package:house_mira_core/semantics/semantics_identifiers.dart';
 import 'package:house_mira_core/subscriptions/usage_limits.dart';
+import 'package:house_mira_core/theme/app_constants.dart';
 import 'package:house_mira_core/widgets/sand/sand_primary_button.dart';
 import 'package:house_mira_notes/domain/entities/note_color.dart';
 import 'package:house_mira_notes/domain/entities/note_entity.dart';
@@ -265,8 +266,8 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
                           counterText: '',
                         ),
                         style: const TextStyle(
-                          fontFamily: 'Outfit',
-                          fontSize: 27,
+                          fontFamily: AppConstants.fontFamilyDisplay,
+                          fontSize: AppConstants.fontSizeScreenTitle,
                           fontWeight: FontWeight.w700,
                           color: SandPalette.sand700,
                           height: 1.2,
@@ -296,7 +297,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
                           counterText: '',
                         ),
                         style: const TextStyle(
-                          fontSize: 17,
+                          fontSize: AppConstants.fontSizeBodyLarge,
                           color: SandPalette.sand600,
                           height: 1.6,
                         ),
@@ -310,7 +311,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
                     Text(
                       l.notesNoteColor,
                       style: const TextStyle(
-                        fontSize: 11,
+                        fontSize: AppConstants.fontSizeLabelSmall,
                         fontWeight: FontWeight.w700,
                         color: SandPalette.sand400,
                         letterSpacing: 1.4,
@@ -325,7 +326,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
                     Text(
                       _colorName(l),
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: AppConstants.fontSizeBodySmall,
                         color: SandPalette.sand400,
                       ),
                     ),
@@ -349,11 +350,11 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       decoration: BoxDecoration(
         color: canvas,
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
+            color: SandPalette.shadowSoft,
             blurRadius: 8,
-            offset: const Offset(0, 2),
+            offset: Offset(0, 2),
           ),
         ],
       ),
@@ -365,14 +366,14 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
               identifier: NotesSemanticsIds.editorBack,
               button: true,
               child: InkWell(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(AppConstants.radiusLG),
                 onTap: () => context.pop(),
                 child: Container(
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
+                    color: SandPalette.surface,
+                    borderRadius: BorderRadius.circular(AppConstants.radiusLG),
                     border: Border.all(color: SandPalette.sand200),
                   ),
                   child: const Icon(
@@ -390,7 +391,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
               _isEdit ? l.notesEditTitle : l.notesCreateTitle,
               style: const TextStyle(
                 fontWeight: FontWeight.bold,
-                fontSize: 20,
+                fontSize: AppConstants.fontSizeSectionTitle,
                 color: SandPalette.sand700,
               ),
             ),
@@ -472,11 +473,13 @@ class _ToolButton extends StatelessWidget {
         button: true,
         child: InkWell(
           onTap: onPressed,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppConstants.radiusLG),
           child: Container(
             width: 44,
             height: 44,
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(16)),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppConstants.radiusLG),
+            ),
             child: Center(
               child: Tooltip(
                 message: tooltip,

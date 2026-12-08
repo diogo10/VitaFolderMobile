@@ -68,8 +68,9 @@ void main() {
       expect(pressed, isTrue);
     });
 
-    testWidgets('renders different content for different props',
-        (tester) async {
+    testWidgets('renders different content for different props', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(

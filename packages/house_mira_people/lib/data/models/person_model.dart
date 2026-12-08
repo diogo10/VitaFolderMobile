@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:house_mira_people/domain/entities/person_entity.dart';
 
 class PersonModel extends PersonEntity {

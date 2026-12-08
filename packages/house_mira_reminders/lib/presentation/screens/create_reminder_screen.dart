@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:house_mira_core/config/build_flags.dart';
 import 'package:house_mira_core/router/app_routes.dart';
 import 'package:house_mira_core/semantics/semantics_identifiers.dart';
+import 'package:house_mira_core/theme/app_constants.dart';
+import 'package:house_mira_core/theme/sand_palette.dart';
 import 'package:house_mira_core/subscriptions/usage_limits.dart';
 import 'package:house_mira_core/widgets/sand/sand_primary_button.dart';
 import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
@@ -53,14 +55,6 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
   ReminderLeadTime _leadTime = ReminderLeadTime.defaultLeadTime;
   bool _canSave = false;
 
-  static const _sand50 = Color(0xFFF5F0EB);
-  static const _sand100 = Color(0xFFE4DACE);
-  static const _sand200 = Color(0xFFC9B99A);
-  static const _sand300 = Color(0xFFB8A080);
-  static const _sand400 = Color(0xFF8B7355);
-  static const _sand600 = Color(0xFF7A6348);
-  static const _sand700 = Color(0xFF634F39);
-
   /// Deterministic input path for e2e builds: tapping the date/time fields
   /// applies a time relative to the device clock instead of opening the
   /// platform picker. A relative offset keeps the test independent of the
@@ -78,14 +72,14 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
     ReminderType.custom: Icons.star_rounded,
   };
 
-  final Map<ReminderType, MaterialColor> _typeColors = {
-    ReminderType.renewal: Colors.teal,
-    ReminderType.appointment: Colors.blue,
-    ReminderType.vaccine: Colors.red,
-    ReminderType.reimbursement: Colors.green,
-    ReminderType.birthday: Colors.pink,
-    ReminderType.chores: Colors.amber,
-    ReminderType.custom: Colors.purple,
+  final Map<ReminderType, Color> _typeColors = {
+    ReminderType.renewal: ReminderTypeColors.renewal500,
+    ReminderType.appointment: ReminderTypeColors.appts500,
+    ReminderType.vaccine: ReminderTypeColors.vaccine500,
+    ReminderType.reimbursement: ReminderTypeColors.reimb500,
+    ReminderType.birthday: ReminderTypeColors.bday500,
+    ReminderType.chores: ReminderTypeColors.chores500,
+    ReminderType.custom: ReminderTypeColors.custom500,
   };
 
   @override
@@ -379,7 +373,7 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
     final l = AppLocalizations.of(context)!;
 
     return Scaffold(
-      backgroundColor: _sand50,
+      backgroundColor: SandPalette.sand50,
       body: BlocConsumer<CreateReminderCubit, CreateReminderState>(
         listener: (context, state) async {
           if (state is CreateReminderSuccess) {
@@ -502,13 +496,13 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
   Widget _buildHeader(AppLocalizations l) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-      decoration: BoxDecoration(
-        color: _sand50,
+      decoration: const BoxDecoration(
+        color: SandPalette.sand50,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
+            color: SandPalette.shadowSoft,
             blurRadius: 8,
-            offset: const Offset(0, 2),
+            offset: Offset(0, 2),
           ),
         ],
       ),
@@ -520,19 +514,19 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
               identifier: RemindersSemanticsIds.editorBack,
               button: true,
               child: InkWell(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(AppConstants.radiusLG),
                 onTap: () => context.pop(),
                 child: Container(
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: _sand200),
+                    color: SandPalette.surface,
+                    borderRadius: BorderRadius.circular(AppConstants.radiusLG),
+                    border: Border.all(color: SandPalette.sand300),
                   ),
                   child: const Icon(
                     Icons.chevron_left_rounded,
-                    color: _sand600,
+                    color: SandPalette.sand600,
                     size: 24,
                   ),
                 ),
@@ -545,8 +539,8 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
               _isEditing ? l.createReminderTitleEdit : l.createReminderTitle,
               style: const TextStyle(
                 fontWeight: FontWeight.bold,
-                fontSize: 20,
-                color: _sand700,
+                fontSize: AppConstants.fontSizeSectionTitle,
+                color: SandPalette.sand700,
               ),
             ),
           ),
@@ -563,8 +557,8 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
         Text(
           l.createReminderTitleLabel,
           style: const TextStyle(
-            color: _sand400,
-            fontSize: 12,
+            color: SandPalette.sand500,
+            fontSize: AppConstants.fontSizeBodySmall,
             fontWeight: FontWeight.bold,
             letterSpacing: 1.2,
           ),
@@ -578,41 +572,50 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
             controller: _titleController,
             textCapitalization: TextCapitalization.sentences,
             style: const TextStyle(
-              color: _sand700,
+              color: SandPalette.sand700,
               fontWeight: FontWeight.w600,
-              fontSize: 16,
+              fontSize: AppConstants.fontSizeBodyLarge,
             ),
             decoration: InputDecoration(
               hintText: l.createReminderTitleHint,
               hintStyle: const TextStyle(
-                color: _sand300,
+                color: SandPalette.sand400,
                 fontWeight: FontWeight.normal,
               ),
               filled: true,
-              fillColor: _sand100,
+              fillColor: SandPalette.sand200,
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 20,
                 vertical: 16,
               ),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(20),
-                borderSide: const BorderSide(color: _sand200),
+                borderRadius: BorderRadius.circular(AppConstants.radiusSheet),
+                borderSide: const BorderSide(color: SandPalette.sand300),
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(20),
-                borderSide: const BorderSide(color: _sand200),
+                borderRadius: BorderRadius.circular(AppConstants.radiusSheet),
+                borderSide: const BorderSide(color: SandPalette.sand300),
               ),
               focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(20),
-                borderSide: const BorderSide(color: _sand400, width: 2),
+                borderRadius: BorderRadius.circular(AppConstants.radiusSheet),
+                borderSide: const BorderSide(
+                  color: SandPalette.sand500,
+                  width: 2,
+                ),
               ),
               errorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(20),
-                borderSide: const BorderSide(color: Colors.red, width: 2),
+                borderRadius: BorderRadius.circular(AppConstants.radiusSheet),
+                borderSide: const BorderSide(
+                  color: StatusColors.error,
+                  width: 2,
+                ),
               ),
               focusedErrorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(20),
-                borderSide: const BorderSide(color: Colors.red, width: 2),
+                borderRadius: BorderRadius.circular(AppConstants.radiusSheet),
+                borderSide: const BorderSide(
+                  color: StatusColors.error,
+                  width: 2,
+                ),
               ),
             ),
             validator: (value) {
@@ -634,8 +637,8 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
         Text(
           '${l.createReminderBodyLabel} (${l.createReminderOptional})',
           style: const TextStyle(
-            color: _sand400,
-            fontSize: 12,
+            color: SandPalette.sand500,
+            fontSize: AppConstants.fontSizeBodySmall,
             fontWeight: FontWeight.bold,
             letterSpacing: 1.2,
           ),
@@ -649,28 +652,33 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
             controller: _bodyController,
             maxLines: 3,
             textCapitalization: TextCapitalization.sentences,
-            style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: _sand600, fontSize: 16),
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: SandPalette.sand600,
+              fontSize: AppConstants.fontSizeBodyLarge,
+            ),
             decoration: InputDecoration(
               hintText: l.createReminderBodyHint,
-              hintStyle: const TextStyle(color: _sand300),
+              hintStyle: const TextStyle(color: SandPalette.sand400),
               filled: true,
-              fillColor: _sand100,
+              fillColor: SandPalette.sand200,
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 20,
                 vertical: 16,
               ),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(20),
-                borderSide: const BorderSide(color: _sand200),
+                borderRadius: BorderRadius.circular(AppConstants.radiusSheet),
+                borderSide: const BorderSide(color: SandPalette.sand300),
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(20),
-                borderSide: const BorderSide(color: _sand200),
+                borderRadius: BorderRadius.circular(AppConstants.radiusSheet),
+                borderSide: const BorderSide(color: SandPalette.sand300),
               ),
               focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(20),
-                borderSide: const BorderSide(color: _sand400, width: 2),
+                borderRadius: BorderRadius.circular(AppConstants.radiusSheet),
+                borderSide: const BorderSide(
+                  color: SandPalette.sand500,
+                  width: 2,
+                ),
               ),
             ),
           ),
@@ -686,8 +694,8 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
         Text(
           l.createReminderTypeLabel,
           style: const TextStyle(
-            color: _sand400,
-            fontSize: 12,
+            color: SandPalette.sand500,
+            fontSize: AppConstants.fontSizeBodySmall,
             fontWeight: FontWeight.bold,
             letterSpacing: 1.2,
           ),
@@ -698,12 +706,12 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
           runSpacing: 12,
           children: ReminderType.values.map((type) {
             final isSelected = _selectedType == type;
-            final color = _typeColors[type] ?? _sand400;
+            final color = _typeColors[type] ?? SandPalette.sand500;
             return SandTappable(
               identifier: RemindersSemanticsIds.type(type.name),
               selected: isSelected,
               onTap: () => setState(() => _selectedType = type),
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(AppConstants.radiusSheet),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
                 padding: const EdgeInsets.symmetric(
@@ -711,10 +719,10 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
                   vertical: 10,
                 ),
                 decoration: BoxDecoration(
-                  color: isSelected ? color : Colors.white,
-                  borderRadius: BorderRadius.circular(20),
+                  color: isSelected ? color : SandPalette.surface,
+                  borderRadius: BorderRadius.circular(AppConstants.radiusSheet),
                   border: Border.all(
-                    color: isSelected ? color : _sand200,
+                    color: isSelected ? color : SandPalette.sand300,
                     width: 2,
                   ),
                 ),
@@ -724,15 +732,17 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
                     Icon(
                       _typeIcons[type] ?? Icons.star_rounded,
                       size: 16,
-                      color: isSelected ? Colors.white : color,
+                      color: isSelected ? SandPalette.surface : color,
                     ),
                     const SizedBox(width: 8),
                     Text(
                       _typeLabel(type, l),
                       style: TextStyle(
-                        color: isSelected ? Colors.white : _sand600,
+                        color: isSelected
+                            ? SandPalette.surface
+                            : SandPalette.sand600,
                         fontWeight: FontWeight.w600,
-                        fontSize: 14,
+                        fontSize: AppConstants.fontSizeBodyMedium,
                       ),
                     ),
                   ],
@@ -762,8 +772,8 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
         Text(
           l.createReminderDueDateLabel,
           style: const TextStyle(
-            color: _sand400,
-            fontSize: 12,
+            color: SandPalette.sand500,
+            fontSize: AppConstants.fontSizeBodySmall,
             fontWeight: FontWeight.bold,
             letterSpacing: 1.2,
           ),
@@ -772,20 +782,20 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
         SandTappable(
           identifier: RemindersSemanticsIds.editorDate,
           onTap: _pickDueDate,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(AppConstants.radiusSheet),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             decoration: BoxDecoration(
-              color: _sand100,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: _sand200),
+              color: SandPalette.sand200,
+              borderRadius: BorderRadius.circular(AppConstants.radiusSheet),
+              border: Border.all(color: SandPalette.sand300),
             ),
             child: Row(
               children: [
                 const Icon(
                   Icons.calendar_today_rounded,
                   size: 20,
-                  color: _sand300,
+                  color: SandPalette.sand400,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -796,8 +806,10 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: _dueDate == null ? _sand300 : _sand700,
-                      fontSize: 14,
+                      color: _dueDate == null
+                          ? SandPalette.sand400
+                          : SandPalette.sand700,
+                      fontSize: AppConstants.fontSizeBodyMedium,
                       fontWeight: _dueDate == null
                           ? FontWeight.normal
                           : FontWeight.w500,
@@ -819,8 +831,8 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
         Text(
           l.createReminderTimeLabel,
           style: const TextStyle(
-            color: _sand400,
-            fontSize: 12,
+            color: SandPalette.sand500,
+            fontSize: AppConstants.fontSizeBodySmall,
             fontWeight: FontWeight.bold,
             letterSpacing: 1.2,
           ),
@@ -829,20 +841,20 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
         SandTappable(
           identifier: RemindersSemanticsIds.editorTime,
           onTap: _pickDueTime,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(AppConstants.radiusSheet),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             decoration: BoxDecoration(
-              color: _sand100,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: _sand200),
+              color: SandPalette.sand200,
+              borderRadius: BorderRadius.circular(AppConstants.radiusSheet),
+              border: Border.all(color: SandPalette.sand300),
             ),
             child: Row(
               children: [
                 const Icon(
                   Icons.access_time_rounded,
                   size: 20,
-                  color: _sand300,
+                  color: SandPalette.sand400,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -853,8 +865,10 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: _dueTime == null ? _sand300 : _sand700,
-                      fontSize: 14,
+                      color: _dueTime == null
+                          ? SandPalette.sand400
+                          : SandPalette.sand700,
+                      fontSize: AppConstants.fontSizeBodyMedium,
                       fontWeight: _dueTime == null
                           ? FontWeight.normal
                           : FontWeight.w500,
@@ -889,8 +903,8 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
         Text(
           l.createReminderNotifyTitle,
           style: const TextStyle(
-            color: _sand400,
-            fontSize: 12,
+            color: SandPalette.sand500,
+            fontSize: AppConstants.fontSizeBodySmall,
             fontWeight: FontWeight.bold,
             letterSpacing: 1.2,
           ),
@@ -900,10 +914,10 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
         // on the nearest Material ancestor instead of being hidden by a
         // DecoratedBox background.
         Material(
-          color: Colors.white,
+          color: SandPalette.surface,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-            side: const BorderSide(color: _sand200),
+            borderRadius: BorderRadius.circular(AppConstants.radiusSheet),
+            side: const BorderSide(color: SandPalette.sand300),
           ),
           clipBehavior: Clip.antiAlias,
           child: SandSemantics(
@@ -917,21 +931,21 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
               title: Text(
                 l.createReminderNotifyToggle,
                 style: const TextStyle(
-                  color: _sand700,
+                  color: SandPalette.sand700,
                   fontWeight: FontWeight.w600,
-                  fontSize: 14,
+                  fontSize: AppConstants.fontSizeBodyMedium,
                 ),
               ),
               secondary: Icon(
                 _notifyEnabled
                     ? Icons.notifications_active_rounded
                     : Icons.notifications_outlined,
-                color: _sand400,
+                color: SandPalette.sand500,
               ),
-              activeTrackColor: _sand400,
+              activeTrackColor: SandPalette.sand500,
               contentPadding: const EdgeInsets.symmetric(horizontal: 16),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(AppConstants.radiusSheet),
               ),
             ),
           ),
@@ -941,7 +955,10 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
           if (_dueDate == null)
             Text(
               l.createReminderNotifyNoDateHint,
-              style: const TextStyle(color: _sand300, fontSize: 13),
+              style: const TextStyle(
+                color: SandPalette.sand400,
+                fontSize: AppConstants.fontSizeBodySmall,
+              ),
             )
           else
             Wrap(
@@ -956,16 +973,24 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
                     label: Text(_leadLabel(lead, l)),
                     selected: isSelected,
                     onSelected: (_) => setState(() => _leadTime = lead),
-                    selectedColor: _sand400,
-                    backgroundColor: Colors.white,
+                    selectedColor: SandPalette.sand500,
+                    backgroundColor: SandPalette.surface,
                     labelStyle: TextStyle(
-                      color: isSelected ? Colors.white : _sand600,
+                      color: isSelected
+                          ? SandPalette.surface
+                          : SandPalette.sand600,
                       fontWeight: FontWeight.w600,
-                      fontSize: 13,
+                      fontSize: AppConstants.fontSizeBodySmall,
                     ),
-                    side: BorderSide(color: isSelected ? _sand400 : _sand200),
+                    side: BorderSide(
+                      color: isSelected
+                          ? SandPalette.sand500
+                          : SandPalette.sand300,
+                    ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(
+                        AppConstants.radiusLG,
+                      ),
                     ),
                   ),
                 );
@@ -991,18 +1016,18 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
         Text(
           l.createReminderRepeatRuleLabel,
           style: const TextStyle(
-            color: _sand400,
-            fontSize: 12,
+            color: SandPalette.sand500,
+            fontSize: AppConstants.fontSizeBodySmall,
             fontWeight: FontWeight.bold,
             letterSpacing: 1.2,
           ),
         ),
         const SizedBox(height: 12),
         Container(
-          padding: const EdgeInsets.all(3),
+          padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
-            color: _sand100,
-            borderRadius: BorderRadius.circular(20),
+            color: SandPalette.sand200,
+            borderRadius: BorderRadius.circular(AppConstants.radiusSheet),
           ),
           child: Row(
             children: repeatOptions.map((option) {
@@ -1012,20 +1037,26 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
                   identifier: RemindersSemanticsIds.repeatOption(option.$1),
                   selected: isSelected,
                   onTap: () => setState(() => _repeatRule = option.$1),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppConstants.radiusLG),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     decoration: BoxDecoration(
-                      color: isSelected ? _sand400 : Colors.transparent,
-                      borderRadius: BorderRadius.circular(16),
+                      color: isSelected
+                          ? SandPalette.sand500
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(
+                        AppConstants.radiusLG,
+                      ),
                     ),
                     child: Center(
                       child: Text(
                         option.$2,
                         style: TextStyle(
-                          color: isSelected ? Colors.white : _sand400,
-                          fontSize: 13,
+                          color: isSelected
+                              ? SandPalette.surface
+                              : SandPalette.sand500,
+                          fontSize: AppConstants.fontSizeBodySmall,
                           fontWeight: isSelected
                               ? FontWeight.w600
                               : FontWeight.normal,
@@ -1049,7 +1080,11 @@ class _CreateReminderScreenState extends State<CreateReminderScreen> {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [_sand50.withValues(alpha: 0), _sand50, _sand50],
+          colors: [
+            SandPalette.sand50.withValues(alpha: 0),
+            SandPalette.sand50,
+            SandPalette.sand50,
+          ],
         ),
       ),
       child: SafeArea(

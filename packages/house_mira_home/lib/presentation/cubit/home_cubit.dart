@@ -6,7 +6,6 @@ import 'package:house_mira_home/domain/usecase/has_reminders_usecase.dart';
 import 'package:house_mira_home/presentation/cubit/home_state.dart';
 
 class HomeCubit extends Cubit<HomeState> {
-
   HomeCubit({
     required this.getHomeDataUsecase,
     required this.hasRemindersUsecase,

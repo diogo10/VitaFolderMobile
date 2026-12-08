@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
+import 'package:house_mira_core/theme/sand_palette.dart';
 import 'package:house_mira_core/theme/theme_extensions.dart';
 
 class HomeEmptyHeaderWidget extends StatelessWidget {
@@ -14,7 +15,7 @@ class HomeEmptyHeaderWidget extends StatelessWidget {
         Text(
           l.homeEmptyHeaderTitle,
           style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-            color: const Color(0xFF604B38),
+            color: SandPalette.sand700,
             fontWeight: FontWeight.w800,
             letterSpacing: -0.5,
           ),
@@ -23,7 +24,7 @@ class HomeEmptyHeaderWidget extends StatelessWidget {
         Text(
           l.homeEmptyHeaderDescription,
           style: context.textTheme.bodyMedium?.copyWith(
-            color: Colors.grey[600],
+            color: SandPalette.sand600,
           ),
         ),
       ],

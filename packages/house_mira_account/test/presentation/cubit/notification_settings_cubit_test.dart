@@ -20,8 +20,7 @@ class _FakePermissionService extends NotificationPermissionService {
 
 class _MockStorage extends Mock implements LocalStorageDatasource {}
 
-class _MockNotificationService extends Mock
-    implements NotificationSender {}
+class _MockNotificationService extends Mock implements NotificationSender {}
 
 void main() {
   late _MockStorage storage;

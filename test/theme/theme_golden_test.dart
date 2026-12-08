@@ -248,9 +248,11 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: const Text(
-              'hi',
-            ).paddingAll(8).centered().opacity(0.5).safeArea(),
+            body: const Text('hi')
+                .paddingAll(8)
+                .centered()
+                .opacity(0.5)
+                .safeArea(),
           ),
         ),
       );

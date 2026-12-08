@@ -2,7 +2,6 @@ import 'package:fpdart/fpdart.dart';
 import 'package:house_mira_people/domain/repository/people_repository.dart';
 
 class UpdateFamilyNameUsecase {
-
   UpdateFamilyNameUsecase({required this.repository});
   final PeopleRepository repository;
 

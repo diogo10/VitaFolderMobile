@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:house_mira_core/router/app_routes.dart';
 import 'package:house_mira_core/semantics/semantics_identifiers.dart';
 import 'package:house_mira_core/subscriptions/usage_limits.dart';
+import 'package:house_mira_core/theme/app_constants.dart';
+import 'package:house_mira_core/widgets/sand/sand_button_style.dart';
 import 'package:house_mira_notes/domain/entities/note_entity.dart';
 import 'package:house_mira_notes/presentation/cubit/notes_cubit.dart';
 import 'package:house_mira_notes/presentation/cubit/notes_state.dart';
@@ -159,7 +161,7 @@ class _NotesViewState extends State<NotesView> {
         child: FloatingActionButton(
           onPressed: _handleAdd,
           backgroundColor: SandPalette.sand500,
-          foregroundColor: Colors.white,
+          foregroundColor: SandPalette.surface,
           shape: const CircleBorder(),
           child: const Icon(Icons.add_rounded, size: 28),
         ),
@@ -218,7 +220,7 @@ class _NotesViewState extends State<NotesView> {
                 noteErrorMessage(context, message),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  fontSize: 14,
+                  fontSize: AppConstants.fontSizeBodyMedium,
                   color: SandPalette.sand700,
                 ),
               ),
@@ -255,8 +257,8 @@ class _NotesViewState extends State<NotesView> {
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        color: SandPalette.surface,
+        borderRadius: BorderRadius.circular(AppConstants.radiusSheet),
         border: Border.all(color: SandPalette.sand200),
       ),
       child: Row(
@@ -265,7 +267,7 @@ class _NotesViewState extends State<NotesView> {
             child: Text(
               l.notesErrorLimitReached(UsageLimits.freeNotesLimit),
               style: const TextStyle(
-                fontSize: 13,
+                fontSize: AppConstants.fontSizeBodySmall,
                 fontWeight: FontWeight.w600,
                 color: SandPalette.sand700,
               ),
@@ -277,10 +279,7 @@ class _NotesViewState extends State<NotesView> {
             button: true,
             child: FilledButton(
               onPressed: () => context.push(AppRoutes.paywall),
-              style: FilledButton.styleFrom(
-                backgroundColor: SandPalette.sand500,
-                foregroundColor: Colors.white,
-              ),
+              style: sandPrimaryButtonStyle(),
               child: Text(l.limitReachedUpgrade),
             ),
           ),
@@ -413,7 +412,9 @@ class _NoteMenuSheet extends StatelessWidget {
     return Container(
       decoration: const BoxDecoration(
         color: SandPalette.sand50,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppConstants.radiusXL),
+        ),
       ),
       child: SafeArea(
         top: false,
@@ -426,7 +427,7 @@ class _NoteMenuSheet extends StatelessWidget {
               margin: const EdgeInsets.only(top: 12, bottom: 24),
               decoration: BoxDecoration(
                 color: SandPalette.sand300,
-                borderRadius: BorderRadius.circular(2),
+                borderRadius: BorderRadius.circular(AppConstants.radiusXS),
               ),
             ),
             Padding(
@@ -480,9 +481,9 @@ class _MenuItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isDestructive ? const Color(0xFFD46D8B) : SandPalette.sand700;
+    final color = isDestructive ? StatusColors.error : SandPalette.sand700;
     final bgColor = isDestructive
-        ? const Color(0xFFFCE4EC)
+        ? ReminderTypeColors.bday50
         : SandPalette.sand100;
     return SandTappable(
       identifier: identifier,
@@ -497,7 +498,7 @@ class _MenuItem extends StatelessWidget {
               height: 40,
               decoration: BoxDecoration(
                 color: bgColor,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppConstants.radiusMD),
               ),
               child: Center(child: Icon(icon, size: 20, color: color)),
             ),

@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:house_mira_core/theme/app_constants.dart';
+import 'package:house_mira_core/theme/sand_palette.dart';
 import 'package:house_mira_reminders/domain/entities/reminder_entity.dart';
 import 'package:house_mira_reminders/domain/entities/reminder_type.dart';
 import 'package:house_mira_reminders/domain/utils/reminder_date_utils.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
 
 class HomeReminderTileWidget extends StatelessWidget {
-
   const HomeReminderTileWidget({required this.reminder, super.key});
   final ReminderEntity reminder;
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final typeColor = _typeColor(colorScheme);
+    final typeColor = _typeColor();
     final iconData = _typeIcon(reminder.type);
     final timeLabel = ReminderDateUtils.extractTimeLabel(reminder.dueDate);
     final hasDueDate = ReminderDateUtils.hasDueDate(reminder.dueDate);
@@ -26,10 +26,10 @@ class HomeReminderTileWidget extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(20),
+        color: SandPalette.surface,
+        borderRadius: BorderRadius.circular(AppConstants.radiusSheet),
         border: Border.all(
-          color: colorScheme.onSurface.withValues(alpha: 0.12),
+          color: SandPalette.sand200,
         ),
       ),
       child: Row(
@@ -39,7 +39,7 @@ class HomeReminderTileWidget extends StatelessWidget {
             height: 44,
             decoration: BoxDecoration(
               color: typeColor.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(AppConstants.radiusLG),
             ),
             child: Icon(iconData, size: 22, color: typeColor),
           ),
@@ -54,7 +54,7 @@ class HomeReminderTileWidget extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.bold,
-                    color: colorScheme.onSurface,
+                    color: SandPalette.sand700,
                   ),
                 ),
                 if (reminder.body.isNotEmpty) ...[
@@ -64,7 +64,7 @@ class HomeReminderTileWidget extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
+                      color: SandPalette.sand600,
                     ),
                   ),
                 ],
@@ -77,7 +77,7 @@ class HomeReminderTileWidget extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
                 color: typeColor.withValues(alpha: 0.16),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppConstants.radiusMD),
               ),
               child: Text(
                 chipLabel,
@@ -93,22 +93,22 @@ class HomeReminderTileWidget extends StatelessWidget {
     );
   }
 
-  Color _typeColor(ColorScheme colorScheme) {
+  Color _typeColor() {
     switch (reminder.type) {
       case ReminderType.renewal:
-        return const Color(0xFF4087C3);
+        return ReminderTypeColors.renewal600;
       case ReminderType.appointment:
-        return const Color(0xFF4076C3);
+        return ReminderTypeColors.appts600;
       case ReminderType.vaccine:
-        return const Color(0xFF6C63B8);
+        return ReminderTypeColors.vaccine600;
       case ReminderType.reimbursement:
-        return const Color(0xFF4CAF7D);
+        return ReminderTypeColors.reimb600;
       case ReminderType.birthday:
-        return const Color(0xFFD46D8B);
+        return ReminderTypeColors.bday600;
       case ReminderType.chores:
-        return const Color(0xFFB68C3B);
+        return ReminderTypeColors.chores600;
       case ReminderType.custom:
-        return colorScheme.primary;
+        return ReminderTypeColors.custom600;
     }
   }
 

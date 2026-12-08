@@ -5,7 +5,6 @@ import 'package:house_mira_people/domain/entities/person_entity.dart';
 import 'package:house_mira_people/domain/repository/people_repository.dart';
 
 class GetPeopleUsecase {
-
   GetPeopleUsecase({required this.repository});
   final PeopleRepository repository;
 

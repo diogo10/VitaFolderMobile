@@ -83,9 +83,8 @@ void main() {
     authService = _MockAuthService();
     getPeopleUsecase = _MockGetPeopleUsecase();
     when(() => authService.isLoggedIn()).thenReturn(false);
-    when(
-      () => getPeopleUsecase(),
-    ).thenAnswer((_) async => Right(emptyFamily()));
+    when(() => getPeopleUsecase())
+        .thenAnswer((_) async => Right(emptyFamily()));
   });
 
   Widget pumpRouter(GoRouter router) {
@@ -109,23 +108,16 @@ void main() {
   }) {
     final getHomeData = _MockGetHomeDataUsecase();
     final hasReminders = _MockHasRemindersUsecase();
-    when(
-      () => getHomeData(),
-    ).thenAnswer((_) async => Left(NoDataException()));
-    when(
-      () => hasReminders(),
-    ).thenAnswer((_) async => const Right(false));
+    when(() => getHomeData()).thenAnswer((_) async => Left(NoDataException()));
+    when(() => hasReminders()).thenAnswer((_) async => const Right(false));
     final getReminderUsecase = _MockGetReminderUsecase();
-    when(
-      () => getReminderUsecase(any(), type: any(named: 'type')),
-    ).thenAnswer((_) async => const Right([]));
+    when(() => getReminderUsecase(any(), type: any(named: 'type')))
+        .thenAnswer((_) async => const Right([]));
     final peopleRepository = _FakePeopleRepository();
-    when(
-      () => peopleRepository.getFamilyIdsForUser(any()),
-    ).thenAnswer((_) async => ['fake-family']);
-    when(
-      () => peopleRepository.getMyFamilyRole(),
-    ).thenAnswer((_) async => ['member']);
+    when(() => peopleRepository.getFamilyIdsForUser(any()))
+        .thenAnswer((_) async => ['fake-family']);
+    when(() => peopleRepository.getMyFamilyRole())
+        .thenAnswer((_) async => ['member']);
     final homeCubit = HomeCubit(
       getHomeDataUsecase: getHomeData,
       hasRemindersUsecase: hasReminders,
@@ -257,9 +249,7 @@ void main() {
     ) async {
       final authEvents = StreamController<AuthState>.broadcast();
       addTearDown(authEvents.close);
-      final notifier = AuthStateNotifier(
-        authStateStream: authEvents.stream,
-      );
+      final notifier = AuthStateNotifier(authStateStream: authEvents.stream);
       addTearDown(notifier.dispose);
       final router = buildRouter(
         notifier: notifier,
@@ -270,10 +260,7 @@ void main() {
       await tester.pump();
       // Recovery in flight: splash holds, deep link preserved in next.
       expect(router.state.uri.path, '/splash');
-      expect(
-        router.state.uri.queryParameters['next'],
-        '/invite/ABC123',
-      );
+      expect(router.state.uri.queryParameters['next'], '/invite/ABC123');
 
       authEvents.add(const AuthState(AuthChangeEvent.initialSession, null));
       await settle(tester);
@@ -308,12 +295,7 @@ void main() {
       await tester.pumpWidget(pumpRouter(router));
       await settle(tester);
 
-      unawaited(
-        router.push(
-          '/create-reminder',
-          extra: ReminderType.birthday,
-        ),
-      );
+      unawaited(router.push('/create-reminder', extra: ReminderType.birthday));
       await settle(tester);
 
       expect(find.byType(CreateReminderScreen), findsOneWidget);
@@ -332,10 +314,7 @@ void main() {
       await settle(tester);
 
       expect(find.byType(CreateReminderScreen), findsOneWidget);
-      expect(
-        router.state.uri.queryParameters['type'],
-        'vaccine',
-      );
+      expect(router.state.uri.queryParameters['type'], 'vaccine');
     });
   });
 

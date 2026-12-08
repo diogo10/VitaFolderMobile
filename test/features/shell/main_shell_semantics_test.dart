@@ -46,9 +46,8 @@ void main() {
                 routes: [
                   GoRoute(
                     path: path,
-                    builder: (context, state) => Center(
-                      child: Text('page $path'),
-                    ),
+                    builder: (context, state) =>
+                        Center(child: Text('page $path')),
                   ),
                 ],
               ),
@@ -152,9 +151,7 @@ void main() {
 
     testWidgets(
       'the identifiers carry the selected state the suite waits for',
-      (
-        tester,
-      ) async {
+      (tester) async {
         await withSemantics(tester, () async {
           await pumpShell(tester);
 

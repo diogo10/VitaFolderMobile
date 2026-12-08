@@ -25,9 +25,13 @@ core never imports features, feature-to-feature via domain/ only).
 
 `auth/` (AuthService, Google + Apple handlers), `router/` (route table),
 `local_storage/`, `functions/` (edge-function client), `errors/`
-(`Failure`), `widgets/sand/` (design system), `analytics/`, `network/`,
-`theme/`, `l10n/` + `generated/`, `notifications/` (cross-feature
-contracts like `NotificationSender`).
+(`Failure`), `widgets/sand/` (design system kit), `analytics/`, `network/`,
+`theme/` (tokens: `SandPalette`, `AppConstants`), `l10n/` + `generated/`,
+`notifications/` (cross-feature contracts like `NotificationSender`).
+
+The design system those folders implement is documented in
+[`DESIGN.md`](../../DESIGN.md) — read it before styling a screen; the Dart code
+is the source of truth and the doc mirrors it.
 
 ## Dependency injection
 

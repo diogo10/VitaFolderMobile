@@ -79,7 +79,12 @@ void main() {
   }
 
   RoundedRectangleBorder cardShape(WidgetTester tester) {
-    final card = tester.widget<Card>(find.byType(Card));
+    final card = tester.widget<Material>(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Material && widget.shape is RoundedRectangleBorder,
+      ),
+    );
     return card.shape! as RoundedRectangleBorder;
   }
 

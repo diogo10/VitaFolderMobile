@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:house_mira_core/router/app_routes.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
+import 'package:house_mira_core/theme/app_constants.dart';
+import 'package:house_mira_core/theme/sand_palette.dart';
 import 'package:house_mira_core/theme/theme_extensions.dart';
+import 'package:house_mira_core/widgets/sand/sand_button_style.dart';
 
 class HomeEmptyRemindersWidget extends StatelessWidget {
   const HomeEmptyRemindersWidget({super.key});
@@ -33,10 +36,10 @@ class HomeEmptyRemindersWidget extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 28),
           decoration: BoxDecoration(
-            color: context.colorScheme.surface,
-            borderRadius: BorderRadius.circular(28),
+            color: SandPalette.surface,
+            borderRadius: BorderRadius.circular(AppConstants.radiusPill),
             border: Border.all(
-              color: context.colorScheme.onSurface.withValues(alpha: 0.12),
+              color: SandPalette.sand200,
             ),
           ),
           child: Column(
@@ -45,13 +48,13 @@ class HomeEmptyRemindersWidget extends StatelessWidget {
                 width: 64,
                 height: 64,
                 decoration: BoxDecoration(
-                  color: context.colorScheme.primary.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(18),
+                  color: SandPalette.sand500,
+                  borderRadius: BorderRadius.circular(AppConstants.radiusSheet),
                 ),
-                child: Icon(
+                child: const Icon(
                   Icons.notifications_rounded,
                   size: 28,
-                  color: context.colorScheme.primary,
+                  color: SandPalette.sand500,
                 ),
               ),
               const SizedBox(height: 20),
@@ -59,7 +62,7 @@ class HomeEmptyRemindersWidget extends StatelessWidget {
                 l.homeEmptyRemindersEmptyTitle,
                 style: context.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
-                  color: context.colorScheme.onSurface,
+                  color: SandPalette.sand700,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -67,7 +70,7 @@ class HomeEmptyRemindersWidget extends StatelessWidget {
               Text(
                 l.homeEmptyRemindersEmptyDescription,
                 style: context.textTheme.bodySmall?.copyWith(
-                  color: context.colorScheme.onSurface.withValues(alpha: 0.7),
+                  color: SandPalette.sand600,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -81,14 +84,9 @@ class HomeEmptyRemindersWidget extends StatelessWidget {
                     size: 18,
                   ),
                   label: Text(l.homeEmptyRemindersCreateButton),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: context.colorScheme.primary,
-                    foregroundColor: Colors.white,
+                  style: sandPrimaryButtonStyle(
+                    radius: AppConstants.radiusSheet,
                     padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    elevation: 0,
                   ),
                 ),
               ),

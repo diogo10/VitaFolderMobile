@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:house_mira_core/theme/app_constants.dart';
 import 'package:house_mira_core/widgets/sand/sand_header.dart';
 import 'package:house_mira_account/presentation/cubit/notification_settings_cubit.dart';
 import 'package:house_mira_account/presentation/cubit/notification_settings_state.dart';
@@ -104,9 +105,7 @@ class _NotificationSettingsScreenState
                             l.notificationSettingsSection,
                             style: context.textTheme.labelMedium?.copyWith(
                               fontWeight: FontWeight.bold,
-                              color: context.colorScheme.onSurface.withValues(
-                                alpha: 0.8,
-                              ),
+                              color: SandPalette.sand600,
                               letterSpacing: 1.2,
                             ),
                           ),
@@ -117,20 +116,22 @@ class _NotificationSettingsScreenState
                           // between a ListTile and its Material hides them).
                           Container(
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(28),
-                              boxShadow: [
+                              borderRadius: BorderRadius.circular(
+                                AppConstants.radiusPill,
+                              ),
+                              boxShadow: const [
                                 BoxShadow(
-                                  color: context.colorScheme.shadow.withValues(
-                                    alpha: 0.06,
-                                  ),
+                                  color: SandPalette.shadowSoft,
                                   blurRadius: 16,
-                                  offset: const Offset(0, 8),
+                                  offset: Offset(0, 8),
                                 ),
                               ],
                             ),
                             child: Material(
-                              color: context.colorScheme.surface,
-                              borderRadius: BorderRadius.circular(28),
+                              color: SandPalette.surface,
+                              borderRadius: BorderRadius.circular(
+                                AppConstants.radiusPill,
+                              ),
                               clipBehavior: Clip.antiAlias,
                               child: Column(
                                 children: [
@@ -139,9 +140,9 @@ class _NotificationSettingsScreenState
                                       horizontal: 20,
                                       vertical: 8,
                                     ),
-                                    secondary: _SettingsIcon(
+                                    secondary: const _SettingsIcon(
                                       icon: Icons.notifications_active_rounded,
-                                      color: context.colorScheme.primary,
+                                      color: SandPalette.sand500,
                                     ),
                                     title: Text(
                                       l.notificationSettingsEnableNotifications,
@@ -154,7 +155,7 @@ class _NotificationSettingsScreenState
                                       enableSubtitle,
                                       style: context.textTheme.bodySmall
                                           ?.copyWith(
-                                            color: context.colorScheme.onSurface
+                                            color: SandPalette.sand700
                                                 .withValues(alpha: 0.7),
                                           ),
                                     ),
@@ -173,30 +174,33 @@ class _NotificationSettingsScreenState
                           if (widget.showTestAction) ...[
                             Container(
                               decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(28),
+                                borderRadius: BorderRadius.circular(
+                                  AppConstants.radiusPill,
+                                ),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: context.colorScheme.shadow
-                                        .withValues(
-                                          alpha: 0.06,
-                                        ),
+                                    color: SandPalette.shadowSoft.withValues(
+                                      alpha: 0.06,
+                                    ),
                                     blurRadius: 16,
                                     offset: const Offset(0, 8),
                                   ),
                                 ],
                               ),
                               child: Material(
-                                color: context.colorScheme.surface,
-                                borderRadius: BorderRadius.circular(28),
+                                color: SandPalette.surface,
+                                borderRadius: BorderRadius.circular(
+                                  AppConstants.radiusPill,
+                                ),
                                 clipBehavior: Clip.antiAlias,
                                 child: ListTile(
                                   contentPadding: const EdgeInsets.symmetric(
                                     horizontal: 20,
                                     vertical: 8,
                                   ),
-                                  leading: _SettingsIcon(
+                                  leading: const _SettingsIcon(
                                     icon: Icons.send_rounded,
-                                    color: context.colorScheme.primary,
+                                    color: SandPalette.sand500,
                                   ),
                                   title: Text(
                                     l.notificationSettingsTestAction,
@@ -209,8 +213,9 @@ class _NotificationSettingsScreenState
                                     l.notificationSettingsTestSubtitle,
                                     style: context.textTheme.bodySmall
                                         ?.copyWith(
-                                          color: context.colorScheme.onSurface
-                                              .withValues(alpha: 0.7),
+                                          color: SandPalette.sand700.withValues(
+                                            alpha: 0.7,
+                                          ),
                                         ),
                                   ),
                                   trailing: const Icon(
@@ -246,7 +251,7 @@ class _SettingsIcon extends StatelessWidget {
       height: 48,
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppConstants.radiusLG),
       ),
       child: Icon(icon, color: color, size: 22),
     );

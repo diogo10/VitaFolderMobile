@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:house_mira_core/auth/auth_service.dart';
 import 'package:house_mira_core/semantics/semantics_identifiers.dart';
+import 'package:house_mira_core/theme/app_constants.dart';
+import 'package:house_mira_core/theme/sand_palette.dart';
+import 'package:house_mira_core/widgets/sand/sand_button_style.dart';
 import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
 import 'package:house_mira_people/presentation/widgets/family_header_widget.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
@@ -70,8 +73,8 @@ class _PeopleEmptyWidgetState extends State<PeopleEmptyWidget> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    const primary = Color(0xFF604B38);
-    const accent = Color(0xFFB0906C);
+    const primary = SandPalette.sand700;
+    const accent = SandPalette.sand400;
 
     return Semantics(
       identifier: PeopleSemanticsIds.emptyState,
@@ -96,7 +99,7 @@ class _PeopleEmptyWidgetState extends State<PeopleEmptyWidget> {
                       l.peopleLoadedTheCircle,
                       style: Theme.of(context).textTheme.headlineMedium
                           ?.copyWith(
-                            color: const Color(0xFF604B38),
+                            color: SandPalette.sand700,
                             fontWeight: FontWeight.w800,
                             letterSpacing: -0.5,
                           ),
@@ -107,7 +110,7 @@ class _PeopleEmptyWidgetState extends State<PeopleEmptyWidget> {
                       // headline (localized)
                       l.peopleEmptyTitle,
                       style: const TextStyle(
-                        fontSize: 20,
+                        fontSize: AppConstants.fontSizeSectionTitle,
                         fontWeight: FontWeight.w700,
                         color: primary,
                       ),
@@ -138,7 +141,9 @@ class _PeopleEmptyWidgetState extends State<PeopleEmptyWidget> {
                             style: OutlinedButton.styleFrom(
                               side: const BorderSide(color: accent),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(
+                                  AppConstants.radiusMD,
+                                ),
                               ),
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 14,
@@ -147,7 +152,9 @@ class _PeopleEmptyWidgetState extends State<PeopleEmptyWidget> {
                             ),
                             child: Text(
                               l.peopleEmptyCreateFamily,
-                              style: const TextStyle(color: Color(0xFF604B38)),
+                              style: const TextStyle(
+                                color: SandPalette.sand700,
+                              ),
                             ),
                           ),
                         ),
@@ -157,9 +164,12 @@ class _PeopleEmptyWidgetState extends State<PeopleEmptyWidget> {
                     const SizedBox(height: 18),
 
                     // Invite code card
-                    Card(
+                    Material(
+                      color: SandPalette.surface,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(
+                          AppConstants.radiusLG,
+                        ),
                       ),
                       elevation: 2,
                       child: Padding(
@@ -182,8 +192,10 @@ class _PeopleEmptyWidgetState extends State<PeopleEmptyWidget> {
                                     vertical: 6,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: Colors.grey.shade100,
-                                    borderRadius: BorderRadius.circular(10),
+                                    color: SandPalette.sand100,
+                                    borderRadius: BorderRadius.circular(
+                                      AppConstants.radiusSM,
+                                    ),
                                   ),
                                   child: Semantics(
                                     identifier:
@@ -195,10 +207,7 @@ class _PeopleEmptyWidgetState extends State<PeopleEmptyWidget> {
                                       style: Theme.of(context)
                                           .textTheme
                                           .titleMedium
-                                          ?.copyWith(
-                                            letterSpacing: 4,
-                                            fontSize: 18,
-                                          ),
+                                          ?.copyWith(letterSpacing: 4),
                                       decoration: const InputDecoration(
                                         border: InputBorder.none,
                                         hintText: 'ABC123',
@@ -215,18 +224,17 @@ class _PeopleEmptyWidgetState extends State<PeopleEmptyWidget> {
                                     onPressed: () => _handleJoinFamilyPressed(
                                       _inviteCodeController.text.trim(),
                                     ),
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: primary,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(10),
-                                      ),
+                                    style: sandPrimaryButtonStyle(
+                                      radius: AppConstants.radiusSM,
                                     ),
                                     child: Text(
                                       l.peopleEmptyJoinFamily,
                                       style: Theme.of(context)
                                           .textTheme
                                           .labelLarge
-                                          ?.copyWith(color: Colors.white),
+                                          ?.copyWith(
+                                            color: SandPalette.surface,
+                                          ),
                                     ),
                                   ),
                                 ),
@@ -236,7 +244,7 @@ class _PeopleEmptyWidgetState extends State<PeopleEmptyWidget> {
                             Text(
                               l.peopleEmptyAskAdmin,
                               style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(color: Colors.grey.shade600),
+                                  ?.copyWith(color: SandPalette.sand600),
                             ),
                           ],
                         ),
@@ -251,7 +259,7 @@ class _PeopleEmptyWidgetState extends State<PeopleEmptyWidget> {
                         ListTile(
                           contentPadding: EdgeInsets.zero,
                           leading: const CircleAvatar(
-                            backgroundColor: Color(0xFFF7EDE3),
+                            backgroundColor: SandPalette.sand100,
                             child: Icon(Icons.mail_outline, color: primary),
                           ),
                           title: Text(l.peopleEmptyEmailInvite),
@@ -263,7 +271,7 @@ class _PeopleEmptyWidgetState extends State<PeopleEmptyWidget> {
                         ListTile(
                           contentPadding: EdgeInsets.zero,
                           leading: const CircleAvatar(
-                            backgroundColor: Color(0xFFF7EDE3),
+                            backgroundColor: SandPalette.sand100,
                             child: Icon(Icons.lock_outline, color: primary),
                           ),
                           title: Text(l.peopleEmptyPrivateSecure),

@@ -16,7 +16,11 @@ class AppConstants {
   // ═══════════════════════════════════════════════════════════════════════════
   // 📏 SPACING SYSTEM
   // ═══════════════════════════════════════════════════════════════════════════
-  // Consistent spacing creates visual rhythm and hierarchy
+  // The layout ladder is a 2px grid: every gap, padding and inset is an even
+  // number of logical pixels (1px is reserved for hairlines). The named steps
+  // below are the preferred rungs; intermediate rungs (6, 10, 12, 14, 18, 20,
+  // 22, 26, 28, 40, 56, 64...) are legal layout values and are enforced by
+  // `tool/check_design_tokens.py`.
 
   /// Extra small spacing (4px) - For tight layouts, borders
   static const double spacingXS = 4;
@@ -50,13 +54,22 @@ class AppConstants {
   /// Medium radius (12px) - For cards, containers
   static const double radiusMD = 12;
 
-  /// Large radius (16px) - For prominent elements, dialogs
+  /// Large radius (16px) - For text fields, list tiles, small cards
   static const double radiusLG = 16;
 
-  /// Extra large radius (24px) - For hero elements, bottom sheets
+  /// Sheet radius (20px) - For reminder cards, member cards, dense tiles
+  static const double radiusSheet = 20;
+
+  /// Extra large radius (24px) - For hero elements, bottom sheets, dialogs
   static const double radiusXL = 24;
 
-  /// Full radius (9999px) - For circular elements, pills
+  /// Pill radius (28px) - For primary call-to-action buttons and action pills
+  static const double radiusPill = 28;
+
+  /// Art radius (40px) - For illustration tiles and empty-state artwork only
+  static const double radiusArt = 40;
+
+  /// Full radius (9999px) - For circular elements, chips, avatars
   static const double radiusFull = 9999;
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -231,9 +244,22 @@ class AppConstants {
   /// Label Small (11px) - Small annotations
   static const double fontSizeLabelSmall = 11;
 
+  /// Screen title (27px) - Outfit 700 page and hero titles
+  static const double fontSizeScreenTitle = 27;
+
+  /// Section title (20px) - Outfit 700 card and sheet titles
+  static const double fontSizeSectionTitle = 20;
+
+  /// Navigation label (10px) - the single size below `body-small`
+  static const double fontSizeNavLabel = 10;
+
   /// Primary font family - Figtree, bundled with the app (see the app
   /// `pubspec.yaml` `flutter: fonts:` section)
   static const String fontFamily = 'Figtree';
+
+  /// Display font family - Outfit, bundled with the app. Only for headings
+  /// (`screen-title`, `section-title`) and the wordmark.
+  static const String fontFamilyDisplay = 'Outfit';
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 🎨 HELPER METHODS

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:house_mira_core/router/app_routes.dart';
 import 'package:house_mira_core/semantics/semantics_identifiers.dart';
+import 'package:house_mira_core/theme/sand_palette.dart';
 import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
 
@@ -16,8 +17,8 @@ class FamilyHeaderWidget extends StatelessWidget {
   final bool showNotificationIcon;
   final bool showProfileIcon;
 
-  static const _brown = Color(0xFF725C43);
-  static const _cream = Color(0xFFF2EDE4);
+  static const _brown = SandPalette.sand600;
+  static const _cream = SandPalette.sand100;
 
   @override
   Widget build(BuildContext context) {
@@ -48,10 +49,10 @@ class FamilyHeaderWidget extends StatelessWidget {
               ),
               const Positioned(
                 right: 8,
-                top: 7,
+                top: 8,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: Color(0xFFC68B42),
+                    color: AccentColors.amberIcon,
                     shape: BoxShape.circle,
                   ),
                   child: SizedBox.square(dimension: 6),
@@ -74,7 +75,7 @@ class FamilyHeaderWidget extends StatelessWidget {
                 backgroundColor: _cream,
                 child: Icon(
                   Icons.person_rounded,
-                  color: Color(0xFF725C43),
+                  color: SandPalette.sand600,
                   size: 24,
                 ),
               ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:house_mira_core/theme/app_constants.dart';
 import 'package:house_mira_paywall/domain/entities/paywall_feature_entity.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
 import 'package:house_mira_core/theme/sand_palette.dart';
@@ -17,14 +18,14 @@ class PaywallFeatureCardWidget extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        color: SandPalette.surface,
+        borderRadius: BorderRadius.circular(AppConstants.radiusXL),
         border: Border.all(color: SandPalette.sand100),
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
-            color: SandPalette.sand500.withValues(alpha: 0.08),
+            color: SandPalette.shadowSoft,
             blurRadius: 18,
-            offset: const Offset(0, 4),
+            offset: Offset(0, 4),
           ),
         ],
       ),
@@ -37,7 +38,7 @@ class PaywallFeatureCardWidget extends StatelessWidget {
               height: 56,
               decoration: BoxDecoration(
                 color: style.background,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(AppConstants.radiusLG),
               ),
               child: Icon(style.icon, color: style.iconColor, size: 24),
             ),
@@ -49,19 +50,19 @@ class PaywallFeatureCardWidget extends StatelessWidget {
                   Text(
                     _titleFor(feature.id, l),
                     style: const TextStyle(
-                      fontFamily: 'Outfit',
+                      fontFamily: AppConstants.fontFamilyDisplay,
                       fontWeight: FontWeight.w700,
                       color: SandPalette.sand700,
-                      fontSize: 14,
+                      fontSize: AppConstants.fontSizeBodyMedium,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     _descriptionFor(feature.id, l),
                     style: const TextStyle(
-                      fontFamily: 'Figtree',
+                      fontFamily: AppConstants.fontFamily,
                       color: SandPalette.sand300,
-                      fontSize: 12,
+                      fontSize: AppConstants.fontSizeBodySmall,
                     ),
                   ),
                 ],
@@ -93,17 +94,17 @@ class PaywallFeatureCardWidget extends StatelessWidget {
     return switch (id) {
       'sorting' => const _FeatureStyle(
         icon: Icons.auto_awesome_rounded,
-        background: Color(0xFFFDF3E3),
-        iconColor: Color(0xFFE8930C),
+        background: AccentColors.amberSoft,
+        iconColor: AccentColors.amberIcon,
       ),
       'sync' => const _FeatureStyle(
         icon: Icons.cloud_upload_rounded,
-        background: Color(0xFFEAF3FE),
-        iconColor: Color(0xFF3B82F6),
+        background: AccentColors.blueSoft,
+        iconColor: AccentColors.blueIcon,
       ),
       _ => const _FeatureStyle(
         icon: Icons.all_inclusive_rounded,
-        background: Color(0xFFF1ECE2),
+        background: SandPalette.sand100,
         iconColor: SandPalette.sand500,
       ),
     };

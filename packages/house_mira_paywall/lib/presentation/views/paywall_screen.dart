@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:house_mira_core/semantics/semantics_identifiers.dart';
+import 'package:house_mira_core/theme/app_constants.dart';
 import 'package:house_mira_core/widgets/sand/sand_primary_button.dart';
 import 'package:house_mira_core/widgets/sand/sand_semantics.dart';
 import 'package:house_mira_paywall/presentation/cubit/paywall_cubit.dart';
@@ -119,26 +120,28 @@ class _PaywallScreenState extends State<PaywallScreen> {
                             vertical: 8,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFFFBEB),
-                            border: Border.all(color: const Color(0xFFFEF3C7)),
-                            borderRadius: BorderRadius.circular(999),
+                            color: AccentColors.amberSoft,
+                            border: Border.all(color: AccentColors.amberTile),
+                            borderRadius: BorderRadius.circular(
+                              AppConstants.radiusFull,
+                            ),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               const Icon(
                                 Icons.warning_amber_rounded,
-                                color: Color(0xFFD97706),
+                                color: AccentColors.amberIcon,
                                 size: 14,
                               ),
                               const SizedBox(width: 8),
                               Text(
                                 l.paywallLimitReached,
                                 style: const TextStyle(
-                                  fontFamily: 'Outfit',
+                                  fontFamily: AppConstants.fontFamilyDisplay,
                                   fontWeight: FontWeight.w600,
-                                  color: Color(0xFFB45309),
-                                  fontSize: 12,
+                                  color: AccentColors.amberInk,
+                                  fontSize: AppConstants.fontSizeBodySmall,
                                   letterSpacing: 1.2,
                                 ),
                               ),
@@ -150,10 +153,10 @@ class _PaywallScreenState extends State<PaywallScreen> {
                           l.paywallHeadline,
                           textAlign: TextAlign.center,
                           style: const TextStyle(
-                            fontFamily: 'Outfit',
+                            fontFamily: AppConstants.fontFamilyDisplay,
                             fontWeight: FontWeight.w800,
                             color: SandPalette.sand700,
-                            fontSize: 30,
+                            fontSize: AppConstants.fontSizeScreenTitle,
                             height: 1.2,
                           ),
                         ),
@@ -162,9 +165,9 @@ class _PaywallScreenState extends State<PaywallScreen> {
                           l.paywallSubtext,
                           textAlign: TextAlign.center,
                           style: const TextStyle(
-                            fontFamily: 'Figtree',
+                            fontFamily: AppConstants.fontFamily,
                             color: SandPalette.sand300,
-                            fontSize: 14,
+                            fontSize: AppConstants.fontSizeBodyMedium,
                             height: 1.5,
                           ),
                         ),
@@ -213,9 +216,9 @@ class _PaywallScreenState extends State<PaywallScreen> {
                           l.paywallTerms,
                           textAlign: TextAlign.center,
                           style: const TextStyle(
-                            fontFamily: 'Figtree',
+                            fontFamily: AppConstants.fontFamily,
                             color: SandPalette.sand300,
-                            fontSize: 10,
+                            fontSize: AppConstants.fontSizeNavLabel,
                             height: 1.5,
                           ),
                         ),
@@ -230,10 +233,10 @@ class _PaywallScreenState extends State<PaywallScreen> {
                             child: Text(
                               l.paywallRestore,
                               style: const TextStyle(
-                                fontFamily: 'Outfit',
+                                fontFamily: AppConstants.fontFamilyDisplay,
                                 fontWeight: FontWeight.w600,
                                 color: SandPalette.sand300,
-                                fontSize: 12,
+                                fontSize: AppConstants.fontSizeBodySmall,
                                 letterSpacing: 1.2,
                               ),
                             ),
@@ -270,19 +273,19 @@ class _TopBar extends StatelessWidget {
               color: Colors.transparent,
               child: InkWell(
                 onTap: () => context.pop(),
-                borderRadius: BorderRadius.circular(999),
+                borderRadius: BorderRadius.circular(AppConstants.radiusFull),
                 child: Container(
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Colors.white,
+                    color: SandPalette.surface,
                     border: Border.all(color: SandPalette.sand100),
-                    boxShadow: [
+                    boxShadow: const [
                       BoxShadow(
-                        color: SandPalette.sand500.withValues(alpha: 0.08),
+                        color: SandPalette.shadowSoft,
                         blurRadius: 10,
-                        offset: const Offset(0, 2),
+                        offset: Offset(0, 2),
                       ),
                     ],
                   ),
@@ -304,7 +307,7 @@ class _TopBar extends StatelessWidget {
                   height: 28,
                   decoration: BoxDecoration(
                     color: SandPalette.sand600,
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(AppConstants.radiusSM),
                   ),
                   child: const Icon(
                     Icons.workspace_premium_rounded,
@@ -319,10 +322,10 @@ class _TopBar extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontFamily: 'Outfit',
+                      fontFamily: AppConstants.fontFamilyDisplay,
                       fontWeight: FontWeight.w700,
                       color: SandPalette.sand700,
-                      fontSize: 16,
+                      fontSize: AppConstants.fontSizeBodyLarge,
                     ),
                   ),
                 ),

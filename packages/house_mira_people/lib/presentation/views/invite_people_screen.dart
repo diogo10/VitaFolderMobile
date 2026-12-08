@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:house_mira_core/auth/auth_service.dart';
 import 'package:house_mira_core/semantics/semantics_identifiers.dart';
+import 'package:house_mira_core/theme/app_constants.dart';
 import 'package:house_mira_core/widgets/sand/sand_header.dart';
 import 'package:house_mira_core/widgets/sand/sand_primary_button.dart';
 import 'package:house_mira_core/widgets/sand/sand_text_field.dart';
@@ -174,9 +175,9 @@ class _InvitePeopleScreenState extends State<InvitePeopleScreen> {
                           l.invitePeopleHeroTitle,
                           textAlign: TextAlign.center,
                           style: const TextStyle(
-                            fontFamily: 'Outfit',
+                            fontFamily: AppConstants.fontFamilyDisplay,
                             fontWeight: FontWeight.bold,
-                            fontSize: 24,
+                            fontSize: AppConstants.fontSizeHeadlineSmall,
                             color: SandPalette.sand700,
                           ),
                         ),
@@ -186,8 +187,8 @@ class _InvitePeopleScreenState extends State<InvitePeopleScreen> {
                             textAlign: TextAlign.center,
                             TextSpan(
                               style: const TextStyle(
-                                fontFamily: 'Figtree',
-                                fontSize: 14,
+                                fontFamily: AppConstants.fontFamily,
+                                fontSize: AppConstants.fontSizeBodyMedium,
                                 height: 1.5,
                                 color: SandPalette.sand400,
                               ),
@@ -211,8 +212,8 @@ class _InvitePeopleScreenState extends State<InvitePeopleScreen> {
                             l.invitePeopleHeroDescriptionGeneric,
                             textAlign: TextAlign.center,
                             style: const TextStyle(
-                              fontFamily: 'Figtree',
-                              fontSize: 14,
+                              fontFamily: AppConstants.fontFamily,
+                              fontSize: AppConstants.fontSizeBodyMedium,
                               height: 1.5,
                               color: SandPalette.sand400,
                             ),
@@ -239,7 +240,7 @@ class _InvitePeopleScreenState extends State<InvitePeopleScreen> {
                               inlineError,
                               style: Theme.of(context).textTheme.bodySmall
                                   ?.copyWith(
-                                    color: Theme.of(context).colorScheme.error,
+                                    color: StatusColors.error,
                                   ),
                             ),
                           ),
@@ -258,8 +259,8 @@ class _InvitePeopleScreenState extends State<InvitePeopleScreen> {
                                   top: 0,
                                   child: _AvatarBubble(
                                     size: 56,
-                                    backgroundColor: Color(0xFFDBEAFE),
-                                    textColor: Color(0xFF3B82F6),
+                                    backgroundColor: AccentColors.blueTile,
+                                    textColor: AccentColors.blueIcon,
                                     label: 'JS',
                                   ),
                                 ),
@@ -273,10 +274,10 @@ class _InvitePeopleScreenState extends State<InvitePeopleScreen> {
                                   top: 4,
                                   child: _AvatarBubble(
                                     size: 48,
-                                    backgroundColor: Color(0xFFFEF3C7),
-                                    textColor: Color(0xFFF59E0B),
+                                    backgroundColor: AccentColors.amberTile,
+                                    textColor: AccentColors.amberIcon,
                                     label: 'MS',
-                                    fontSize: 12,
+                                    fontSize: AppConstants.fontSizeBodySmall,
                                   ),
                                 ),
                                 Positioned(
@@ -284,8 +285,8 @@ class _InvitePeopleScreenState extends State<InvitePeopleScreen> {
                                   top: 0,
                                   child: _AvatarBubble(
                                     size: 56,
-                                    backgroundColor: Color(0xFFFCE7F3),
-                                    textColor: Color(0xFFFB7185),
+                                    backgroundColor: AccentColors.roseSoft,
+                                    textColor: AccentColors.roseIcon,
                                     label: 'LS',
                                   ),
                                 ),
@@ -366,7 +367,7 @@ class _AvatarBubble extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: backgroundColor,
-        border: Border.all(color: Colors.white, width: 2),
+        border: Border.all(color: SandPalette.surface, width: 2),
         boxShadow: [
           BoxShadow(
             color: textColor.withValues(alpha: 0.25),
@@ -379,7 +380,7 @@ class _AvatarBubble extends StatelessWidget {
       child: Text(
         label,
         style: TextStyle(
-          fontFamily: 'Outfit',
+          fontFamily: AppConstants.fontFamilyDisplay,
           fontWeight: FontWeight.bold,
           fontSize: fontSize,
           color: textColor,

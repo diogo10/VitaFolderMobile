@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:house_mira_core/router/app_routes.dart';
 import 'package:house_mira_core/generated/app_localizations.dart';
+import 'package:house_mira_core/theme/app_constants.dart';
+import 'package:house_mira_core/theme/sand_palette.dart';
 import 'package:house_mira_core/theme/theme_extensions.dart';
+import 'package:house_mira_core/widgets/sand/sand_button_style.dart';
 
 class HomeEmptyFooterWidget extends StatelessWidget {
   const HomeEmptyFooterWidget({super.key});
@@ -31,7 +34,7 @@ class HomeEmptyFooterWidget extends StatelessWidget {
                 child: TextButton(
                   onPressed: () => context.go(AppRoutes.people),
                   style: TextButton.styleFrom(
-                    foregroundColor: context.colorScheme.onSurface,
+                    foregroundColor: SandPalette.sand700,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 8,
                       vertical: 4,
@@ -47,16 +50,16 @@ class HomeEmptyFooterWidget extends StatelessWidget {
                           l.homeEmptyFooterAddPeopleLink,
                           overflow: TextOverflow.ellipsis,
                           style: context.textTheme.bodyMedium?.copyWith(
-                            color: context.colorScheme.onSurface,
+                            color: SandPalette.sand700,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                       ),
                       const SizedBox(width: 4),
-                      Icon(
+                      const Icon(
                         Icons.arrow_forward_ios_rounded,
                         size: 14,
-                        color: context.colorScheme.onSurface,
+                        color: SandPalette.sand700,
                       ),
                     ],
                   ),
@@ -70,10 +73,10 @@ class HomeEmptyFooterWidget extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 24),
           decoration: BoxDecoration(
-            color: context.colorScheme.surface,
-            borderRadius: BorderRadius.circular(28),
+            color: SandPalette.surface,
+            borderRadius: BorderRadius.circular(AppConstants.radiusPill),
             border: Border.all(
-              color: context.colorScheme.onSurface.withValues(alpha: 0.12),
+              color: SandPalette.sand200,
             ),
           ),
           child: Column(
@@ -82,13 +85,13 @@ class HomeEmptyFooterWidget extends StatelessWidget {
                 width: 64,
                 height: 64,
                 decoration: BoxDecoration(
-                  color: context.colorScheme.primary.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(18),
+                  color: SandPalette.sand500,
+                  borderRadius: BorderRadius.circular(AppConstants.radiusSheet),
                 ),
-                child: Icon(
+                child: const Icon(
                   Icons.group_rounded,
                   size: 32,
-                  color: context.colorScheme.primary,
+                  color: SandPalette.sand500,
                 ),
               ),
               const SizedBox(height: 20),
@@ -96,7 +99,7 @@ class HomeEmptyFooterWidget extends StatelessWidget {
                 l.homeEmptyFooterNoMembersTitle,
                 style: context.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
-                  color: context.colorScheme.onSurface,
+                  color: SandPalette.sand700,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -104,7 +107,7 @@ class HomeEmptyFooterWidget extends StatelessWidget {
               Text(
                 l.homeEmptyFooterNoMembersDescription,
                 style: context.textTheme.bodySmall?.copyWith(
-                  color: context.colorScheme.onSurface.withValues(alpha: 0.7),
+                  color: SandPalette.sand600,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -115,14 +118,9 @@ class HomeEmptyFooterWidget extends StatelessWidget {
                   onPressed: () => context.go(AppRoutes.people),
                   icon: const Icon(Icons.add_rounded, size: 18),
                   label: Text(l.homeEmptyFooterAddMemberButton),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: context.colorScheme.primary,
-                    foregroundColor: Colors.white,
+                  style: sandPrimaryButtonStyle(
+                    radius: AppConstants.radiusSheet,
                     padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    elevation: 0,
                   ),
                 ),
               ),
