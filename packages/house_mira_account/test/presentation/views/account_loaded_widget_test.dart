@@ -3,8 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:house_mira_account/presentation/cubit/account_cubit.dart';
 import 'package:house_mira_account/presentation/cubit/account_state.dart';
+import 'package:house_mira_account/presentation/views/account_header_widget.dart';
 import 'package:house_mira_account/presentation/views/account_loaded_widget.dart';
 import 'package:house_mira_account/presentation/views/account_settings_widget.dart';
+import 'package:house_mira_core/theme/sand_palette.dart';
 
 import 'account_test_fakes.dart';
 
@@ -79,6 +81,35 @@ void main() {
 
       expect(find.byType(AccountSettingsWidget), findsNothing);
       expect(find.text('Ana'), findsNothing);
+    });
+
+    testWidgets('paints the sand page background across the whole page', (
+      tester,
+    ) async {
+      final cubit = TestAccountCubit()..forceState(loaded());
+      await pumpLoaded(tester, cubit);
+
+      final scaffold = tester.widget<Scaffold>(
+        find.descendant(
+          of: find.byType(AccountLoadedWidget),
+          matching: find.byType(Scaffold),
+        ),
+      );
+      expect(scaffold.backgroundColor, SandPalette.sand50);
+
+      // The profile header is a card inset from the page edges, so the sand
+      // background stays visible above and beside it instead of a white band
+      // covering the top of the page.
+      final headerRect = tester.getRect(find.byType(AccountHeaderWidget));
+      final cardRect = tester.getRect(
+        find.descendant(
+          of: find.byType(AccountHeaderWidget),
+          matching: find.byType(Container),
+        ),
+      );
+      expect(cardRect.left, greaterThan(headerRect.left));
+      expect(cardRect.right, lessThan(headerRect.right));
+      expect(cardRect.top, greaterThan(headerRect.top));
     });
 
     testWidgets('shows the family section for an owner', (tester) async {
