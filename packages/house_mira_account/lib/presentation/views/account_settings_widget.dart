@@ -27,7 +27,6 @@ class AccountSettingsWidget extends StatelessWidget {
             title: l.accountSettingsAccountSection,
             items: [
               _AccountSettingsItemData(
-                icon: Icons.person_rounded,
                 title: l.accountSettingsEditProfile,
                 subtitle: l.accountSettingsEditProfileSubtitle,
                 onTap: () async {
@@ -35,7 +34,6 @@ class AccountSettingsWidget extends StatelessWidget {
                 },
               ),
               _AccountSettingsItemData(
-                icon: Icons.notifications_rounded,
                 title: l.accountSettingsNotifications,
                 subtitle: l.accountSettingsNotificationsSubtitle,
                 onTap: () async {
@@ -50,7 +48,6 @@ class AccountSettingsWidget extends StatelessWidget {
               title: l.accountSettingsFamilySection,
               items: [
                 _AccountSettingsItemData(
-                  icon: Icons.house_rounded,
                   title: l.accountSettingsFamilySettings,
                   subtitle: l.accountSettingsFamilySettingsSubtitle,
                   onTap: () async {
@@ -58,7 +55,6 @@ class AccountSettingsWidget extends StatelessWidget {
                   },
                 ),
                 _AccountSettingsItemData(
-                  icon: Icons.person_add_alt_1_rounded,
                   title: l.accountSettingsInviteMembers,
                   subtitle: l.accountSettingsInviteMembersSubtitleWithCode(
                     familyCode,
@@ -77,13 +73,11 @@ class AccountSettingsWidget extends StatelessWidget {
             title: l.accountSettingsSupportSection,
             items: [
               _AccountSettingsItemData(
-                icon: Icons.support_agent_rounded,
                 title: l.accountSettingsSupport,
                 subtitle: l.accountSettingsSupportSubtitle,
                 onTap: () => context.push(AppRoutes.support),
               ),
               _AccountSettingsItemData(
-                icon: Icons.logout_rounded,
                 title: l.accountSettingsSignOut,
                 subtitle: l.accountSettingsSignOutSubtitle,
                 accent: true,
@@ -101,7 +95,6 @@ class AccountSettingsWidget extends StatelessWidget {
             title: l.accountSettingsPolicySection,
             items: [
               _AccountSettingsItemData(
-                icon: Icons.privacy_tip_rounded,
                 title: l.accountSettingsPrivacyPolicy,
                 subtitle: l.accountSettingsPrivacyPolicySubtitle,
                 onTap: () => context.push(AppRoutes.privacy),
@@ -113,7 +106,6 @@ class AccountSettingsWidget extends StatelessWidget {
             title: l.accountSettingsDangerSection,
             items: [
               _AccountSettingsItemData(
-                icon: Icons.delete_forever_rounded,
                 title: l.accountSettingsDeleteAccount,
                 subtitle: l.accountSettingsDeleteAccountSubtitle,
                 accent: true,
@@ -213,14 +205,12 @@ class _AccountSettingsSection extends StatelessWidget {
 
 class _AccountSettingsItemData {
   const _AccountSettingsItemData({
-    required this.icon,
     required this.title,
     required this.subtitle,
     this.accent = false,
     this.identifier,
     this.onTap,
   });
-  final IconData icon;
   final String title;
   final String subtitle;
   final bool accent;
@@ -235,10 +225,6 @@ class _AccountSettingsItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final iconBackground = data.accent
-        ? StatusColors.error
-        : SandPalette.sand500;
-    final iconColor = data.accent ? StatusColors.error : SandPalette.sand500;
     final titleColor = data.accent ? StatusColors.error : SandPalette.sand700;
 
     return Column(
@@ -250,15 +236,6 @@ class _AccountSettingsItem extends StatelessWidget {
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 20,
               vertical: 8,
-            ),
-            leading: Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: iconBackground,
-                borderRadius: BorderRadius.circular(AppConstants.radiusLG),
-              ),
-              child: Icon(data.icon, color: iconColor, size: 22),
             ),
             title: Text(
               data.title,
