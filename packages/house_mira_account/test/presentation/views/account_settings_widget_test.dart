@@ -197,6 +197,28 @@ void main() {
     });
   });
 
+  group('AccountSettingsWidget account rows', () {
+    testWidgets('shows title and subtitle without a leading icon', (
+      tester,
+    ) async {
+      final auth = _FakeAuthService();
+      await pumpSettings(tester, buildCubit(auth));
+
+      final l = AppLocalizations.of(
+        tester.element(find.byType(AccountSettingsWidget)),
+      )!;
+      expect(find.text(l.accountSettingsEditProfile), findsOneWidget);
+      expect(find.text(l.accountSettingsEditProfileSubtitle), findsOneWidget);
+      expect(find.byIcon(Icons.person_rounded), findsNothing);
+
+      final rows = tester.widgetList<ListTile>(find.byType(ListTile));
+      expect(rows, isNotEmpty);
+      for (final row in rows) {
+        expect(row.leading, isNull);
+      }
+    });
+  });
+
   group('AccountSettingsWidget support item', () {
     testWidgets('renders the Support menu item', (tester) async {
       final auth = _FakeAuthService();
