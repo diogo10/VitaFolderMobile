@@ -1,0 +1,12 @@
+# Shared `flutter test` configuration.
+#
+# Widget screenshot tests are Flutter golden tests: they render a widget and
+# compare the pixels with a committed baseline under `test/goldens/`. Tagging
+# them lets CI run exactly that suite in its own job (`flutter test --tags
+# screenshot`) while the regular `flutter test --coverage` run still covers
+# them for the workspace suite.
+tags:
+  screenshot:
+    description: >-
+      Pixel-baseline comparisons (golden files under test/goldens/). Run on
+      the Linux reference platform and the Flutter version pinned in .fvmrc.

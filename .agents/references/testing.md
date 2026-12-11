@@ -41,6 +41,23 @@ project has a single reference platform: **Linux** with the Flutter version
 pinned in `.fvmrc` (GitHub Actions `ubuntu-latest`). A golden that passes in
 CI and fails on macOS or Windows is host drift, not a regression.
 
+### Screenshot suites
+
+Screenshot (`golden`) tests are tagged `screenshot` in `dart_test.yaml`. The
+tag has three suites: `test/core/widgets/sand` (design-system widgets),
+`test/theme` (theme showcase) and `test/widgets` (feature widgets with fixed
+data). Run them through the shared entrypoint:
+
+```bash
+bash tool/run_screenshot_tests.sh            # verify baselines
+bash tool/run_screenshot_tests.sh --update   # regenerate baselines
+```
+
+CI runs the verify form in the dedicated `screenshot-tests` job and uploads
+any `failures/` diff images when a baseline mismatches. The regular
+`flutter test --coverage` run still executes the same tests for the workspace
+suite, so a new baseline must also pass the full run.
+
 ### Deterministic fonts
 
 `test/flutter_test_config.dart` loads every family from the app's
@@ -59,8 +76,8 @@ is what makes goldens differ between a developer machine and CI.
 1. Use the reference platform (Linux devcontainer or CI runner) and the
    Flutter version from `.fvmrc`. Never regenerate with a bare `flutter` from
    another SDK or on macOS/Windows.
-2. Regenerate only the affected suite:
-   `fvm flutter test --update-goldens test/core/widgets/sand test/theme`.
+2. Regenerate only the screenshot suites:
+   `bash tool/run_screenshot_tests.sh --update`.
 3. Inspect every changed PNG. A golden change must be explained by the code
    change in the same pull request; a diff caused only by a host/engine
    difference is not a reason to update the baseline.
@@ -78,4 +95,7 @@ delete the directory and never commit it.
 - New cubit method → state-sequence tests incl. cancel + failure paths.
 - New use case/entity branch → unit test (coverage gate).
 - New button/callback wiring → widget test tapping it.
+- New or restyled widget → screenshot test under `test/widgets/` (fixed data,
+  production light theme) plus a functional assertion where behavior matters.
+  Add the baseline PNG with the code in the same pull request.
 - Bug fix → regression test reproducing it first.

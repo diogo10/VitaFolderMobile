@@ -55,18 +55,20 @@ After a change, run in order and expect:
 
 1. `fvm flutter analyze` → `No issues found!`
 2. `fvm flutter test` → `All tests passed!`
-3. `melos test` (business-logic change only) →
+3. `bash tool/run_screenshot_tests.sh` → `All tests passed!` (widget
+   screenshot/golden baselines; CI runs it in the `screenshot-tests` job)
+4. `melos test` (business-logic change only) →
    `python3 tool/check_business_logic_coverage.py` reports 100% per file
    under each package's domain/ and application/ layers.
-4. `python3 tool/check_feature_boundaries.py` → `Package boundaries hold`
+5. `python3 tool/check_feature_boundaries.py` → `Package boundaries hold`
    (no cross-package data/ imports, core never imports features).
-5. `bash tool/check_e2e_mode_usage.sh` → `E2E_MODE references are limited to
+6. `bash tool/check_e2e_mode_usage.sh` → `E2E_MODE references are limited to
    animation/transition timing and deterministic native input.`
-6. `python3 tool/check_e2e_page_objects.py` → `E2E locators are encapsulated
+7. `python3 tool/check_e2e_page_objects.py` → `E2E locators are encapsulated
    in page objects under e2e/pages/.` (run when touching `e2e/`).
-7. `python3 tool/check_design_tokens.py` → `Design tokens hold` (no raw hex,
+8. `python3 tool/check_design_tokens.py` → `Design tokens hold` (no raw hex,
    no `Colors.*`, no numeric radii/type/font family, even layout gaps).
-8. `npx @google/design.md lint DESIGN.md` → `"errors": 0` (run when touching
+9. `npx @google/design.md lint DESIGN.md` → `"errors": 0` (run when touching
    `DESIGN.md` or the theme tokens it documents).
 
 CI (`.github/workflows/ci.yml`) runs the same steps with bare flutter/dart
@@ -77,6 +79,7 @@ commands above, never bare flutter or dart:
 dart analyze --fatal-warnings
 flutter analyze --no-fatal-infos --fatal-warnings
 flutter test --coverage
+bash tool/run_screenshot_tests.sh
 python3 tool/check_layer_boundaries.py
 python3 tool/check_feature_boundaries.py
 python3 tool/check_business_logic_coverage.py
