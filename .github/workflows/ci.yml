@@ -59,6 +59,36 @@ jobs:
         # baseline (disabled controls and decorative icon pairs).
         run: npx --yes @google/design.md lint DESIGN.md
 
+  screenshot-tests:
+    needs: [check-no-hardcoded-secrets]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: .fvmrc
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Verify widget screenshots against baselines
+        # Golden/screenshot tests are tagged `screenshot` in dart_test.yaml.
+        # The script prefers FVM locally and falls back to the CI Flutter.
+        # Any pixel drift fails this job; the `failures/` diff images are
+        # uploaded below so a reviewer can see what changed.
+        run: bash tool/run_screenshot_tests.sh
+
+      - name: Upload screenshot diff artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshot-failures
+          path: '**/failures/**'
+          if-no-files-found: ignore
+          retention-days: 7
+
   analyze-and-test:
     needs: [check-no-hardcoded-secrets]
     runs-on: ubuntu-latest

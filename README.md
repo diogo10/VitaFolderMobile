@@ -25,10 +25,13 @@ fvm flutter test
 # Run tests with coverage
 fvm flutter test --coverage
 
-# Update golden baselines (sand design system + theme showcase).
+# Verify widget screenshots against the committed baselines
+bash tool/run_screenshot_tests.sh
+
+# Update widget screenshot baselines (sand kit, theme showcase, feature widgets).
 # Run on the Linux reference platform with the Flutter version from .fvmrc;
 # see "Golden tests" below.
-fvm flutter test --update-goldens test/core/widgets/sand test/theme
+bash tool/run_screenshot_tests.sh --update
 
 # Check the 100% domain/application coverage gate locally
 python3 tool/check_business_logic_coverage.py
@@ -73,7 +76,22 @@ To add a weight or a family:
 3. Run `fvm flutter test test/theme/font_bundle_test.dart` — the test fails
    when a declared family or weight does not match the bundled file.
 
-### Golden tests
+### Golden / screenshot tests
+
+Screenshot tests are Flutter golden tests: they render a widget and compare the
+pixels with a committed baseline under `test/goldens/`. The suites are tagged
+`screenshot` in `dart_test.yaml`:
+
+| Suite | Covers |
+| --- | --- |
+| `test/core/widgets/sand` | Sand design-system widgets |
+| `test/theme` | Theme showcase + palette |
+| `test/widgets` | Onboarding, notes, people, home, reminders and paywall widgets |
+
+`bash tool/run_screenshot_tests.sh` runs only those suites and is the same
+entrypoint the dedicated CI job uses; pass `--update` to regenerate baselines
+locally. `flutter test` / `flutter test --coverage` still run them as part of
+the full workspace suite.
 
 Goldens under `test/goldens/` compare rendered pixels, so they are sensitive
 to the Flutter engine, the host platform and the fonts available on the
@@ -94,8 +112,8 @@ To update a reference image:
 
 1. Run on the reference platform (Linux devcontainer or CI runner) with the
    Flutter version from `.fvmrc` — not a bare `flutter` from another SDK.
-2. Regenerate only the affected suite:
-   `fvm flutter test --update-goldens test/core/widgets/sand test/theme`.
+2. Regenerate only the screenshot suite:
+   `bash tool/run_screenshot_tests.sh --update`.
 3. Inspect every changed PNG; the change must be explained by the code change
    in the same pull request.
 4. Commit the updated PNGs together with that code and run the full
