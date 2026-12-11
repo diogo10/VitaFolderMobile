@@ -33,6 +33,9 @@ bash tool/run_screenshot_tests.sh
 # see "Golden tests" below.
 bash tool/run_screenshot_tests.sh --update
 
+# Verify that every UI/layout change comes with screenshot testing
+python3 tool/check_screenshot_coverage.py
+
 # Check the 100% domain/application coverage gate locally
 python3 tool/check_business_logic_coverage.py
 
@@ -92,6 +95,16 @@ pixels with a committed baseline under `test/goldens/`. The suites are tagged
 entrypoint the dedicated CI job uses; pass `--update` to regenerate baselines
 locally. `flutter test` / `flutter test --coverage` still run them as part of
 the full workspace suite.
+
+Any change to a widget, view, screen, page, layout, theme token, sand-kit
+component, font or image must update or add a screenshot test in the same pull
+request. `python3 tool/check_screenshot_coverage.py` enforces that in the
+`screenshot-guard` CI job: a changed UI file needs a changed screenshot
+test/golden, and a new widget/view/screen needs its own screenshot test. When
+the pixel comparison fails, the `screenshot-tests` job publishes a Markdown
+table in the step summary, `::error` annotations on the failing test file and
+the `screenshot-failures` diff artifact, so the problem is visible on the pull
+request instead of only in the log.
 
 Goldens under `test/goldens/` compare rendered pixels, so they are sensitive
 to the Flutter engine, the host platform and the fonts available on the

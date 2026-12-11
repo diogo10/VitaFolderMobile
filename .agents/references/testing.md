@@ -13,6 +13,40 @@ every file under `packages/*/lib/**/domain/` or
 Any new use case, entity branch, or service line must come with a test
 in the owning package's `test/`.
 
+## Screenshot gate (CI-enforced)
+
+Any file that can move pixels must come with screenshot evidence in the same
+pull request. The gate covers production Dart under
+`packages/*/lib/presentation/` (except `cubit/`), `packages/*/lib/theme/`,
+`packages/*/lib/widgets/`, the app shell's UI directories, plus
+`assets/fonts/` and `assets/images/`. Editing any of those requires at least
+one of:
+
+- a changed or added screenshot test (`@Tags(['screenshot'])` or
+  `matchesGoldenFile(...)`), or
+- a changed or added baseline PNG under `test/goldens/`.
+
+A **new** widget/view/screen/page additionally needs its own screenshot test
+that imports the file or names the widget class. Regenerating an unrelated
+golden is not enough, and a changed PNG that no screenshot test passes to
+`matchesGoldenFile` is rejected as an orphan baseline. A changed test that
+calls `matchesGoldenFile` but is not tagged `screenshot` also fails, because
+the dedicated CI job would skip it.
+
+```bash
+# Locally: compares origin/main (or main) with the working tree, including
+# untracked files.
+python3 tool/check_screenshot_coverage.py
+
+# Explicit base, useful in a long-lived branch.
+python3 tool/check_screenshot_coverage.py --base origin/main
+```
+
+CI runs the same script in the `screenshot-guard` job against the pull request
+base SHA (`SCREENSHOT_GATE_BASE`). The gate is a guard rail, not a substitute
+for judgement: update the screenshot test that actually renders the changed
+widget, and inspect the PNG diff.
+
 ## Patterns
 
 - **Cubit tests** (`bloc_test`): assert emitted state sequences.
@@ -53,8 +87,13 @@ bash tool/run_screenshot_tests.sh            # verify baselines
 bash tool/run_screenshot_tests.sh --update   # regenerate baselines
 ```
 
-CI runs the verify form in the dedicated `screenshot-tests` job and uploads
-any `failures/` diff images when a baseline mismatches. The regular
+CI runs the verify form in the dedicated `screenshot-tests` job. On a
+mismatch, `tool/screenshot_failure_report.py` turns the Flutter JSON reporter
+stream and the `failures/` diff images into a Markdown table in the job's step
+summary, `::error` annotations on the failing test file, and the
+`screenshot-failures` artifact (master/test/isolated diff PNGs, retained for
+7 days). The job still fails after publishing the report, so the pull request
+shows exactly which widget drifted instead of only a red check. The regular
 `flutter test --coverage` run still executes the same tests for the workspace
 suite, so a new baseline must also pass the full run.
 
@@ -97,5 +136,7 @@ delete the directory and never commit it.
 - New button/callback wiring → widget test tapping it.
 - New or restyled widget → screenshot test under `test/widgets/` (fixed data,
   production light theme) plus a functional assertion where behavior matters.
-  Add the baseline PNG with the code in the same pull request.
+  Add the baseline PNG with the code in the same pull request; the
+  `screenshot-guard` job rejects a UI change without it. A new widget needs a
+  test that renders it, not only a regenerated unrelated PNG.
 - Bug fix → regression test reproducing it first.
