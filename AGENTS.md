@@ -57,19 +57,22 @@ After a change, run in order and expect:
 2. `fvm flutter test` → `All tests passed!`
 3. `bash tool/run_screenshot_tests.sh` → `All tests passed!` (widget
    screenshot/golden baselines; CI runs it in the `screenshot-tests` job)
-4. `melos test` (business-logic change only) →
+4. `python3 tool/check_screenshot_coverage.py` → `Screenshot gate holds`
+   (any UI/layout change must update or add screenshot testing; CI runs it in
+   the `screenshot-guard` job)
+5. `melos test` (business-logic change only) →
    `python3 tool/check_business_logic_coverage.py` reports 100% per file
    under each package's domain/ and application/ layers.
-5. `python3 tool/check_feature_boundaries.py` → `Package boundaries hold`
+6. `python3 tool/check_feature_boundaries.py` → `Package boundaries hold`
    (no cross-package data/ imports, core never imports features).
-6. `bash tool/check_e2e_mode_usage.sh` → `E2E_MODE references are limited to
+7. `bash tool/check_e2e_mode_usage.sh` → `E2E_MODE references are limited to
    animation/transition timing and deterministic native input.`
-7. `python3 tool/check_e2e_page_objects.py` → `E2E locators are encapsulated
+8. `python3 tool/check_e2e_page_objects.py` → `E2E locators are encapsulated
    in page objects under e2e/pages/.` (run when touching `e2e/`).
-8. `python3 tool/check_design_tokens.py` → `Design tokens hold` (no raw hex,
+9. `python3 tool/check_design_tokens.py` → `Design tokens hold` (no raw hex,
    no `Colors.*`, no numeric radii/type/font family, even layout gaps).
-9. `npx @google/design.md lint DESIGN.md` → `"errors": 0` (run when touching
-   `DESIGN.md` or the theme tokens it documents).
+10. `npx @google/design.md lint DESIGN.md` → `"errors": 0` (run when touching
+    `DESIGN.md` or the theme tokens it documents).
 
 CI (`.github/workflows/ci.yml`) runs the same steps with bare flutter/dart
 because the runner pre-installs Flutter — locally always use the fvm
@@ -80,6 +83,9 @@ dart analyze --fatal-warnings
 flutter analyze --no-fatal-infos --fatal-warnings
 flutter test --coverage
 bash tool/run_screenshot_tests.sh
+python3 tool/check_screenshot_coverage.py
+python3 -m unittest tool.test_check_screenshot_coverage -v
+python3 -m unittest tool.test_screenshot_failure_report -v
 python3 tool/check_layer_boundaries.py
 python3 tool/check_feature_boundaries.py
 python3 tool/check_business_logic_coverage.py
@@ -123,6 +129,12 @@ fix lints, do not add ignore comments.
   (and `packages/house_mira_core/lib/l10n/app_pt.arb`) — never hardcode user-visible strings.
 - UI: build every screen, view and widget from the design system — read
   [UI & design system](#ui--design-system) below and `DESIGN.md` first.
+- Screenshot rule: any change to a widget, view, screen, page, layout, theme
+  token, sand-kit component, font or image asset must update or add a
+  screenshot (golden) test and its baseline PNG in the same change. A new
+  widget/view/screen needs its own screenshot test, not only a regenerated
+  PNG. `tool/check_screenshot_coverage.py` enforces this in CI
+  (`screenshot-guard`); see [Screenshot testing](#screenshot-testing-mandatory).
 - Naming: suffix View, Widget, Cubit, State, Usecase, Entity, Repository,
   Service, ServiceLocator; files are snake_case.
 - Async: await inside async functions; sync callbacks either become async
@@ -200,6 +212,34 @@ system temp directory outside the repo, not in `test/`.
 Test runner and coverage gate details live in
 `.github/workflows/ci.yml` and `test/`.
 Details: [testing](.agents/references/testing.md).
+
+### Screenshot testing (mandatory)
+
+Treat the screenshot suite as part of the change, not an afterthought. When
+you touch any file that can move pixels (a widget, view, screen, page,
+layout, theme token, sand-kit component, font or image asset):
+
+1. Add a new `testWidgets` screenshot test for a new widget/view/screen, or
+   update the existing one to cover the new state. Put feature tests under
+   `test/widgets/`, sand-kit tests under `test/core/widgets/sand/` and theme
+   tests under `test/theme/`.
+2. Tag the file `@Tags(['screenshot'])` (`library;` immediately after) so the
+   dedicated CI job runs it.
+3. Regenerate the baselines on Linux with the Flutter version from `.fvmrc`:
+   `bash tool/run_screenshot_tests.sh --update`.
+4. Inspect every changed PNG under `test/goldens/`; the diff must be
+   explained by this change. Commit the PNGs with the code.
+5. Run `bash tool/run_screenshot_tests.sh` and
+   `python3 tool/check_screenshot_coverage.py` before pushing.
+
+`tool/check_screenshot_coverage.py` fails the `screenshot-guard` job when a UI
+change has no screenshot test/golden update, when a new widget/view/screen is
+not referenced by any screenshot test, when a changed golden PNG is not
+rendered by any screenshot test, or when a golden test is missing the
+`screenshot` tag. When the pixel comparison fails, the `screenshot-tests` job
+publishes a Markdown table in the step summary, `::error` annotations on the
+failing test file and the `screenshot-failures` diff artifact
+(`tool/screenshot_failure_report.py`).
 
 Device e2e (e2e.com) lives in `e2e/` and is not part of `flutter test`: it
 drives an installed build on an emulator/simulator and runs nightly and on

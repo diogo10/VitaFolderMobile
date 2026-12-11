@@ -59,6 +59,54 @@ jobs:
         # baseline (disabled controls and decorative icon pairs).
         run: npx --yes @google/design.md lint DESIGN.md
 
+      - name: Test the screenshot gate and failure report
+        # Both are pure Python so they run without Flutter and fail fast when
+        # the CI wiring changes.
+        run: |
+          python3 -m unittest tool.test_check_screenshot_coverage -v
+          python3 -m unittest tool.test_screenshot_failure_report -v
+
+  screenshot-guard:
+    needs: [check-no-hardcoded-secrets]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch the pull request base commit
+        # The gate compares the UI changes of this pull request with its base
+        # commit, so the base object must exist in the shallow checkout.
+        # Prefer the exact SHA; fall back to the base branch if the server
+        # refuses a direct SHA fetch, and fail closed if neither works.
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: |
+          if git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            echo "Base commit $BASE_SHA is already present."
+            exit 0
+          fi
+          if git fetch --no-tags --depth=1 origin "$BASE_SHA"; then
+            echo "Fetched base commit $BASE_SHA."
+            exit 0
+          fi
+          echo "Direct SHA fetch failed; fetching refs/heads/$BASE_REF."
+          git fetch --no-tags --depth=1 origin \
+            "+refs/heads/$BASE_REF:refs/remotes/origin/$BASE_REF"
+          if git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            exit 0
+          fi
+          echo "::error::Could not fetch the pull request base commit $BASE_SHA."
+          exit 1
+
+      - name: Enforce screenshot testing for UI/layout changes
+        # Any widget, view, screen, page, theme token, sand-kit component,
+        # font or image change must update or add a screenshot test (and its
+        # baseline) in this pull request. A new widget must be referenced by
+        # a screenshot test, not just accompanied by an unrelated golden.
+        env:
+          SCREENSHOT_GATE_BASE: ${{ github.event.pull_request.base.sha }}
+        run: python3 tool/check_screenshot_coverage.py
+
   screenshot-tests:
     needs: [check-no-hardcoded-secrets]
     runs-on: ubuntu-latest
@@ -76,18 +124,48 @@ jobs:
       - name: Verify widget screenshots against baselines
         # Golden/screenshot tests are tagged `screenshot` in dart_test.yaml.
         # The script prefers FVM locally and falls back to the CI Flutter.
-        # Any pixel drift fails this job; the `failures/` diff images are
-        # uploaded below so a reviewer can see what changed.
-        run: bash tool/run_screenshot_tests.sh
+        # Keep the exit code while teeing the log for the failure report.
+        id: screenshots
+        continue-on-error: true
+        env:
+          SCREENSHOT_REPORT_JSON: ${{ runner.temp }}/screenshot-report.json
+        run: |
+          set -o pipefail
+          bash tool/run_screenshot_tests.sh 2>&1 |
+            tee "$RUNNER_TEMP/screenshot-output.txt"
+
+      - name: Report screenshot failures on the pull request
+        # Turns the JSON reporter stream and the `failures/` diff images into
+        # a step summary plus ::error annotations on the failing test file.
+        if: steps.screenshots.outcome == 'failure'
+        env:
+          SCREENSHOT_ARTIFACT_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}#artifacts
+        run: |
+          python3 tool/screenshot_failure_report.py \
+            --report "$RUNNER_TEMP/screenshot-report.json" \
+            --log "$RUNNER_TEMP/screenshot-output.txt" \
+            --summary "$GITHUB_STEP_SUMMARY"
 
       - name: Upload screenshot diff artifacts
-        if: failure()
+        if: steps.screenshots.outcome == 'failure'
         uses: actions/upload-artifact@v4
         with:
           name: screenshot-failures
           path: '**/failures/**'
           if-no-files-found: ignore
           retention-days: 7
+
+      - name: Fail the job when baselines drifted
+        # The report and artifacts are published above, so the red check
+        # carries the actionable summary instead of only a failing command.
+        if: steps.screenshots.outcome == 'failure'
+        run: |
+          echo "::error::Screenshot verification failed. See the step summary and the screenshot-failures artifact."
+          exit 1
+
+      - name: Summarise a clean screenshot run
+        if: steps.screenshots.outcome == 'success'
+        run: echo "Screenshot baselines match." >> "$GITHUB_STEP_SUMMARY"
 
   analyze-and-test:
     needs: [check-no-hardcoded-secrets]

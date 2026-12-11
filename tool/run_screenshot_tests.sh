@@ -10,6 +10,11 @@
 #   bash tool/run_screenshot_tests.sh            # verify against baselines
 #   bash tool/run_screenshot_tests.sh --update   # regenerate baselines
 #
+# Set SCREENSHOT_REPORT_JSON to also write the Flutter JSON reporter stream
+# (consumed by tool/screenshot_failure_report.py in CI):
+#   SCREENSHOT_REPORT_JSON=/tmp/screenshot-report.json \
+#     bash tool/run_screenshot_tests.sh
+#
 # Regenerate only on the Linux reference platform with the Flutter version
 # from `.fvmrc`; see `.agents/references/testing.md#golden-tests-reference-platform`.
 set -euo pipefail
@@ -41,6 +46,13 @@ if command -v fvm >/dev/null 2>&1; then
   flutter_cmd=(fvm flutter)
 fi
 
+test_args=(test --tags screenshot)
+report="${SCREENSHOT_REPORT_JSON:-}"
+if [ -n "$report" ]; then
+  mkdir -p "$(dirname "$report")"
+  test_args+=(--file-reporter "json:$report")
+fi
+
 if [ "$update" -eq 1 ]; then
   if [ "${CI:-}" = "true" ]; then
     echo "Refusing to regenerate screenshot baselines in CI." >&2
@@ -48,8 +60,8 @@ if [ "$update" -eq 1 ]; then
     exit 1
   fi
   echo "Regenerating screenshot baselines under test/goldens/..."
-  "${flutter_cmd[@]}" test --tags screenshot --update-goldens
+  "${flutter_cmd[@]}" "${test_args[@]}" --update-goldens
 else
   echo "Verifying widget screenshots against committed baselines..."
-  "${flutter_cmd[@]}" test --tags screenshot
+  "${flutter_cmd[@]}" "${test_args[@]}"
 fi
